@@ -2,7 +2,7 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     // Nhóm được mở kho sách: tài liệu config/members có `owner` (chủ kho) và `emails` (mọi người, gồm cả chủ).
-    // Chủ kho thêm bớt người ở trang Quản lý; không đổi được chủ, tối đa 5 người.
+    // Chủ kho thêm bớt người ở trang Quản lý; không đổi được chủ.
     function group() {
       return get(/databases/$(database)/documents/config/members).data;
     }
@@ -24,7 +24,6 @@ service cloud.firestore {
         && request.resource.data.keys().hasOnly(['owner', 'emails'])
         && request.resource.data.owner == resource.data.owner
         && request.resource.data.emails is list
-        && request.resource.data.emails.size() <= 5
         && resource.data.owner in request.resource.data.emails;
     }
 
