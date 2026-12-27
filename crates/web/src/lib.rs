@@ -98,18 +98,38 @@ fn act(name: &str, arg: &str) {
 
 fn say(text: &str) {
     let Ok(synth) = win().speech_synthesis() else { return toast("Trình duyệt này không hỗ trợ đọc thành tiếng.") };
-    let voices: Vec<web_sys::SpeechSynthesisVoice> = synth.get_voices().iter().map(JsCast::unchecked_into).collect();
-    let by = |tags: [&str; 3]| voices.iter().find(|v| tags.contains(&v.lang().replace('_', "-").as_str()));
-    let Some(voice) = by(["zh-CN", "zh-Hans-CN", "cmn-Hans-CN"]).or_else(|| by(["zh-TW", "zh", "cmn"])) else {
-        return toast("Trình duyệt này chưa có giọng đọc tiếng Trung. Hãy thử Microsoft Edge hoặc Chrome.");
+    let mut voices: Vec<web_sys::SpeechSynthesisVoice> = synth.get_voices().iter().map(JsCast::unchecked_into).collect();
+    // Giọng phổ thông đại lục trước, rồi tới Đài Loan; bỏ tiếng Quảng và tiếng địa phương.
+    let rank = |v: &web_sys::SpeechSynthesisVoice| match v.lang().replace('_', "-").as_str() {
+        "zh-CN" | "zh-Hans-CN" | "cmn-Hans-CN" => Some(if v.local_service() { 0 } else { 1 }),
+        "zh-TW" | "zh" | "cmn" | "cmn-Hant-TW" => Some(2),
+        _ => None,
     };
-    if let Ok(u) = web_sys::SpeechSynthesisUtterance::new_with_text(text) {
-        synth.cancel();
-        u.set_voice(Some(voice));
-        u.set_lang(&voice.lang());
-        u.set_rate(0.8);
-        synth.speak(&u);
+    voices.retain(|v| rank(v).is_some());
+    voices.sort_by_key(|v| rank(v));
+    if voices.is_empty() {
+        return toast("Trình duyệt này chưa có giọng đọc tiếng Trung. Hãy thử Microsoft Edge.");
     }
+    synth.cancel();
+    speak(text.to_string(), voices);
+}
+
+/// Đọc bằng giọng đầu danh sách; giọng nào hỏng thì chuyển sang giọng kế.
+fn speak(text: String, mut voices: Vec<web_sys::SpeechSynthesisVoice>) {
+    if voices.is_empty() {
+        return toast("Các giọng đọc tiếng Trung trên trình duyệt này đang lỗi. Hãy thử mở trang bằng Microsoft Edge.");
+    }
+    let voice = voices.remove(0);
+    let (Ok(synth), Ok(u)) = (win().speech_synthesis(), web_sys::SpeechSynthesisUtterance::new_with_text(&text)) else { return };
+    u.set_voice(Some(&voice));
+    u.set_lang(&voice.lang());
+    u.set_rate(0.8);
+    let failed = Closure::once_into_js(move |e: JsValue| {
+        // "interrupted" và "canceled" là do người dùng bấm nghe từ khác.
+        if !matches!(get_str(&e, "error").as_deref(), Some("interrupted" | "canceled")) { speak(text, voices); }
+    });
+    u.set_onerror(Some(failed.unchecked_ref()));
+    synth.speak(&u);
 }
 
 /// Chuyển tiến trình của bản JavaScript trước đây sang định dạng mới, một lần.
