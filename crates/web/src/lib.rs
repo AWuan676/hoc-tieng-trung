@@ -63,6 +63,7 @@ fn start() {
         if e.key() == "Enter" && inside(&e, "#invite") { return admin::invite(); }
         if e.ctrl_key() || e.meta_key() || e.alt_key() || inside(&e, "input,select") { return; }
         let k = e.key();
+        if learn::full_key(&k) { return e.prevent_default(); }
         if k == "Escape" { if let Some(m) = q("#account details[open]") { let _ = m.remove_attribute("open"); } class("#sheet", "open", false); }
         // Phím cách và Enter trên nút để trình duyệt tự xử lý.
         if (k == " " || k == "Enter") && inside(&e, "a,button,summary") { return; }
@@ -75,11 +76,21 @@ fn start() {
     });
     on(&d, "pointerdown", false, |e: PointerEvent| {
         DRAGGED.set(false);
-        if inside(&e, "#pad") { e.prevent_default(); pad::down(&e) } else if inside(&e, "#card") { study::down(&e) } else if inside(&e, "#strip") { home::down(&e) }
+        if inside(&e, "#pad") { e.prevent_default(); pad::down(&e) } else if inside(&e, "#card") { study::down(&e) } else if inside(&e, "#strip") { home::down(&e) } else if inside(&e, "#viewer.full #pages") { learn::grab(&e) }
     });
-    on(&d, "pointermove", false, |e: PointerEvent| { pad::draw(&e); study::swipe(&e); home::drag(&e); });
-    on(&d, "pointerup", false, |_: PointerEvent| { pad::up(); study::up(); if home::up() { DRAGGED.set(true); } });
-    on(&d, "pointercancel", false, |_: PointerEvent| { pad::cancel(); study::cancel(); home::up(); });
+    on(&d, "pointermove", false, |e: PointerEvent| { pad::draw(&e); study::swipe(&e); home::drag(&e); learn::pull(&e); });
+    on(&d, "pointerup", false, |_: PointerEvent| { pad::up(); study::up(); learn::release(); if home::up() { DRAGGED.set(true); } });
+    on(&d, "pointercancel", false, |_: PointerEvent| { pad::cancel(); study::cancel(); home::up(); learn::release(); });
+    // Phải chặn được phóng to của trình duyệt nên không nghe kiểu thụ động.
+    let wheel = Closure::<dyn FnMut(MouseEvent)>::new(|e: MouseEvent| {
+        if !e.ctrl_key() || !inside(&e, "#pages") { return; }
+        e.prevent_default();
+        learn::wheel(get(&e, "deltaY").and_then(|v| v.as_f64()).unwrap_or(0.0), e.client_x() as f64, e.client_y() as f64);
+    });
+    let active = web_sys::AddEventListenerOptions::new();
+    active.set_passive(false);
+    let _ = d.add_event_listener_with_callback_and_add_event_listener_options("wheel", wheel.as_ref().unchecked_ref(), &active);
+    wheel.forget();
     on(&d, "visibilitychange", false, |_: Event| if doc().visibility_state() == web_sys::VisibilityState::Visible { cloud::refresh() } else if state::sync_state() != cloud::Sync::Expired { cloud::sync() });
     on(&w, "hashchange", false, |_: Event| route::go());
     on(&w, "resize", false, |_: Event| home::scrolled());
@@ -101,7 +112,8 @@ fn act(name: &str, arg: &str) {
         "say" => { let mut c = arg.chars(); if let Some(who) = c.next() { learn::say(who, c.as_str()); } }
         "book" => { state::set_volume(arg.parse().unwrap_or(1)); route::redraw(); }
         "turn" => learn::turn(arg.parse().unwrap_or(0)),
-        "zoom" => learn::zoom(),
+        "zoom" => learn::zoom(arg),
+        "full" => learn::full(arg),
         "play" => learn::play(arg),
         "speed" => learn::speed(),
         "finish" => learn::finish_step(),

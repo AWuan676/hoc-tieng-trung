@@ -66,6 +66,9 @@ struct Player { book: usize, track: String, heard: std::collections::HashMap<Str
 thread_local! {
     static V: Cell<Viewer> = const { Cell::new(Viewer { book: 1, side: 's', from: 1, to: 1, at: 1 }) };
     static P: RefCell<Player> = RefCell::default();
+    /// Độ phóng của trang sách theo bề ngang khung; 0 là chưa chỉnh.
+    static Z: Cell<f64> = const { Cell::new(0.0) };
+    static HOLD: Cell<Option<(i32, i32)>> = const { Cell::new(None) };
     static AT: Cell<(usize, usize)> = const { Cell::new((0, 0)) };
 }
 
@@ -76,7 +79,9 @@ fn viewer(book: usize, side: char, span: (u16, u16)) -> String {
         return format!(r##"<div class="no-book"><h2>Chưa gắn sách HSK {book}</h2><p>Chọn file <b>HSK {book}.hskbook</b> trong thư mục <b>HSK web</b> để xem đúng trang và nghe đúng bài. File chỉ nằm trên máy bạn, không gửi lên mạng.</p><label class="btn main">Chọn file sách<input type="file" class="pick-pack" accept=".hskbook" multiple></label><p>Được chủ trang chia sẻ sách? Chỉ cần đăng nhập đúng tài khoản Google của bạn.</p><p>Đang học bằng sách giấy? Mở {} trang {}{}.</p></div>"##,
             if side == 's' { "sách học" } else { "sách bài tập" }, span.0, if span.1 > span.0 { format!(" tới {}", span.1) } else { String::new() });
     }
-    format!(r#"<div class="viewer"><div class="pages" id="pages"><img id="leaf" alt=""></div><div class="turn"><button class="btn icon" data-act="turn" data-arg="-1" aria-label="Trang trước">{}</button><span id="leaf-no"></span><button class="btn icon" data-act="turn" data-arg="1" aria-label="Trang sau">{}</button><button class="btn" data-act="zoom">Phóng to</button></div></div>"#, icon("back"), icon("next"))
+    Z.set(0.0);
+    format!(r#"<div class="viewer" id="viewer"><div class="pages" id="pages" tabindex="0" role="region" aria-label="Trang sách"><img id="leaf" alt="" data-act="full" draggable="false"></div><div class="turn"><button class="btn icon" data-act="turn" data-arg="-1" aria-label="Trang trước">{}</button><span id="leaf-no"></span><button class="btn icon" data-act="turn" data-arg="1" aria-label="Trang sau">{}</button><span class="zooms"><button class="btn icon" data-act="zoom" data-arg="out" aria-label="Nhỏ lại">{}</button><span id="zoom-no" aria-live="polite">100%</span><button class="btn icon" data-act="zoom" data-arg="in" aria-label="To ra">{}</button></span><button class="btn main" id="full" data-act="full" data-arg="toggle">Xem to</button></div></div>"#,
+        icon("back"), icon("next"), icon("minus"), icon("plus"))
 }
 /// `by` = 0: chỉ vẽ trang hiện tại.
 pub fn turn(by: i32) {
@@ -97,10 +102,59 @@ pub fn turn(by: i32) {
     text("#leaf-no", &format!("Trang {} ({}/{})", v.at, v.at - v.from + 1, v.to - v.from + 1));
     if let Some(p) = q("#pages") { p.set_scroll_top(0); }
 }
-pub fn zoom() {
-    let on = q("#pages.big").is_none();
-    class("#pages", "big", on);
-    text("[data-act=zoom]", if on { "Thu nhỏ" } else { "Phóng to" });
+const ZOOM_MAX: f64 = 4.0;
+/// Đặt bề ngang trang sách bằng `z` lần khung, giữ nguyên điểm (`x`, `y`) của khung dưới mắt người xem.
+fn scale(z: f64, x: f64, y: f64) {
+    let (Some(box_), Some(img)) = (q("#pages"), q("#leaf")) else { return };
+    let before = img.client_width().max(1) as f64;
+    let (left, top) = (box_.scroll_left() as f64 + x, box_.scroll_top() as f64 + y);
+    Z.set(z);
+    let _ = img.set_attribute("style", &format!("width:{:.1}%", z * 100.0));
+    let k = img.client_width() as f64 / before;
+    box_.set_scroll_left((left * k - x) as i32);
+    box_.set_scroll_top((top * k - y) as i32);
+    text("#zoom-no", &format!("{:.0}%", z * 100.0));
+}
+fn zoomed() -> f64 { if Z.get() > 0.0 { Z.get() } else { 1.0 } }
+/// Nút to ra, nhỏ lại: mỗi lần một phần tư, quanh giữa khung.
+pub fn zoom(way: &str) {
+    let Some(b) = q("#pages") else { return };
+    let z = (zoomed() * 4.0).round() / 4.0 + if way == "in" { 0.25 } else { -0.25 };
+    scale(z.clamp(0.5, ZOOM_MAX), b.client_width() as f64 / 2.0, b.client_height() as f64 / 2.0);
+}
+/// Ctrl + lăn chuột, hoặc chụm hai ngón trên bàn di: phóng quanh con trỏ.
+pub fn wheel(dy: f64, x: f64, y: f64) {
+    let Some(r) = q("#pages").map(|b| b.get_bounding_client_rect()) else { return };
+    scale((zoomed() * (-dy.clamp(-60.0, 60.0) * 0.008).exp()).clamp(0.5, ZOOM_MAX), x - r.left(), y - r.top());
+}
+pub fn is_full() -> bool { q("#viewer.full").is_some() }
+/// Mở trang sách kín màn hình, hoặc trả về chỗ cũ. Bấm vào trang chỉ mở, không đóng, để kéo trang không bị thoát nhầm.
+pub fn full(how: &str) {
+    let on = !is_full();
+    if !on && how.is_empty() { return; }
+    class("#viewer", "full", on);
+    text("#full", if on { "Đóng" } else { "Xem to" });
+    let Some(w) = q("#pages").map(|b| b.client_width() as f64) else { return };
+    // Màn rộng: vừa cỡ nét nhất của ảnh. Điện thoại: to hơn hẳn bề ngang màn hình, rồi vuốt để xem.
+    scale(if !on { 1.0 } else if w < 700.0 { 1.75 } else { (1100.0 / w).clamp(0.5, 1.0) }, 0.0, 0.0);
+    focus("#pages");
+}
+/// Kéo trang bằng chuột; ngón tay thì trình duyệt tự cuộn.
+pub fn grab(e: &web_sys::PointerEvent) {
+    if e.pointer_type() != "mouse" || e.button() != 0 { return; }
+    if let Some(b) = q("#pages") { HOLD.set(Some((e.client_x() + b.scroll_left(), e.client_y() + b.scroll_top()))); }
+}
+pub fn pull(e: &web_sys::PointerEvent) {
+    let (Some((x, y)), Some(b)) = (HOLD.get(), q("#pages")) else { return };
+    b.set_scroll_left(x - e.client_x());
+    b.set_scroll_top(y - e.client_y());
+}
+pub fn release() { HOLD.set(None); }
+/// Phím tắt khi đang xem kín màn hình.
+pub fn full_key(k: &str) -> bool {
+    if !is_full() { return false; }
+    match k { "Escape" => full("toggle"), "+" | "=" => zoom("in"), "-" => zoom("out"), "ArrowLeft" => turn(-1), "ArrowRight" => turn(1), _ => return false }
+    true
 }
 
 fn player(book: usize, track: &str, label: &str, twice: bool) -> String {
