@@ -72,6 +72,7 @@ pub fn attach(files: Vec<File>, then: impl FnOnce() + 'static) {
         let (mut added, mut kept) = (vec![], true);
         for f in files {
             let blob: Blob = f.unchecked_into();
+            if add_text(&blob).await { continue; }
             let Some((n, p)) = open(blob.clone()).await else { toast("File này không phải sách .hskbook. Hãy chọn file trong thư mục HSK web."); continue };
             PACKS.with_borrow_mut(|a| a[n - 1] = Some(p));
             added.push(n.to_string());
@@ -144,6 +145,15 @@ pub fn with_url(n: usize, name: &str, then: impl FnOnce(Option<String>) + 'stati
     let name = name.to_string();
     spawn_local(async move { then(library_blob(n, &name).await.and_then(link)); });
 }
+/// Như `with_url`, nhưng trả về nội dung chữ.
+pub fn with_text(n: usize, name: &str, then: impl FnOnce(Option<String>) + 'static) {
+    let (blob, name) = (local_blob(n, name), name.to_string());
+    spawn_local(async move {
+        let blob = match blob { Some(b) => Some(b), None => library_blob(n, &name).await };
+        let Some(b) = blob else { return then(None) };
+        then(JsFuture::from(b.text()).await.ok().and_then(|t| t.as_string()));
+    });
+}
 /// Tải trước để lật trang không phải chờ.
 pub fn warm(n: usize, name: &str) {
     if is_local(n) || !contains(n, name) { return; }
@@ -191,6 +201,40 @@ fn base64(bytes: &[u8]) -> String {
         for i in 0..4 { out.push(if i <= c.len() { T[(v >> (18 - 6 * i) & 63) as usize] as char } else { '=' }); }
     }
     out
+}
+/// Gói lớp chữ `HSKTEXT1`: thêm vào kho phần chữ cho những quyển đã có, không đụng tới trang và bài nghe.
+/// Trả về `false` nếu file không phải loại này.
+async fn add_text(file: &Blob) -> bool {
+    if file.size() > 2e7 { return false; }
+    let Ok(buf) = JsFuture::from(file.array_buffer()).await else { return false };
+    let bytes = js_sys::Uint8Array::new(&buf).to_vec();
+    let Some(body) = bytes.strip_prefix(b"HSKTEXT1\n").and_then(|b| std::str::from_utf8(b).ok()) else { return false };
+    if !is_member() { toast("Hãy đăng nhập tài khoản chính chủ trước khi thêm lớp chữ."); return true; }
+    let mut pages: Vec<(usize, String, &str)> = vec![];
+    for part in body.split('\u{1}').filter(|p| !p.is_empty()) {
+        let Some((head, text)) = part.split_once('\n') else { continue };
+        let Some((n, name)) = head.split_once('-') else { continue };
+        if let Ok(n @ 1..=3) = n.parse::<usize>() { if in_library(n) { pages.push((n, name.to_string(), text)); } }
+    }
+    let total = pages.len();
+    for (i, some) in pages.chunks(200).enumerate() {
+        let batch: Vec<_> = some.iter().map(|(n, name, t)| (format!("{n}-{name}-0"), format!(r#"{{"d":{{"bytesValue":"{}"}}}}"#, base64(t.as_bytes())))).collect();
+        if let Err(e) = send(&batch).await { toast(&format!("Chưa thêm được lớp chữ (mã {e}). Hãy thử lại.")); return true; }
+        text("#upload", &format!("Đang thêm lớp chữ: {}/{total} trang.", ((i + 1) * 200).min(total)));
+    }
+    let mut index = vec![];
+    for n in 1..=3 {
+        if !pages.iter().any(|p| p.0 == n) { continue; }
+        let mut shelf = SHELVES.with_borrow(|a| a[n - 1].clone()).unwrap_or_default();
+        for p in pages.iter().filter(|p| p.0 == n) { shelf.insert(p.1.clone(), 1); }
+        let list: String = shelf.iter().map(|(k, v)| format!("{k} {v}\\n")).collect();
+        index.push((format!("{n}-index"), format!(r#"{{"d":{{"stringValue":"{list}"}}}}"#)));
+    }
+    match send(&index).await {
+        Ok(()) => { text("#upload", &format!("Đã thêm lớp chữ cho {total} trang.")); open_library(); }
+        Err(e) => toast(&format!("Chưa ghi được mục lục (mã {e}). Hãy thử lại.")),
+    }
+    true
 }
 /// Đưa các quyển đang gắn trên máy vào kho riêng. Chỉ chủ kho ghi được.
 pub fn upload() {

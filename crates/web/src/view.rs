@@ -24,6 +24,18 @@ pub fn icon(name: &str) -> String {
 pub fn zh(t: &str) -> String {
     format!(r#"<span class="zh" lang="zh-CN">{t}</span>"#)
 }
+/// Từ có màu theo thanh điệu: mỗi thanh một màu, giống nhau ở mọi trang.
+pub fn toned(w: &Word) -> String {
+    let inner: String = w.zh.chars().zip(w.tone.chars()).map(|(c, t)| format!(r#"<span class="t{t}">{c}</span>"#)).collect();
+    zh(&inner)
+}
+const TONES: &str = r#"<p class="tones" aria-label="Màu theo thanh điệu"><span class="t1">Thanh 1</span><span class="t2">Thanh 2</span><span class="t3">Thanh 3</span><span class="t4">Thanh 4</span><span class="t0">Thanh nhẹ</span></p>"#;
+/// Sắc khoáng của bài `n`: năm màu thay nhau, bài nào giữ màu bài đó ở mọi nơi.
+pub fn pigment(n: usize) -> usize { (book().lesson(n).no - 1) % 5 }
+/// Đầu trang: một khúc tranh thật nhuộm sắc của trang.
+pub fn banner(t: usize, inner: &str) -> String {
+    format!(r#"<header class="banner"><img src="{}" alt=""><div class="wrap">{inner}</div></header>"#, tile(t))
+}
 /// Bọc các cụm chữ Hán trong câu tiếng Việt để hiện đúng phông.
 pub fn mixed(t: &str) -> String {
     let han = |c: char| ('\u{3400}'..='\u{9fff}').contains(&c);
@@ -106,8 +118,8 @@ pub fn home() -> String {
         let l = b.lesson(n);
         let at = (l.no - 1) as f64 * 15.0 / count as f64 + 0.24;
         let p = learn::percent(n);
-        hangs[at as usize + 1] += &format!(r##"<a class="hang{}{}" style="left:{:.1}%" href="#/bai/{n}" draggable="false"><span class="rod"></span><span class="paper">{}<b>{}</b><small>Bài {}{}</small><i style="--f:{p:.3}"></i></span><span class="rod"></span></a>"##,
-            if Some(n) == next { " now" } else { "" }, if p >= 1.0 { " full" } else { "" }, at.fract() * 100.0, zh(l.key), l.name, l.no, if state::unlocked(n) { format!(", {:.0}%", p * 100.0) } else { ", chưa mở".into() });
+        hangs[at as usize + 1] += &format!(r##"<a class="hang{}{}" data-pig="{}" style="left:{:.1}%" href="#/bai/{n}" draggable="false"><span class="rod"></span><span class="paper">{}<b>{}</b><small>Bài {}{}</small><i style="--f:{p:.3}"></i></span><span class="rod"></span></a>"##,
+            if Some(n) == next { " now" } else { "" }, if p >= 1.0 { " full" } else { "" }, pigment(n), at.fract() * 100.0, zh(l.key), l.name, l.no, if state::unlocked(n) { format!(", {:.0}%", p * 100.0) } else { ", chưa mở".into() });
     }
     let tiles: String = hangs.iter().enumerate().map(|(i, h)| {
         let lazy = if i > 1 { r#"loading="lazy""# } else { "" };
@@ -128,17 +140,19 @@ pub fn lessons() -> String {
     let rows: String = b.volume(v).map(|n| {
         let (l, p) = (b.lesson(n), learn::percent(n));
         let t = tile_of(n);
-        format!(r##"<li><a class="band {}" href="#/bai/{n}" style="--p:{:.3}"><img class="ink" src="assets/ink-{t:02}.webp" alt="" loading="lazy"><img class="colour" src="{}" alt="" loading="lazy">
+        format!(r##"<li><a class="band {}" data-pig="{}" href="#/bai/{n}" style="--p:{:.3}"><img class="ink" src="assets/ink-{t:02}.webp" alt="" loading="lazy"><img class="colour" src="{}" alt="" loading="lazy">
           <span class="band-key">{}</span><span class="band-text"><b>{}</b><small>Bài {}, {} từ</small>{}</span><i style="--f:{p:.3}"></i></a></li>"##,
-            if state::unlocked(n) { "" } else { "locked" }, if Some(n) == next { p.max(0.6) } else { p }, tile(t), zh(l.key), l.name, l.no, l.len, plan::chip(n))
+            if state::unlocked(n) { "" } else { "locked" }, pigment(n), if Some(n) == next { p.max(0.6) } else { p }, tile(t), zh(l.key), l.name, l.no, l.len, plan::chip(n))
     }).collect();
-    format!(r##"<div class="wrap page"><div class="volumes" role="group" aria-label="Chọn quyển">{}</div><h1>HSK {v}</h1><p class="lead">{} bài theo sách New HSK Course {v}. Học xong rồi làm bài tập, đạt mới mở bài sau.</p>{}<ol class="bands">{rows}</ol>
-      <div class="row after"><a class="btn main" href="#/thi/{v}">Đề thi thử HSK {v}</a><a class="btn" href="#/lich">Lịch học</a><a class="btn" href="#/sach">Sách của tôi</a></div></div>"##, volumes(v), b.volume(v).count(), plan::banner())
+    let head = banner(5, &format!(r#"<div class="volumes" role="group" aria-label="Chọn quyển">{}</div><h1>HSK {v}</h1><p class="lead">{} bài theo sách New HSK Course {v}. Học xong rồi làm bài tập, đạt mới mở bài sau.</p>"#, volumes(v), b.volume(v).count()));
+    format!(r##"{head}<div class="wrap page">{}<ol class="bands">{rows}</ol>
+      <div class="row after"><a class="btn main" href="#/thi/{v}">Đề thi thử HSK {v}</a><a class="btn" href="#/lich">Lịch học</a><a class="btn" href="#/sach">Sách của tôi</a></div></div>"##, plan::banner())
 }
 
 pub fn books() -> String {
     let rows: String = (1..=3).map(|v| format!(r#"<li><b>HSK {v}</b><span>{}</span>{}</li>"#, if pack::is_local(v) { "Có sẵn trên máy này" } else if pack::in_library(v) { "Có trong kho riêng, mở là dùng" } else { "Chưa có" }, if pack::is_local(v) { format!(r#"<button class="btn" data-act="detach" data-arg="{v}">Gỡ</button>"#) } else { String::new() })).collect();
-    format!(r#"<div class="wrap page"><h1>Sách của tôi</h1><p class="lead">Có sách thì mỗi bước tự mở đúng trang và đúng bài nghe. Sách không công khai: chỉ mở được từ file trên máy, hoặc từ kho riêng khi đăng nhập tài khoản được mời.</p>
+    let head = banner(12, r#"<h1>Sách của tôi</h1><p class="lead">Có sách thì mỗi bước tự mở đúng trang và đúng bài nghe. Sách không công khai: chỉ mở được từ file trên máy, hoặc từ kho riêng khi đăng nhập tài khoản được mời.</p>"#);
+    format!(r#"{head}<div class="wrap page">
       <ul class="mybooks">{rows}</ul><div class="row"><label class="btn main">Chọn file .hskbook<input type="file" class="pick-pack" accept=".hskbook" multiple></label>{}</div>
       <p class="hint" id="upload" role="status">{}</p></div>"#,
         if pack::is_member() && (1..=3).any(|v| pack::is_local(v) && !pack::in_library(v)) { r#"<button class="btn gold" data-act="upload">Đưa sách vào kho riêng</button>"# } else { "" },
@@ -147,7 +161,7 @@ pub fn books() -> String {
 
 fn cell(w: &Word) -> String {
     let level = state::progress(|p| p.level(w.zh));
-    format!(r#"<button class="cell" data-act="pick" data-arg="{}" data-level="{level}">{}<span class="py">{}</span><span class="vi">{}</span></button>"#, w.zh, zh(w.zh), w.py, w.vi)
+    format!(r#"<button class="cell" data-act="pick" data-arg="{}" data-level="{level}">{}<span class="py">{}</span><span class="vi">{}</span></button>"#, w.zh, toned(w), w.py, w.vi)
 }
 pub fn cells<'a>(words: impl Iterator<Item = &'a Word>) -> String {
     words.map(cell).collect()
@@ -155,7 +169,7 @@ pub fn cells<'a>(words: impl Iterator<Item = &'a Word>) -> String {
 /// Kết quả tra: mỗi từ một dòng, có đoạn giải thích ngay bên dưới.
 fn entry(w: &Word) -> String {
     format!(r#"<button class="cell entry" data-act="pick" data-arg="{0}" data-level="{1}" aria-pressed="false">{2}<span class="gloss"><b>{3}</b> <span class="py">{4}</span></span><span class="note">{5}</span></button>"#,
-        w.zh, state::progress(|p| p.level(w.zh)), zh(w.zh), w.vi, w.py, mixed(w.note))
+        w.zh, state::progress(|p| p.level(w.zh)), toned(w), w.vi, w.py, mixed(w.note))
 }
 const SHEET: &str = r#"<aside class="sheet" id="sheet" aria-live="polite"></aside>"#;
 
@@ -195,13 +209,13 @@ pub fn review() -> String {
     } else {
         format!(r##"<h1>{} từ cần ôn</h1><p class="lead">Ôn đúng lúc sắp quên giúp nhớ lâu hơn học lại từ đầu.</p><div class="row"><a class="btn main" href="#/on-tap/the">Ôn ngay{}</a></div>"##, due.len(), icon("next"))
     };
-    format!(r#"<div class="wrap page"><div class="split"><div>{head}</div><section class="ladder"><h2>Trí nhớ của bạn</h2><p>Số từ theo khoảng cách tới lần ôn kế tiếp.</p><ol>{ladder}</ol></section></div>
-      {}</div>"#, if due.is_empty() { String::new() } else { format!(r#"<div class="browse"><div class="cells">{}</div>{SHEET}</div>"#, cells(due.into_iter())) })
+    format!(r#"{}<div class="wrap page"><section class="ladder"><div><h2>Trí nhớ của bạn</h2><p>Số từ theo khoảng cách tới lần ôn kế tiếp.</p></div><ol>{ladder}</ol></section>
+      {}</div>"#, banner(9, &head), if due.is_empty() { String::new() } else { format!(r#"<div class="browse"><div class="cells">{}</div>{SHEET}</div>"#, cells(due.into_iter())) })
 }
 
 pub fn search() -> String {
-    format!(r#"<div class="wrap page"><h1>Tra từ</h1><label class="lead" for="q">Gõ chữ Hán, pinyin, âm Hán Việt hoặc nghĩa, không cần dấu.</label>
-      <input id="q" type="search" autocomplete="off" placeholder="hoc sinh, xuesheng, 学生"><p id="found" role="status"></p><div class="browse"><div class="cells" id="hits"></div>{SHEET}</div></div>"#)
+    format!(r#"<header class="banner"><img src="assets/scroll-07.webp" alt=""><div class="wrap"><h1>Tra từ</h1><label class="lead" for="q">Gõ chữ Hán, pinyin, âm Hán Việt hoặc nghĩa, không cần dấu.</label>
+      <input id="q" type="search" autocomplete="off" placeholder="hoc sinh, xuesheng, 学生"></div></header><div class="wrap page"><div class="found"><p id="found" role="status"></p>{TONES}</div><div class="browse"><div class="cells" id="hits"></div>{SHEET}</div></div>"#)
 }
 pub fn filter() {
     use wasm_bindgen::JsCast;

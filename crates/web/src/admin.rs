@@ -23,7 +23,7 @@ pub fn forget() {
 
 pub fn page() -> String {
     let Some(c) = C.with_borrow(|c| c.clone()) else {
-        return r#"<div class="wrap page"><h1>Quản lý</h1><p class="lead">Trang này chỉ dành cho tài khoản chính chủ. Hãy đăng nhập đúng tài khoản.</p></div>"#.into();
+        return crate::view::banner(14, r#"<h1>Quản lý</h1><p class="lead">Trang này chỉ dành cho tài khoản chính chủ. Hãy đăng nhập đúng tài khoản.</p>"#);
     };
     let rows: String = c.emails.iter().map(|e| {
         let e2 = escape(e);
@@ -32,7 +32,8 @@ pub fn page() -> String {
     let missing: Vec<String> = (1..=3).filter(|n| !pack::in_library(*n)).map(|n| n.to_string()).collect();
     let stock = if missing.is_empty() { "<p>Kho đang có đủ ba quyển, người trong danh sách đăng nhập là thấy.</p>".to_string() }
         else { format!(r#"<p>Kho còn thiếu HSK {}.</p>{}"#, missing.join(", "), if (1..=3).any(|v| pack::is_local(v) && !pack::in_library(v)) { r#"<button class="btn gold" data-act="upload">Đưa sách vào kho</button>"#.to_string() } else { r#"<label class="btn main">Chọn file .hskbook<input type="file" class="pick-pack" accept=".hskbook" multiple></label>"#.to_string() }) };
-    format!(r#"<div class="wrap page"><h1>Quản lý</h1><p class="lead">Người có tên ở đây đăng nhập Google là học được, có sách sẵn. Tiến trình và deadline của mỗi người riêng nhau.</p>
+    let head = crate::view::banner(14, r#"<h1>Quản lý</h1><p class="lead">Người có tên ở đây đăng nhập Google là học được, có sách sẵn. Tiến trình và deadline của mỗi người riêng nhau.</p>"#);
+    format!(r#"{head}<div class="wrap page">
       <ul class="mybooks">{rows}</ul>
       <label class="hour" for="invite">Thêm người học</label><div class="row invite"><input id="invite" type="email" autocomplete="off" placeholder="ten@gmail.com"><button class="btn main" data-act="invite">Thêm{}</button></div>
       <p class="hint" id="told" role="status">Chỉ người bạn thêm ở đây mới mở được sách.</p><section class="stock"><h2>Kho sách</h2>{stock}<p class="hint" id="upload" role="status"></p></section></div>"#,

@@ -12,6 +12,10 @@ pub struct Word {
     pub ex_vi: &'static str,
     /// Đoạn giải thích ngắn: cách dùng, chỗ dễ nhầm. Nằm ở `notes.txt`, cùng thứ tự với `words.txt`.
     pub note: &'static str,
+    /// Thanh của từng chữ, `0` là thanh nhẹ. Nằm ở `tones.txt`, cùng thứ tự.
+    pub tone: &'static str,
+    /// Tổng số nét của cả từ.
+    pub strokes: u16,
 }
 
 pub struct Lesson {
@@ -32,10 +36,11 @@ pub struct Book {
 
 pub fn book() -> &'static Book {
     static BOOK: OnceLock<Book> = OnceLock::new();
-    BOOK.get_or_init(|| parse(include_str!("../words.txt"), include_str!("../notes.txt")))
+    BOOK.get_or_init(|| parse(include_str!("../words.txt"), include_str!("../notes.txt"), include_str!("../tones.txt")))
 }
 
-fn parse(text: &'static str, notes: &'static str) -> Book {
+fn parse(text: &'static str, notes: &'static str, tones: &'static str) -> Book {
+    let mut tones = tones.lines().filter_map(|l| l.split_once('|'));
     let mut notes = notes.lines().filter_map(|l| l.split_once('|'));
     let mut book = Book { words: Vec::with_capacity(980), lessons: Vec::with_capacity(48) };
     let mut volume = 0;
@@ -53,7 +58,8 @@ fn parse(text: &'static str, notes: &'static str) -> Book {
             let zh = next();
             // Lệch thứ tự thì bỏ trống, bài kiểm tra sẽ báo.
             let note = notes.next().filter(|n| n.0 == zh).map_or("", |n| n.1.trim());
-            book.words.push(Word { lesson, zh, py: next(), hv: next(), vi: next(), ex: next(), ex_py: next(), ex_vi: next(), note });
+            let (tone, strokes) = tones.next().filter(|t| t.0 == zh).and_then(|t| t.1.split_once('|')).map_or(("", 0), |(t, s)| (t, s.parse().unwrap_or(0)));
+            book.words.push(Word { lesson, zh, py: next(), hv: next(), vi: next(), ex: next(), ex_py: next(), ex_vi: next(), note, tone, strokes });
             if let Some(l) = book.lessons.last_mut() {
                 l.len += 1;
             }
@@ -113,6 +119,7 @@ mod tests {
             for f in [w.zh, w.py, w.hv, w.vi, w.ex, w.ex_py, w.ex_vi, w.note] {
                 assert!(!f.is_empty(), "{} thiếu trường", w.zh);
             }
+            assert_eq!(w.tone.len(), w.zh.chars().count(), "{} thiếu thanh", w.zh);
         }
         assert!(b.lessons.iter().all(|l| !l.key.is_empty()));
     }

@@ -81,7 +81,11 @@ fn show(from_study: bool) {
     // Mở bài của quyển nào thì quyển đó thành quyển đang học.
     if let Route::Lesson(n) | Route::Step(n, _) = r { crate::state::set_volume(book().lesson(n).book); }
     let mode = match r { Route::Home => "home", Route::Cards(_) | Route::Quiz(_) => "focus", Route::Write(..) => "desk", Route::Step(..) | Route::Mock(_) => "learn", _ => "page" };
-    if let Some(b) = doc().body() { let _ = b.set_attribute("data-mode", mode); }
+    if let Some(b) = doc().body() { let _ = b.set_attribute("data-mode", mode);
+        // Mỗi trang một sắc; trang của bài thì theo sắc của bài.
+        let pig = match r { Route::Lesson(n) | Route::Step(n, _) | Route::Write(n, _) | Route::Quiz(n) | Route::Cards(Some(n)) => view::pigment(n), Route::Lessons => 0, Route::Plan | Route::Mock(_) => 2, Route::Review | Route::Cards(None) => 3, Route::Books => 4, _ => 1 };
+        let _ = b.set_attribute("data-pig", &pig.to_string());
+    }
     let b = book();
     let title = match &r {
         Route::Home => "Lộ trình".to_string(),

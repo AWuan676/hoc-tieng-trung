@@ -61,23 +61,23 @@ pub fn place(n: usize) -> &'static Place {
 
 /// Các bước của một bài, đúng thứ tự phải làm trong sách.
 #[derive(Clone, Copy, PartialEq, Debug)]
-pub enum Step { Warm, Words, Text(usize), Grammar, Drill, Chars, Workbook, Homework }
+pub enum Step { Warm, Words, Text(usize), Grammar, Drill, Chars, Workbook, Notebook, Homework }
 
 pub fn steps(n: usize) -> Vec<Step> {
     let mut s = vec![Step::Warm, Step::Words];
     s.extend((1..=place(n).texts.len()).map(Step::Text));
-    s.extend([Step::Grammar, Step::Drill, Step::Chars, Step::Workbook, Step::Homework]);
+    s.extend([Step::Grammar, Step::Drill, Step::Chars, Step::Workbook, Step::Notebook, Step::Homework]);
     s
 }
 impl Step {
     pub fn name(self) -> String {
         match self {
             Step::Warm => "Khởi động".into(), Step::Words => "Từ mới".into(), Step::Text(k) => format!("Bài khóa {k}"), Step::Grammar => "Ngữ pháp".into(),
-            Step::Drill => "Luyện tập tổng hợp".into(), Step::Chars => "Viết chữ Hán".into(), Step::Workbook => "Sách bài tập".into(), Step::Homework => "Bài tập chấm điểm".into(),
+            Step::Drill => "Luyện tập tổng hợp".into(), Step::Chars => "Viết chữ Hán".into(), Step::Workbook => "Sách bài tập".into(), Step::Notebook => "Viết vở".into(), Step::Homework => "Bài tập chấm điểm".into(),
         }
     }
     /// Bước thuộc phần bài tập, tính theo hạn nộp bài.
-    pub fn is_homework(self) -> bool { matches!(self, Step::Workbook | Step::Homework) }
+    pub fn is_homework(self) -> bool { matches!(self, Step::Workbook | Step::Notebook | Step::Homework) }
 }
 /// Bài chấm điểm đạt từ 60% trở lên, như điểm đỗ HSK.
 pub const PASS: f64 = 0.6;
@@ -290,6 +290,35 @@ pub fn characters(n: usize) -> Vec<char> {
     out
 }
 
+/// Bài viết vở của một bài: làm bằng bút trên giấy, web chỉ giao, đọc cho chép và đưa bài mẫu.
+pub struct Notebook {
+    /// Từ trọng tâm và số lần chép.
+    pub focus: Vec<(&'static Word, u16)>,
+    /// Từ còn lại, mỗi từ chép hai lần.
+    pub light: Vec<&'static Word>,
+    /// Câu mẫu để chép, câu để nghe chép, câu để tự dịch.
+    pub copy: Vec<&'static Word>,
+    pub hear: Vec<&'static Word>,
+    pub translate: Vec<&'static Word>,
+}
+/// Chữ càng nhiều nét càng phải chép nhiều; từ hay quên (`weak`) thêm năm lần.
+pub fn notebook(n: usize, weak: impl Fn(&str) -> bool) -> Notebook {
+    let words = book().of(n);
+    let seen: Vec<char> = book().words.iter().filter(|w| w.lesson < n).flat_map(|w| w.zh.chars()).collect();
+    let mut order: Vec<&Word> = words.iter().collect();
+    // Có chữ chưa gặp ở bài trước thì ưu tiên, rồi tới chữ nhiều nét.
+    order.sort_by_key(|w| (!weak(w.zh), !w.zh.chars().any(|c| !seen.contains(&c)), std::cmp::Reverse(w.strokes)));
+    let cut = order.len().min(8);
+    let times = |w: &Word| match w.strokes as usize / w.zh.chars().count() { 0..=5 => 5, 6..=9 => 8, _ => 10 } + if weak(w.zh) { 5 } else { 0 };
+    let focus = order[..cut].iter().map(|w| (*w, times(w))).collect();
+    // Câu ví dụ chia đều cho ba phần, không trùng câu nào.
+    let mut lines: Vec<&Word> = vec![];
+    for w in words { if w.ex.chars().count() >= 5 && !lines.iter().any(|x| x.ex == w.ex) { lines.push(w); } }
+    let part = (lines.len() / 3).clamp(1, 4);
+    let take = |k: usize| lines.iter().skip(k).step_by(3).take(part).copied().collect();
+    Notebook { focus, light: order[cut..].to_vec(), copy: take(0), hear: take(1), translate: take(2) }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -347,6 +376,19 @@ mod tests {
     }
 
     #[test]
+    fn notebook_is_doable() {
+        for n in 1..=48 {
+            let b = notebook(n, |_| false);
+            assert_eq!(b.focus.len() + b.light.len(), book().of(n).len());
+            assert!(b.focus.iter().all(|f| (5..=10).contains(&f.1)));
+            assert!(!b.copy.is_empty() && !b.hear.is_empty() && !b.translate.is_empty(), "bài {n} thiếu câu");
+            assert!(b.hear.iter().all(|h| !b.copy.iter().chain(&b.translate).any(|c| c.ex == h.ex)));
+        }
+        let w = book().of(1)[0].zh;
+        assert!(notebook(1, |x| x == w).focus[0].0.zh == w);
+    }
+
+    #[test]
     fn deadlines_and_locks() {
         let p = Plan { day0: 0.0, first: 1, pace: 3, hour: 20 };
         assert_eq!(p.due(1), (2.0 * DAY - 1.0, 3.0 * DAY - 1.0));
@@ -360,7 +402,7 @@ mod tests {
         assert_eq!(Plan { day0: 6.0 * DAY, ..p }.due(1).0, 8.0 * DAY - 1.0);
         assert_eq!(Plan::decode(&p.encode()), Some(p));
         assert_eq!(Plan::decode("1,1,0,5"), None);
-        assert_eq!((next_step(1, 0), next_step(1, 0b1), next_step(1, 0b101), next_step(1, 0x3ff)), (Some(0), Some(1), Some(1), None));
-        assert_eq!((steps(1).len(), steps(16).len()), (10, 11));
+        assert_eq!((next_step(1, 0), next_step(1, 0b1), next_step(1, 0b101), next_step(1, 0x3ff)), (Some(0), Some(1), Some(1), Some(10)));
+        assert_eq!((steps(1).len(), steps(16).len()), (11, 12));
     }
 }

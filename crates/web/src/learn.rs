@@ -1,5 +1,5 @@
 //! Học một bài theo đúng trình tự trong sách, rồi làm sách bài tập và bài chấm điểm.
-use crate::{dom::*, pack, plan, route::{self, Route}, state, study, view::{self, cells, icon, tile_of, zh}};
+use crate::{dom::*, ink, pack, plan, route::{self, Route}, state, study, view::{self, cells, icon, tile_of, zh}};
 use hoc_core::{course::{self, Kind, Step, Task, characters, homework, next_step, place, practice, share, sheet, steps, units, voice}, words::{Word, book}};
 use js_sys::Math::random;
 use std::cell::{Cell, RefCell};
@@ -30,12 +30,13 @@ pub fn lesson(n: usize) -> String {
             Step::Drill => format!("Sách trang {}, thêm 10 câu trên web", place(n).drill.0),
             Step::Chars => characters(n).iter().map(|c| c.to_string()).collect::<Vec<_>>().join(" "),
             Step::Workbook => format!("Sách bài tập trang {} tới {}", place(n).workbook.0, place(n).workbook.1),
+            Step::Notebook => "Chép từ, nghe chép, dịch câu, viết bằng bút".into(),
             Step::Homework => match &score { Some(s) => format!("Điểm cao nhất {s}"), None if course::is_review(n) => "30 câu, tổng kết ba bài, cần đúng 60%".into(), None => "20 câu, cần đúng 60%".into() },
         };
         let inner = format!(r#"<span class="num">{}</span><span class="what"><b>{}</b><small>{note}</small></span><span class="state">{state_text}</span>"#, if finished { icon("check") } else { (i + 1).to_string() }, s.name());
         if class == "lock" { format!(r#"<li class="lock" aria-disabled="true"><div>{inner}</div></li>"#) } else { format!(r##"<li class="{class}"><a href="#/bai/{n}/buoc/{}">{inner}</a></li>"##, i + 1) }
     }).collect();
-    let split = all.len() - 2;
+    let split = all.iter().position(|s| s.is_homework()).unwrap_or(all.len());
     let cut = list.match_indices("<li").nth(split).map_or(list.len(), |(i, _)| i);
     let main = match next {
         _ if !open => format!(r##"<a class="btn gold" href="#/bai/{}">Học xong bài {} trước{}</a>"##, n - 1, l.no - 1, icon("next")),
@@ -80,7 +81,7 @@ fn viewer(book: usize, side: char, span: (u16, u16)) -> String {
             if side == 's' { "sách học" } else { "sách bài tập" }, span.0, if span.1 > span.0 { format!(" tới {}", span.1) } else { String::new() });
     }
     Z.set(0.0);
-    format!(r#"<div class="viewer" id="viewer"><div class="pages" id="pages" tabindex="0" role="region" aria-label="Trang sách"><img id="leaf" alt="" data-act="full" draggable="false"></div><div class="turn"><button class="btn icon" data-act="turn" data-arg="-1" aria-label="Trang trước">{}</button><span id="leaf-no"></span><button class="btn icon" data-act="turn" data-arg="1" aria-label="Trang sau">{}</button><span class="zooms"><button class="btn icon" data-act="zoom" data-arg="out" aria-label="Nhỏ lại">{}</button><span id="zoom-no" aria-live="polite">100%</span><button class="btn icon" data-act="zoom" data-arg="in" aria-label="To ra">{}</button></span><button class="btn main" id="full" data-act="full" data-arg="toggle">Xem to</button></div></div>"#,
+    format!(r#"<div class="viewer" id="viewer"><div class="pages" id="pages" tabindex="0" role="region" aria-label="Trang sách"><div class="folio" id="folio"><img id="leaf" alt="" data-act="full" draggable="false"><div id="ink"></div></div></div><aside id="ask" aria-live="polite"></aside><div class="turn"><button class="btn icon" data-act="turn" data-arg="-1" aria-label="Trang trước">{}</button><span id="leaf-no"></span><button class="btn icon" data-act="turn" data-arg="1" aria-label="Trang sau">{}</button><span class="zooms"><button class="btn icon" data-act="zoom" data-arg="out" aria-label="Nhỏ lại">{}</button><span id="zoom-no" aria-live="polite">100%</span><button class="btn icon" data-act="zoom" data-arg="in" aria-label="To ra">{}</button></span><button class="btn hidden" id="mark" data-act="mark-on" aria-pressed="false">Tô để hỏi</button><button class="btn main" id="full" data-act="full" data-arg="toggle">Xem to</button></div></div>"#,
         icon("back"), icon("next"), icon("minus"), icon("plus"))
 }
 /// `by` = 0: chỉ vẽ trang hiện tại.
@@ -90,12 +91,13 @@ pub fn turn(by: i32) {
     V.set(v);
     let Some(img) = q("#leaf") else { return };
     class("#pages", "loading", true);
+    ink::clear();
     pack::with_url(v.book, &format!("{}{}", v.side, v.at), move |u| {
         // Người học có thể đã lật sang trang khác trong lúc tải.
         let now = V.get();
         if (now.book, now.side, now.at) != (v.book, v.side, v.at) { return; }
         class("#pages", "loading", false);
-        match (u, q("#leaf")) { (Some(u), Some(img)) => { let _ = img.set_attribute("src", &u); } _ => toast("Chưa tải được trang này. Kiểm tra mạng rồi bấm lại.") }
+        match (u, q("#leaf")) { (Some(u), Some(img)) => { let _ = img.set_attribute("src", &u); ink::lay(v.book, &format!("{}{}", v.side, v.at)); } _ => toast("Chưa tải được trang này. Kiểm tra mạng rồi bấm lại.") }
         if now.at < now.to { pack::warm(now.book, &format!("{}{}", now.side, now.at + 1)); }
     });
     let _ = img.set_attribute("alt", &format!("Trang {} trong sách của bạn", v.at));
@@ -105,7 +107,7 @@ pub fn turn(by: i32) {
 const ZOOM_MAX: f64 = 4.0;
 /// Đặt bề ngang trang sách bằng `z` lần khung, giữ nguyên điểm (`x`, `y`) của khung dưới mắt người xem.
 fn scale(z: f64, x: f64, y: f64) {
-    let (Some(box_), Some(img)) = (q("#pages"), q("#leaf")) else { return };
+    let (Some(box_), Some(img)) = (q("#pages"), q("#folio")) else { return };
     let before = img.client_width().max(1) as f64;
     let (left, top) = (box_.scroll_left() as f64 + x, box_.scroll_top() as f64 + y);
     Z.set(z);
@@ -152,6 +154,7 @@ pub fn pull(e: &web_sys::PointerEvent) {
 pub fn release() { HOLD.set(None); }
 /// Phím tắt khi đang xem kín màn hình.
 pub fn full_key(k: &str) -> bool {
+    if k == "Escape" && ink::is_open() { ink::close(); return true; }
     if !is_full() { return false; }
     match k { "Escape" => full("toggle"), "+" | "=" => zoom("in"), "-" => zoom("out"), "ArrowLeft" => turn(-1), "ArrowRight" => turn(1), _ => return false }
     true
@@ -244,6 +247,7 @@ fn check(n: usize, i: usize) -> Result<(), String> {
             let got = answers(n).split('|').filter(|a| !a.is_empty()).count();
             if got * 10 < need * 8 { Err(format!("Mới trả lời {got}/{need} câu")) } else { Ok(()) }
         }
+        Step::Notebook => { let left = tasks(n).iter().filter(|t| !matches!(jotted(n, t), Some('1' | '2'))).count(); if left > 0 { Err(format!("Còn {left} việc chưa viết")) } else { Ok(()) } }
         _ => Ok(()),
     })
 }
@@ -273,6 +277,7 @@ pub fn step(n: usize, i: usize) -> String {
         Step::Drill => (viewer(l.book, 's', p.drill), drill(n)),
         Step::Chars => (String::new(), chars(n)),
         Step::Workbook => (viewer(l.book, 'b', p.workbook), workbook(n)),
+        Step::Notebook => (String::new(), notebook(n)),
         Step::Homework => (String::new(), homework_intro(n)),
     };
     let dots: String = (0..all.len()).map(|j| format!(r#"<i class="{}"></i>"#, if j == i { "here" } else if state::done(n) & (1 << j) != 0 { "done" } else { "" })).collect();
@@ -383,6 +388,75 @@ fn chars(n: usize) -> String {
     let w = written(n);
     let list: String = characters(n).iter().map(|c| format!(r##"<a class="bigchar {}" href="#/bai/{n}/viet/{}">{}<small>{}</small></a>"##, if w.contains(*c) { "ok" } else { "" }, encode(&c.to_string()), zh(&c.to_string()), if w.contains(*c) { "Đã viết" } else { "Viết chữ này" })).collect();
     format!(r#"<h1>Viết chữ Hán</h1><p class="lead">Xem thứ tự nét, rồi tự viết trọn từng chữ. Nên viết thêm mỗi chữ một dòng vào vở tập viết.</p><div class="bigchars">{list}</div>"#)
+}
+
+// ---------- Viết vở ----------
+// Trạng thái từng việc lưu ở `@c{bài}` dạng `mã=1`: 1 là đã viết đúng, 2 là viết sai và đã chép lại, 3 là sai chưa chép lại.
+fn weak(zh: &str) -> bool { state::progress(|p| p.0.get(zh).is_some_and(|r| r.level == 0)) }
+fn jots(n: usize) -> std::collections::BTreeMap<String, char> {
+    state::note(&format!("@c{n}")).unwrap_or_default().split(' ').filter_map(|x| { let (k, v) = x.split_once(':')?; Some((k.to_string(), v.chars().next()?)) }).collect()
+}
+fn jotted(n: usize, id: &str) -> Option<char> { jots(n).get(id).copied() }
+/// Danh sách từ trọng tâm chốt ở lần mở đầu, để không đổi giữa chừng khi mức nhớ đổi.
+fn plan_of(n: usize) -> course::Notebook {
+    let key = format!("@k{n}");
+    let fixed = state::note(&key).unwrap_or_else(|| { let s = book().of(n).iter().filter(|w| weak(w.zh)).map(|w| w.zh).collect::<Vec<_>>().join(" "); state::set_note(&key, &format!("-{s}")); format!("-{s}") });
+    let list: Vec<&str> = fixed.trim_start_matches('-').split(' ').collect();
+    course::notebook(n, |zh| list.contains(&zh))
+}
+fn tasks(n: usize) -> Vec<String> {
+    let b = plan_of(n);
+    let mut t: Vec<String> = (0..b.focus.len()).map(|i| format!("a{i}")).collect();
+    if !b.light.is_empty() { t.push("b0".into()); }
+    for (k, len) in [('c', b.copy.len()), ('d', b.hear.len()), ('e', b.translate.len())] { t.extend((0..len).map(|i| format!("{k}{i}"))); }
+    t
+}
+fn tick_box(n: usize, id: &str, label: &str) -> String {
+    let on = jotted(n, id) == Some('1');
+    format!(r#"<button class="btn did" data-act="jot" data-arg="{id}.{}" aria-pressed="{on}">{}{}</button>"#, if on { '0' } else { '1' }, if on { icon("check") } else { String::new() }, if on { "Đã viết" } else { label })
+}
+/// Câu viết trước, xem đáp án sau, rồi tự chấm. Viết sai thì phải chép lại ba lần.
+fn blind(n: usize, id: &str, ask: &str, w: &Word) -> String {
+    let answer = format!(r#"<div class="key"><p class="line-zh">{}{}</p><p class="py">{}</p><p>{}</p></div>"#, zh(w.ex), say_button('A', w.ex), w.ex_py, w.ex_vi);
+    let tail = match jotted(n, id) {
+        None => return format!(r#"<li>{ask}<details class="peek"><summary class="btn">Viết xong, xem đáp án</summary>{answer}<div class="row"><button class="btn yes" data-act="jot" data-arg="{id}.1">Tôi viết đúng</button><button class="btn nope" data-act="jot" data-arg="{id}.3">Tôi viết sai</button></div></details></li>"#),
+        Some('3') => format!(r#"<div class="row"><b class="redo">Chép lại câu này 3 lần vào vở.</b><button class="btn main" data-act="jot" data-arg="{id}.2">Chép lại xong</button></div>"#),
+        Some('2') => r#"<p class="ok">Sai lần đầu, đã chép lại 3 lần</p>"#.into(),
+        _ => r#"<p class="ok">Viết đúng</p>"#.into(),
+    };
+    format!(r#"<li class="told">{answer}{tail}</li>"#)
+}
+fn notebook(n: usize) -> String {
+    let b = plan_of(n);
+    let total: u16 = b.focus.iter().map(|f| f.1).sum();
+    let focus: String = b.focus.iter().enumerate().map(|(i, (w, t))| format!(r#"<li class="copy">{}<span class="gloss"><b>{}</b><span class="py">{}</span></span><strong>{t} lần</strong>{}</li>"#, view::toned(w), w.vi, w.py, tick_box(n, &format!("a{i}"), "Viết xong"))).collect();
+    let light = if b.light.is_empty() { String::new() } else { format!(r#"<div class="rest"><p>Các từ còn lại, mỗi từ <b>2 lần</b>:</p><p class="run-on">{}</p>{}</div>"#, b.light.iter().map(|w| view::toned(w)).collect::<Vec<_>>().join(" "), tick_box(n, "b0", "Viết xong")) };
+    let copy: String = b.copy.iter().enumerate().map(|(i, w)| format!(r#"<li><p class="line-zh">{}{}</p><p class="py">{}</p><p>{}</p>{}</li>"#, zh(w.ex), say_button('A', w.ex), w.ex_py, w.ex_vi, tick_box(n, &format!("c{i}"), "Chép xong 2 lần"))).collect();
+    let hear: String = b.hear.iter().enumerate().map(|(i, w)| blind(n, &format!("d{i}"), &format!(r#"<p class="dictate">{}<span>Nghe rồi viết ra vở, nghe lại bao nhiêu lần cũng được</span></p>"#, say_button('A', w.ex)), w)).collect();
+    let tran: String = b.translate.iter().enumerate().map(|(i, w)| blind(n, &format!("e{i}"), &format!(r#"<p class="ask">{}</p>"#, w.ex_vi), w)).collect();
+    // Phiếu in: mỗi chữ một hàng, chữ mẫu, ba chữ mờ để đồ, rồi ô trống.
+    let mut cs: Vec<char> = vec![];
+    for c in b.focus.iter().flat_map(|f| f.0.zh.chars()) { if !cs.contains(&c) { cs.push(c); } }
+    let grid: String = cs.iter().map(|c| format!(r#"<div class="grid-row"><i>{c}</i>{}{}</div>"#, format!(r#"<i class="faint">{c}</i>"#).repeat(3), "<i></i>".repeat(8))).collect();
+    format!(r#"<div class="notebook"><h1>Viết vở</h1><p class="lead">Lấy vở và bút ra. Viết tay thật mới nhớ được mặt chữ. Làm xong việc nào thì bấm việc đó.</p>
+      <section><h2>Chép từ</h2><p>Vừa viết vừa đọc to. {} từ trọng tâm, tổng cộng {total} lượt.</p><ul class="copies">{focus}</ul>{light}<button class="btn" data-act="print">In phiếu ô chữ để tập viết</button></section>
+      <section><h2>Chép câu mẫu</h2><p>Mỗi câu 2 lần. Lần hai thử che câu mẫu lại.</p><ol class="lines">{copy}</ol></section>
+      <section><h2>Nghe chép chính tả</h2><ol class="lines">{hear}</ol></section>
+      <section><h2>Dịch sang tiếng Trung</h2><p>Viết ra vở trước rồi mới xem bài mẫu.</p><ol class="lines">{tran}</ol></section></div>
+      <div class="print-sheet" aria-hidden="true"><h1>Tập viết: HSK {}, bài {}. {}</h1><div lang="zh-CN">{grid}</div></div>"#, b.focus.len(), book().lesson(n).book, book().lesson(n).no, book().lesson(n).name)
+}
+pub fn jot(arg: &str) {
+    let (n, i) = AT.get();
+    let Some((id, v)) = arg.split_once('.') else { return };
+    if n == 0 || steps(n)[i] != Step::Notebook { return; }
+    let mut all = jots(n);
+    if v == "0" { all.remove(id); } else { all.insert(id.into(), v.chars().next().unwrap_or('1')); }
+    state::set_note(&format!("@c{n}"), &all.iter().map(|(k, v)| format!("{k}:{v}")).collect::<Vec<_>>().join(" "));
+    // Chỉ vẽ lại phần này để không bị nhảy trang.
+    let at = win().scroll_y().unwrap_or(0.0);
+    if let Some(el) = q(".notebook") { let t = notebook(n); let _ = el.set_outer_html(t.split("<div class=\"print-sheet\"").next().unwrap_or(&t)); }
+    win().scroll_to_with_x_and_y(0.0, at);
+    ready();
 }
 
 // ---------- Sách bài tập ----------

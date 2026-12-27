@@ -9,10 +9,10 @@
 <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/alegreya.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/alegreya-sans.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="app_bg.wasm?v=430e7b56" as="fetch" type="application/wasm" crossorigin>
-<link rel="stylesheet" href="style.css?v=430e7b56">
+<link rel="preload" href="app_bg.wasm?v=7a70df4e" as="fetch" type="application/wasm" crossorigin>
+<link rel="stylesheet" href="style.css?v=7a70df4e">
 </head>
-<body data-mode="home">
+<body data-mode="home" data-pig="1">
 <header class="top">
   <a class="brand" href="#/"><span class="seal" lang="zh-CN" aria-hidden="true">学</span><span>Học tiếng Trung</span></a>
   <nav aria-label="Chính">
@@ -32,8 +32,8 @@
 <p id="toast" role="status"></p>
 <noscript><p class="boot">Trang này cần bật JavaScript để chạy WebAssembly.</p></noscript>
 <script type="module">
-  import init from "./app.js?v=430e7b56";
-  init({ module_or_path: "app_bg.wasm?v=430e7b56" }).catch(() => {
+  import init from "./app.js?v=7a70df4e";
+  init({ module_or_path: "app_bg.wasm?v=7a70df4e" }).catch(() => {
     document.querySelector(".boot").textContent = "Chưa mở được trang. Kiểm tra mạng rồi tải lại; nếu vẫn lỗi, hãy cập nhật trình duyệt.";
   });
 </script>

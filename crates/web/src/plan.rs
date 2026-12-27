@@ -107,7 +107,8 @@ pub fn page() -> String {
             delay_button("btn gold"), if last > 0.0 { r#"<button type="button" class="btn" data-act="undelay">Rút lại lần vừa rồi</button>"# } else { "" })
     };
     let granted = Notification::permission() == NotificationPermission::Granted;
-    format!(r##"<div class="wrap page"><h1>Lịch học HSK {v}</h1><p class="lead">Mỗi bài có hai hạn: học xong bài trong sách, rồi làm xong sách bài tập và bài chấm điểm. Bài sau chỉ mở khi bài trước đạt.</p>
+    let head = crate::view::banner(3, &format!(r#"<h1>Lịch học HSK {v}</h1><p class="lead">Mỗi bài có hai hạn: học xong bài trong sách, rồi làm xong sách bài tập và bài chấm điểm. Bài sau chỉ mở khi bài trước đạt.</p>"#));
+    format!(r##"{head}<div class="wrap page">
       <form class="plan" id="plan"><fieldset><legend>Nhịp học</legend>{paces}</fieldset>
         <label class="hour" for="hour">Giờ nhắc mỗi ngày <select id="hour">{hours}</select></label>
         <div class="row"><button type="button" class="btn main" data-act="plan">{}</button>{}</div></form>

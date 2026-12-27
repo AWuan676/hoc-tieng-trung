@@ -4,6 +4,7 @@ mod cloud;
 mod config;
 mod dom;
 mod home;
+mod ink;
 mod learn;
 mod pack;
 mod pad;
@@ -76,10 +77,10 @@ fn start() {
     });
     on(&d, "pointerdown", false, |e: PointerEvent| {
         DRAGGED.set(false);
-        if inside(&e, "#pad") { e.prevent_default(); pad::down(&e) } else if inside(&e, "#card") { study::down(&e) } else if inside(&e, "#strip") { home::down(&e) } else if inside(&e, "#viewer.full #pages") { learn::grab(&e) }
+        if inside(&e, "#pad") { e.prevent_default(); pad::down(&e) } else if inside(&e, "#card") { study::down(&e) } else if inside(&e, "#strip") { home::down(&e) } else if ink::marking() && inside(&e, "#folio") { e.prevent_default(); ink::down(&e) } else if inside(&e, "#viewer.full #pages") { learn::grab(&e) }
     });
-    on(&d, "pointermove", false, |e: PointerEvent| { pad::draw(&e); study::swipe(&e); home::drag(&e); learn::pull(&e); });
-    on(&d, "pointerup", false, |_: PointerEvent| { pad::up(); study::up(); learn::release(); if home::up() { DRAGGED.set(true); } });
+    on(&d, "pointermove", false, |e: PointerEvent| { pad::draw(&e); study::swipe(&e); home::drag(&e); learn::pull(&e); ink::moved(&e); });
+    on(&d, "pointerup", false, |_: PointerEvent| { pad::up(); study::up(); learn::release(); ink::up(); if home::up() { DRAGGED.set(true); } });
     on(&d, "pointercancel", false, |_: PointerEvent| { pad::cancel(); study::cancel(); home::up(); learn::release(); });
     // Phải chặn được phóng to của trình duyệt nên không nghe kiểu thụ động.
     let wheel = Closure::<dyn FnMut(MouseEvent)>::new(|e: MouseEvent| {
@@ -114,6 +115,13 @@ fn act(name: &str, arg: &str) {
         "turn" => learn::turn(arg.parse().unwrap_or(0)),
         "zoom" => learn::zoom(arg),
         "full" => learn::full(arg),
+        "word" => ink::word(arg),
+        "reveal" => ink::reveal(arg),
+        "know" => ink::know(arg),
+        "mark-on" => ink::toggle(),
+        "aloud" => ink::aloud(),
+        "ask-ai" => ink::ask(arg),
+        "ask-close" => ink::close(),
         "play" => learn::play(arg),
         "speed" => learn::speed(),
         "finish" => learn::finish_step(),
@@ -122,6 +130,8 @@ fn act(name: &str, arg: &str) {
         "reply" => learn::reply(arg),
         "talk" => learn::talk(arg),
         "tick" => learn::tick(arg),
+        "jot" => learn::jot(arg),
+        "print" => { let _ = win().print(); }
         "run" => learn::start(arg),
         "again" => learn::again(),
         "chip" => learn::chip(arg),

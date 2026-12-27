@@ -60,7 +60,7 @@ fn card() {
         <button class="btn gold ask" id="flip" data-act="flip">Xem nghĩa</button>
         <button class="btn line answer" data-act="no">{}Chưa nhớ</button><button class="btn gold answer" id="yes" data-act="yes">{}Đã nhớ</button></div>
       <p class="keys">Phím cách để lật, mũi tên trái hoặc phải để trả lời</p>"##,
-        if left > 1 { " more" } else { "" }, big(w), big(w), w.py, w.hv, w.vi, zh(w.ex), w.ex_py, w.ex_vi, w.zh, icon("sound"), icon("again"), icon("check")));
+        if left > 1 { " more" } else { "" }, big(w), format!(r#"<div class="big n{}">{}</div>"#, w.zh.chars().count(), view::toned(w)), w.py, w.hv, w.vi, zh(w.ex), w.ex_py, w.ex_vi, w.zh, icon("sound"), icon("again"), icon("check")));
     focus("#flip");
 }
 fn big(w: &Word) -> String {
