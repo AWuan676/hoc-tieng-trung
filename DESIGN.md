@@ -1,7 +1,11 @@
 # Design
 
-Thế giới hình ảnh: tranh cuộn thanh lục *Thiên Lý Giang Sơn đồ*. 15 bài là 15 chặng; màu tranh hiện theo tỉ lệ từ đã nhớ.
+Thế giới hình ảnh: tranh cuộn thanh lục *Thiên Lý Giang Sơn đồ*. 15 bài là 15 chặng; màu tranh hiện và sương tan theo tỉ lệ từ đã nhớ.
 
-- Màu: lụa `#e2cf9f` (nền), thạch thanh `#1d4770` (thẻ mặt trước, thanh đầu), thạch lục `#1c614e` (thẻ mặt sau, nút chính, đã nhớ), son `#98301f` (dấu triện, câu sai). Khai báo ở đầu `style.css`.
+- **Trang chủ** chiếm trọn màn hình: tranh cuộn ngang có quán tính, mỗi bài là một bức trướng treo, bản đồ thu nhỏ ở đáy.
+- **Trang bài và tra từ**: lưới ô chữ, chi tiết từ ở cột bên (điện thoại: tấm trượt từ dưới lên).
+- **Thẻ, quiz**: chế độ tập trung trên nền thạch thanh. Thẻ lật thật, vuốt trái phải để trả lời.
+- Màu: lụa `#e6d6ac`, thạch thanh `#1c4a75` và `#0f2a43`, thạch lục `#1a5f4c`, vàng đất `#e2b45a` (hành động chính trên nền tối), son `#a03321` (dấu triện, câu sai).
 - Chữ: Alegreya cho tiêu đề, Alegreya Sans cho nội dung, LXGW WenKai (khải thư) cho chữ Hán.
-- Chuyển động: màu loang trên tranh và thẻ mở ra như cuộn tranh. Không thêm hiệu ứng khác.
+- Vạch dưới ô chữ là mức nhớ 1 tới 5, không phải trang trí.
+- Chuyển động: giảm tốc kiểu lũy thừa, tôn trọng `prefers-reduced-motion`.

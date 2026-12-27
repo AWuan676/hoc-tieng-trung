@@ -1,0 +1,118 @@
+//! Từ vựng được nhúng thẳng vào chương trình từ `words.txt`.
+use std::sync::OnceLock;
+
+pub struct Word {
+    pub lesson: usize,
+    pub zh: &'static str,
+    pub py: &'static str,
+    pub hv: &'static str,
+    pub vi: &'static str,
+    pub ex: &'static str,
+    pub ex_py: &'static str,
+    pub ex_vi: &'static str,
+}
+
+pub struct Lesson {
+    pub name: &'static str,
+    /// Chữ Hán đại diện, viết trên bức trướng của bài.
+    pub key: &'static str,
+    pub first: usize,
+    pub len: usize,
+}
+
+pub struct Book {
+    pub words: Vec<Word>,
+    pub lessons: Vec<Lesson>,
+}
+
+pub fn book() -> &'static Book {
+    static BOOK: OnceLock<Book> = OnceLock::new();
+    BOOK.get_or_init(|| parse(include_str!("../words.txt")))
+}
+
+fn parse(text: &'static str) -> Book {
+    let mut book = Book { words: Vec::with_capacity(320), lessons: Vec::with_capacity(15) };
+    for line in text.lines().map(str::trim_end).filter(|l| !l.is_empty()) {
+        let mut f = line.split('|');
+        let mut next = || f.next().unwrap_or("");
+        if line.starts_with('#') {
+            next();
+            let (name, key) = (next(), next());
+            book.lessons.push(Lesson { name, key, first: book.words.len(), len: 0 });
+        } else {
+            let lesson = book.lessons.len();
+            book.words.push(Word { lesson, zh: next(), py: next(), hv: next(), vi: next(), ex: next(), ex_py: next(), ex_vi: next() });
+            if let Some(l) = book.lessons.last_mut() {
+                l.len += 1;
+            }
+        }
+    }
+    book
+}
+
+impl Book {
+    /// Từ của bài `n`, đếm từ 1.
+    pub fn of(&self, n: usize) -> &[Word] {
+        let l = &self.lessons[n - 1];
+        &self.words[l.first..l.first + l.len]
+    }
+    pub fn find(&self, zh: &str) -> Option<&Word> {
+        self.words.iter().find(|w| w.zh == zh)
+    }
+}
+
+/// Bỏ dấu để tra từ. Nhận chuỗi đã tách dấu (NFD).
+pub fn fold(nfd: &str) -> String {
+    nfd.chars()
+        .filter(|c| !('\u{300}'..='\u{36f}').contains(c) && !matches!(c, ' ' | '\'' | '’'))
+        .flat_map(char::to_lowercase)
+        .map(|c| if c == 'đ' { 'd' } else { c })
+        .collect()
+}
+
+/// Trộn ngẫu nhiên (Fisher-Yates); `rand` trả số trong [0, 1).
+pub fn shuffle<T>(items: &mut [T], mut rand: impl FnMut() -> f64) {
+    for i in (1..items.len()).rev() {
+        items.swap(i, ((rand() * (i + 1) as f64) as usize).min(i));
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::collections::HashSet;
+
+    #[test]
+    fn book_is_complete() {
+        let b = book();
+        assert_eq!((b.lessons.len(), b.words.len()), (15, 315));
+        assert_eq!(b.words.iter().map(|w| w.zh).collect::<HashSet<_>>().len(), 315);
+        for w in &b.words {
+            for f in [w.zh, w.py, w.hv, w.vi, w.ex, w.ex_py, w.ex_vi] {
+                assert!(!f.is_empty(), "{} thiếu trường", w.zh);
+            }
+        }
+        assert!(b.lessons.iter().all(|l| !l.key.is_empty()));
+    }
+
+    #[test]
+    fn every_character_has_strokes() {
+        let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../web/strokes");
+        for c in book().words.iter().flat_map(|w| w.zh.chars()) {
+            let text = std::fs::read_to_string(dir.join(format!("{:x}.txt", c as u32))).unwrap_or_default();
+            assert!(!crate::stroke::parse(&text).is_empty(), "thiếu nét của {c}");
+        }
+    }
+
+    #[test]
+    fn folding_and_shuffle() {
+        assert_eq!(fold("ho\u{323}c sinh"), "hocsinh");
+        assert_eq!(fold("Đie\u{323}\u{302}n"), "dien");
+        let mut v: Vec<_> = (0..50).collect();
+        let mut x = 0.37;
+        shuffle(&mut v, || { x = (x * 997.0_f64).fract(); x });
+        assert_ne!(v, (0..50).collect::<Vec<_>>());
+        v.sort();
+        assert_eq!(v, (0..50).collect::<Vec<_>>());
+    }
+}

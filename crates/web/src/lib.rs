@@ -1,0 +1,127 @@
+//! Trang học tiếng Trung HSK 1, chạy bằng WebAssembly.
+mod cloud;
+mod config;
+mod dom;
+mod home;
+mod pad;
+mod route;
+mod state;
+mod study;
+mod view;
+
+use dom::*;
+use route::Route;
+use std::cell::Cell;
+use wasm_bindgen::{JsCast, convert::FromWasmAbi, prelude::*};
+use web_sys::{Element, Event, KeyboardEvent, MouseEvent, PointerEvent};
+
+fn on<E: FromWasmAbi + 'static>(target: &web_sys::EventTarget, name: &str, capture: bool, f: impl FnMut(E) + 'static) {
+    let c = Closure::<dyn FnMut(E)>::new(f);
+    let _ = target.add_event_listener_with_callback_and_bool(name, c.as_ref().unchecked_ref(), capture);
+    c.forget();
+}
+fn target(e: &Event) -> Option<Element> {
+    e.target()?.dyn_into().ok()
+}
+fn inside(e: &Event, sel: &str) -> bool {
+    target(e).is_some_and(|t| t.closest(sel).ok().flatten().is_some())
+}
+
+#[wasm_bindgen(start)]
+fn start() {
+    migrate();
+    state::start();
+    let (d, w) = (doc(), win());
+    thread_local!(static DRAGGED: Cell<bool> = const { Cell::new(false) });
+
+    on(&d, "click", true, |e: MouseEvent| {
+        if DRAGGED.replace(false) && inside(&e, "#strip") { e.prevent_default(); return e.stop_propagation(); }
+        if !inside(&e, "#account") { if let Some(m) = q("#account details[open]") { let _ = m.remove_attribute("open"); } }
+        let Some(el) = target(&e).and_then(|t| t.closest("[data-act]").ok().flatten()) else { return };
+        act(&el.get_attribute("data-act").unwrap_or_default(), &el.get_attribute("data-arg").unwrap_or_default());
+    });
+    on(&d, "input", false, |e: Event| if inside(&e, "#q") { view::filter() });
+    on(&d, "scroll", true, |e: Event| if inside(&e, "#strip") { home::scrolled() });
+    on(&d, "keydown", false, |e: KeyboardEvent| {
+        if e.ctrl_key() || e.meta_key() || e.alt_key() || inside(&e, "input") { return; }
+        let k = e.key();
+        if k == "Escape" { if let Some(m) = q("#account details[open]") { let _ = m.remove_attribute("open"); } class("#sheet", "open", false); }
+        // Phím cách và Enter trên nút để trình duyệt tự xử lý.
+        if (k == " " || k == "Enter") && inside(&e, "a,button,summary") { return; }
+        let used = match (route::current(), k.as_str()) {
+            (Route::Home, "ArrowRight") => { home::jump((home::centre() + 1).min(15)); true }
+            (Route::Home, "ArrowLeft") => { home::jump(home::centre().saturating_sub(1)); true }
+            _ => study::key(&k),
+        };
+        if used { e.prevent_default(); }
+    });
+    on(&d, "pointerdown", false, |e: PointerEvent| {
+        DRAGGED.set(false);
+        if inside(&e, "#pad") { e.prevent_default(); pad::down(&e) } else if inside(&e, "#card") { study::down(&e) } else if inside(&e, "#strip") { home::down(&e) }
+    });
+    on(&d, "pointermove", false, |e: PointerEvent| { pad::draw(&e); study::swipe(&e); home::drag(&e); });
+    on(&d, "pointerup", false, |_: PointerEvent| { pad::up(); study::up(); if home::up() { DRAGGED.set(true); } });
+    on(&d, "pointercancel", false, |_: PointerEvent| { pad::cancel(); study::cancel(); home::up(); });
+    on(&d, "visibilitychange", false, |_: Event| if doc().visibility_state() == web_sys::VisibilityState::Visible { cloud::refresh() } else if state::sync_state() != cloud::Sync::Expired { cloud::sync() });
+    on(&w, "hashchange", false, |_: Event| route::go());
+    on(&w, "resize", false, |_: Event| home::scrolled());
+    on(&w, "online", false, |_: Event| cloud::sync());
+    on(&w, "storage", false, |_: Event| { state::reload(); route::refresh(); });
+
+    cloud::finish_login();
+    route::go();
+    cloud::sync();
+    if let Some(s) = get(&w, "navigator/storage") { if let Some(f) = method(&s, "persist") { let _ = f.call0(&s); } }
+    if let Ok(s) = w.speech_synthesis() { let _ = s.get_voices(); }
+}
+
+fn act(name: &str, arg: &str) {
+    match name {
+        "say" => say(arg),
+        "pick" => view::pick(arg),
+        "shut" => class("#sheet", "open", false),
+        "jump" => home::jump(arg.parse().unwrap_or(0)),
+        "flip" => study::flip(),
+        "yes" => study::answer(true),
+        "no" => study::answer(false),
+        "redeal" => study::redeal(),
+        "choose" => study::choose(arg),
+        "next" => study::next(),
+        "requiz" => study::requiz(),
+        "char" => pad::character(arg),
+        "pad" => pad::mode(arg),
+        "login" => cloud::login(),
+        "logout" => cloud::logout(),
+        _ => {}
+    }
+}
+
+fn say(text: &str) {
+    let Ok(synth) = win().speech_synthesis() else { return toast("Trình duyệt này không hỗ trợ đọc thành tiếng.") };
+    let voices: Vec<web_sys::SpeechSynthesisVoice> = synth.get_voices().iter().map(JsCast::unchecked_into).collect();
+    let by = |tags: [&str; 3]| voices.iter().find(|v| tags.contains(&v.lang().replace('_', "-").as_str()));
+    let Some(voice) = by(["zh-CN", "zh-Hans-CN", "cmn-Hans-CN"]).or_else(|| by(["zh-TW", "zh", "cmn"])) else {
+        return toast("Trình duyệt này chưa có giọng đọc tiếng Trung. Hãy thử Microsoft Edge hoặc Chrome.");
+    };
+    if let Ok(u) = web_sys::SpeechSynthesisUtterance::new_with_text(text) {
+        synth.cancel();
+        u.set_voice(Some(voice));
+        u.set_lang(&voice.lang());
+        u.set_rate(0.8);
+        synth.speak(&u);
+    }
+}
+
+/// Chuyển tiến trình của bản JavaScript trước đây sang định dạng mới, một lần.
+fn migrate() {
+    const OLD: &str = "hoc-tieng-trung:guest";
+    let Some(map) = load(OLD).and_then(|t| js_sys::JSON::parse(&t).ok()) else { return };
+    let mut p = load("hoc:progress:guest").map(|t| hoc_core::progress::Progress::decode(&t)).unwrap_or_default();
+    let mut old = hoc_core::progress::Progress::default();
+    for e in js_sys::Object::entries(map.unchecked_ref()).iter() {
+        let num = |k: &str| get(&e, k).and_then(|v| v.as_f64()).map(|v| v.to_string()).unwrap_or_default();
+        if let (Some(zh), Some(r)) = (get_str(&e, "0"), hoc_core::progress::Rec::decode(&format!("{},{},{}", num("1/level"), num("1/due"), num("1/t")))) { old.0.insert(zh, r); }
+    }
+    p.merge(&old);
+    if save("hoc:progress:guest", &p.encode()) { forget(OLD); }
+}

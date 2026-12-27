@@ -7,7 +7,7 @@
 web
 
 ## Stack
-Trang tĩnh HTML/CSS/JS, Firebase cho đăng nhập Google và lưu tiến trình, GitHub Pages.
+Rust biên dịch sang WebAssembly (chủ dự án yêu cầu), REST của Firebase cho đăng nhập Google và lưu tiến trình, GitHub Pages.
 
 ## Users
 Người Việt mới học tiếng Trung, học theo HSK 1 (3.0). (Suy ra từ yêu cầu, chưa khảo sát.)
