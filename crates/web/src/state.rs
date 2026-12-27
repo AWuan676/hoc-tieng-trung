@@ -109,6 +109,7 @@ pub fn signed_in(user: User) {
     });
     route::refresh();
     cloud::sync();
+    crate::pack::open_library();
 }
 pub fn signed_out() {
     S.with_borrow_mut(|s| { s.user = None; s.sync = Sync::Idle; s.progress = read(&None); });

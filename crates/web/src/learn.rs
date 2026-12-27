@@ -73,7 +73,7 @@ fn viewer(book: usize, side: char, span: (u16, u16)) -> String {
     pack::release();
     V.set(Viewer { book, side, from: span.0, to: span.1, at: span.0 });
     if !pack::has(book) {
-        return format!(r##"<div class="no-book"><h2>Chưa gắn sách HSK {book}</h2><p>Chọn file <b>HSK {book}.hskbook</b> trong thư mục <b>HSK web</b> để xem đúng trang và nghe đúng bài. File chỉ nằm trên máy bạn, không gửi lên mạng.</p><label class="btn main">Chọn file sách<input type="file" class="pick-pack" accept=".hskbook" multiple></label><p>Đang học bằng sách giấy? Mở {} trang {}{}.</p></div>"##,
+        return format!(r##"<div class="no-book"><h2>Chưa gắn sách HSK {book}</h2><p>Chọn file <b>HSK {book}.hskbook</b> trong thư mục <b>HSK web</b> để xem đúng trang và nghe đúng bài. File chỉ nằm trên máy bạn, không gửi lên mạng.</p><label class="btn main">Chọn file sách<input type="file" class="pick-pack" accept=".hskbook" multiple></label><p>Được chủ trang chia sẻ sách? Chỉ cần đăng nhập đúng tài khoản Google của bạn.</p><p>Đang học bằng sách giấy? Mở {} trang {}{}.</p></div>"##,
             if side == 's' { "sách học" } else { "sách bài tập" }, span.0, if span.1 > span.0 { format!(" tới {}", span.1) } else { String::new() });
     }
     format!(r#"<div class="viewer"><div class="pages" id="pages"><img id="leaf" alt=""></div><div class="turn"><button class="btn icon" data-act="turn" data-arg="-1" aria-label="Trang trước">{}</button><span id="leaf-no"></span><button class="btn icon" data-act="turn" data-arg="1" aria-label="Trang sau">{}</button><button class="btn" data-act="zoom">Phóng to</button></div></div>"#, icon("back"), icon("next"))
@@ -84,7 +84,15 @@ pub fn turn(by: i32) {
     v.at = (v.at as i32 + by).clamp(v.from as i32, v.to as i32) as u16;
     V.set(v);
     let Some(img) = q("#leaf") else { return };
-    if let Some(u) = pack::url(v.book, &format!("{}{}", v.side, v.at)) { let _ = img.set_attribute("src", &u); }
+    class("#pages", "loading", true);
+    pack::with_url(v.book, &format!("{}{}", v.side, v.at), move |u| {
+        // Người học có thể đã lật sang trang khác trong lúc tải.
+        let now = V.get();
+        if (now.book, now.side, now.at) != (v.book, v.side, v.at) { return; }
+        class("#pages", "loading", false);
+        match (u, q("#leaf")) { (Some(u), Some(img)) => { let _ = img.set_attribute("src", &u); } _ => toast("Chưa tải được trang này. Kiểm tra mạng rồi bấm lại.") }
+        if now.at < now.to { pack::warm(now.book, &format!("{}{}", now.side, now.at + 1)); }
+    });
     let _ = img.set_attribute("alt", &format!("Trang {} trong sách của bạn", v.at));
     text("#leaf-no", &format!("Trang {} ({}/{})", v.at, v.at - v.from + 1, v.to - v.from + 1));
     if let Some(p) = q("#pages") { p.set_scroll_top(0); }
@@ -106,12 +114,17 @@ pub fn play(track: &str) {
     let b = book().lessons.get(AT.get().0.wrapping_sub(1)).map_or(state::volume(), |l| l.book);
     let same = P.with_borrow(|p| p.track == track && p.book == b);
     if same { if a.paused() { let _ = a.play(); } else { let _ = a.pause(); } return; }
-    let Some(u) = pack::url(b, track) else { return };
+    let _ = a.pause();
     P.with_borrow_mut(|p| { p.book = b; p.track = track.into(); });
-    let rate = a.playback_rate();
-    a.set_src(&u);
-    a.set_playback_rate(rate);
-    let _ = a.play();
+    let track = track.to_string();
+    pack::with_url(b, &track.clone(), move |u| {
+        if P.with_borrow(|p| p.track != track) { return; }
+        let (Some(u), Some(a)) = (u, audio()) else { P.with_borrow_mut(|p| p.track.clear()); return toast("Chưa tải được bài nghe. Kiểm tra mạng rồi bấm lại.") };
+        let rate = a.playback_rate();
+        a.set_src(&u);
+        a.set_playback_rate(rate);
+        let _ = a.play();
+    });
 }
 pub fn speed() {
     let Some(a) = audio() else { return };

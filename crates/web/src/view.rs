@@ -122,10 +122,12 @@ pub fn lessons() -> String {
 }
 
 pub fn books() -> String {
-    let rows: String = (1..=3).map(|v| format!(r#"<li><b>HSK {v}</b><span>{}</span>{}</li>"#, if pack::has(v) { "Đã gắn: sách học, sách bài tập và âm thanh" } else { "Chưa gắn" }, if pack::has(v) { format!(r#"<button class="btn" data-act="detach" data-arg="{v}">Gỡ</button>"#) } else { String::new() })).collect();
-    format!(r#"<div class="wrap page"><h1>Sách của tôi</h1><p class="lead">Gắn sách để mỗi bước mở đúng trang và đúng bài nghe. File nằm trong trình duyệt trên máy bạn, không gửi lên mạng, người khác vào trang không thấy.</p>
-      <ul class="mybooks">{rows}</ul><div class="row"><label class="btn main">Chọn file .hskbook<input type="file" class="pick-pack" accept=".hskbook" multiple></label></div>
-      <p class="hint">Trên máy này, ba file nằm trong Downloads, thư mục HSK web. Muốn học trên điện thoại thì chép file sang điện thoại rồi chọn một lần.</p></div>"#)
+    let rows: String = (1..=3).map(|v| format!(r#"<li><b>HSK {v}</b><span>{}</span>{}</li>"#, if pack::is_local(v) { "Có sẵn trên máy này" } else if pack::in_library(v) { "Có trong kho riêng, mở là dùng" } else { "Chưa có" }, if pack::is_local(v) { format!(r#"<button class="btn" data-act="detach" data-arg="{v}">Gỡ</button>"#) } else { String::new() })).collect();
+    format!(r#"<div class="wrap page"><h1>Sách của tôi</h1><p class="lead">Có sách thì mỗi bước tự mở đúng trang và đúng bài nghe. Sách không công khai: chỉ mở được từ file trên máy, hoặc từ kho riêng khi đăng nhập tài khoản được mời.</p>
+      <ul class="mybooks">{rows}</ul><div class="row"><label class="btn main">Chọn file .hskbook<input type="file" class="pick-pack" accept=".hskbook" multiple></label>{}</div>
+      <p class="hint" id="upload" role="status">{}</p></div>"#,
+        if pack::is_member() && (1..=3).any(|v| pack::is_local(v) && !pack::in_library(v)) { r#"<button class="btn gold" data-act="upload">Đưa sách vào kho riêng</button>"# } else { "" },
+        if state::user().is_none() { "Được mời dùng chung sách? Đăng nhập Google, sách sẽ tự hiện ở đây." } else if pack::is_member() { "Tài khoản này được mở kho riêng." } else { "" })
 }
 
 fn cell(w: &Word) -> String {

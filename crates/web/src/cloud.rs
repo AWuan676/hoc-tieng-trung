@@ -148,6 +148,7 @@ fn web_sys_warn(m: &str) {
 pub fn logout() {
     forget(SESSION);
     TOKEN.with(|t| *t.borrow_mut() = Default::default());
+    crate::pack::leave_library();
     state::signed_out();
 }
 
@@ -164,6 +165,21 @@ async fn bearer(user: &User) -> Result<String, Fail> {
 
 fn documents() -> String {
     format!("projects/{PROJECT}/databases/(default)/documents")
+}
+
+/// Đọc một tài liệu trong kho sách riêng. `Err(403)`: tài khoản không thuộc nhóm; `Err(404)`: chưa có.
+pub async fn library_get(id: &str) -> Result<JsValue, u16> {
+    let user = state::user().ok_or(401u16)?;
+    let token = bearer(&user).await.map_err(|e| e.0)?;
+    request("GET", &format!("https://firestore.googleapis.com/v1/{}/library/{id}", documents()), "", None, Some(&token)).await.map_err(|e| e.0)
+}
+/// Ghi nhiều tài liệu vào kho; mỗi mục là (tên, các trường dạng JSON của Firestore).
+pub async fn library_put(items: &[(String, String)]) -> Result<(), u16> {
+    let user = state::user().ok_or(401u16)?;
+    let token = bearer(&user).await.map_err(|e| e.0)?;
+    let writes: Vec<String> = items.iter().map(|(id, fields)| format!(r#"{{"update":{{"name":{},"fields":{fields}}}}}"#, quote(&format!("{}/library/{id}", documents())))).collect();
+    let body = format!(r#"{{"writes":[{}]}}"#, writes.join(","));
+    request("POST", &format!("https://firestore.googleapis.com/v1/{}:commit", documents()), "application/json", Some(&body), Some(&token)).await.map(|_| ()).map_err(|e| { web_sys_warn(&format!("kho sách {} {}", e.0, e.1)); e.0 })
 }
 
 /// Lấy tiến trình trên mây, gộp với máy này, rồi gửi lên những gì mây còn thiếu.

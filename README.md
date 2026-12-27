@@ -4,7 +4,7 @@ Trang web dẫn người Việt học theo bộ sách *New HSK Course* (HSK 3.0)
 
 ## Sách và âm thanh gốc
 
-Trang **không chứa** nội dung sách. Người dùng tự gắn sách của mình bằng file `.hskbook`; file nằm trong trình duyệt của họ, không gửi đi đâu. Không đưa file `.hskbook`, PDF hay MP3 của sách vào kho này.
+Trang **không chứa** nội dung sách. Người dùng tự gắn sách của mình bằng file `.hskbook`; file nằm trong trình duyệt của họ. Chủ trang cũng có thể để sách của mình trong kho riêng trên Firestore, chỉ những tài khoản Google ghi trong `config/members` (sửa ở bảng điều khiển Firebase) mới mở được; quy tắc nằm trong `firestore.rules`. Không đưa file `.hskbook`, PDF hay MP3 của sách vào kho này.
 
 Định dạng: dòng `HSKBOOK1`, dòng số byte của chỉ mục, chỉ mục (`tên vị-trí độ-dài` mỗi dòng), rồi dữ liệu. Tên: `s12` là trang 12 sách học, `b12` là trang 12 sách bài tập (ảnh WebP), `t3-1` và `w3-1` là bài nghe 3-1 của hai sách, `mock` là bài nghe đề thi thử (MP3).
 

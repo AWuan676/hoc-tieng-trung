@@ -87,6 +87,7 @@ fn start() {
     cloud::finish_login();
     route::go();
     pack::restore(|| if matches!(route::current(), Route::Step(..) | Route::Mock(_) | Route::Books) { route::redraw() });
+    pack::open_library();
     plan::watch();
     cloud::sync();
     if let Some(s) = get(&w, "navigator/storage") { if let Some(f) = method(&s, "persist") { let _ = f.call0(&s); } }
@@ -115,6 +116,7 @@ fn act(name: &str, arg: &str) {
         "onward" => learn::next(),
         "advance" => learn::go_on(),
         "leave" => learn::leave(),
+        "upload" => pack::upload(),
         "detach" => { pack::detach(arg.parse().unwrap_or(1)); route::redraw(); }
         "plan" => plan::save_plan(),
         "ics" => plan::calendar(),

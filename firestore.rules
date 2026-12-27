@@ -1,12 +1,27 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
+    // Nhóm được mở kho sách: tài liệu config/members có `owner` (chủ kho) và `emails` (mọi người, gồm cả chủ).
+    // Sửa trong bảng điều khiển Firebase; không ai đọc hay ghi được từ trang web.
+    function group() {
+      return get(/databases/$(database)/documents/config/members).data;
+    }
+    function signedIn() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+
     // Mỗi người chỉ đọc và ghi được tiến trình của chính mình.
     match /progress/{uid} {
       allow read: if request.auth != null && request.auth.uid == uid;
       allow write: if request.auth != null && request.auth.uid == uid
         && request.resource.data.keys().hasOnly(['words'])
         && request.resource.data.words.size() <= 4000;
+    }
+
+    // Kho sách riêng: người trong nhóm mở được từng trang, chỉ chủ kho ghi được.
+    match /library/{id} {
+      allow get: if signedIn() && request.auth.token.email in group().emails;
+      allow write: if signedIn() && request.auth.token.email == group().owner;
     }
   }
 }
