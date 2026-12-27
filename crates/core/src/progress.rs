@@ -13,8 +13,26 @@ pub struct Rec {
     pub t: f64,
 }
 
+/// Tiến trình: trí nhớ từng từ, và các ghi chú (khóa bắt đầu bằng `@`) như bước đã học, điểm bài tập, lịch hạn.
 #[derive(Clone, Default, PartialEq, Debug)]
-pub struct Progress(pub BTreeMap<String, Rec>);
+pub struct Progress(pub BTreeMap<String, Rec>, pub BTreeMap<String, Note>);
+
+#[derive(Clone, PartialEq, Debug)]
+pub struct Note {
+    pub text: String,
+    pub t: f64,
+}
+
+impl Note {
+    pub fn encode(&self) -> String {
+        format!("{}~{}", self.text, self.t)
+    }
+    pub fn decode(s: &str) -> Option<Note> {
+        let (text, t) = s.rsplit_once('~')?;
+        let t: f64 = t.parse().ok()?;
+        t.is_finite().then(|| Note { text: text.to_string(), t })
+    }
+}
 
 impl Rec {
     pub fn encode(&self) -> String {
@@ -39,6 +57,26 @@ impl Progress {
         self.0.insert(zh.to_string(), rec);
         rec
     }
+    pub fn note(&self, key: &str) -> Option<&str> {
+        self.1.get(key).map(|n| n.text.as_str())
+    }
+    pub fn set_note(&mut self, key: &str, text: &str, now: f64) {
+        self.1.insert(key.to_string(), Note { text: text.replace(['\n', '~'], " "), t: now });
+    }
+    pub fn is_empty(&self) -> bool {
+        self.0.is_empty() && self.1.is_empty()
+    }
+    /// Mọi mục dưới dạng chuỗi, để lưu hoặc gửi đi.
+    pub fn entries(&self) -> impl Iterator<Item = (&String, String)> {
+        self.0.iter().map(|(k, r)| (k, r.encode())).chain(self.1.iter().map(|(k, n)| (k, n.encode())))
+    }
+    pub fn insert(&mut self, key: &str, value: &str) {
+        if key.starts_with('@') {
+            if let Some(n) = Note::decode(value) { self.1.insert(key.to_string(), n); }
+        } else if let Some(r) = Rec::decode(value) {
+            self.0.insert(key.to_string(), r);
+        }
+    }
     pub fn known(&self, zh: &str) -> bool {
         self.0.get(zh).is_some_and(|r| r.level > 0)
     }
@@ -50,17 +88,23 @@ impl Progress {
     }
     /// Những bản ghi ở đây mới hơn (hoặc chưa có) so với `other`.
     pub fn newer_than(&self, other: &Progress) -> Progress {
-        Progress(self.0.iter().filter(|(k, r)| other.0.get(*k).is_none_or(|o| r.t > o.t)).map(|(k, r)| (k.clone(), *r)).collect())
+        Progress(
+            self.0.iter().filter(|(k, r)| other.0.get(*k).is_none_or(|o| r.t > o.t)).map(|(k, r)| (k.clone(), *r)).collect(),
+            self.1.iter().filter(|(k, n)| other.1.get(*k).is_none_or(|o| n.t > o.t)).map(|(k, n)| (k.clone(), n.clone())).collect(),
+        )
     }
     pub fn merge(&mut self, other: &Progress) {
         let fresh = other.newer_than(self);
         self.0.extend(fresh.0);
+        self.1.extend(fresh.1);
     }
     pub fn encode(&self) -> String {
-        self.0.iter().map(|(k, r)| format!("{k}={}\n", r.encode())).collect()
+        self.entries().map(|(k, v)| format!("{k}={v}\n")).collect()
     }
     pub fn decode(text: &str) -> Progress {
-        Progress(text.lines().filter_map(|l| l.split_once('=')).filter_map(|(k, v)| Some((k.to_string(), Rec::decode(v)?))).collect())
+        let mut p = Progress::default();
+        for (k, v) in text.lines().filter_map(|l| l.split_once('=')) { p.insert(k, v); }
+        p
     }
 }
 
@@ -98,7 +142,13 @@ mod tests {
     fn storage_round_trip_ignores_garbage() {
         let mut p = Progress::default();
         p.mark("你好", true, 1_798_000_000_123.0);
+        p.set_note("@w4", "ABCD-A=~\nx", 7.0);
         assert_eq!(Progress::decode(&p.encode()), p);
+        assert_eq!(p.note("@w4"), Some("ABCD-A=  x"));
+        let mut newer = Progress::default();
+        newer.set_note("@w4", "B", 9.0);
+        p.merge(&newer);
+        assert_eq!(p.note("@w4"), Some("B"));
         assert_eq!(Progress::decode("x=9,1,1\nhỏng\n你=1,NaN,2\n"), Progress::default());
     }
 }

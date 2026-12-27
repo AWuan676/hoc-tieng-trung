@@ -13,6 +13,9 @@ pub struct Word {
 }
 
 pub struct Lesson {
+    /// Quyển sách (cấp HSK) và số bài trong quyển.
+    pub book: usize,
+    pub no: usize,
     pub name: &'static str,
     /// Chữ Hán đại diện, viết trên bức trướng của bài.
     pub key: &'static str,
@@ -31,14 +34,17 @@ pub fn book() -> &'static Book {
 }
 
 fn parse(text: &'static str) -> Book {
-    let mut book = Book { words: Vec::with_capacity(320), lessons: Vec::with_capacity(15) };
+    let mut book = Book { words: Vec::with_capacity(980), lessons: Vec::with_capacity(48) };
+    let mut volume = 0;
     for line in text.lines().map(str::trim_end).filter(|l| !l.is_empty()) {
         let mut f = line.split('|');
         let mut next = || f.next().unwrap_or("");
-        if line.starts_with('#') {
-            next();
+        if let Some(v) = line.strip_prefix('@') {
+            volume = v.parse().unwrap_or(0);
+        } else if line.starts_with('#') {
+            let no = next()[1..].parse().unwrap_or(0);
             let (name, key) = (next(), next());
-            book.lessons.push(Lesson { name, key, first: book.words.len(), len: 0 });
+            book.lessons.push(Lesson { book: volume, no, name, key, first: book.words.len(), len: 0 });
         } else {
             let lesson = book.lessons.len();
             book.words.push(Word { lesson, zh: next(), py: next(), hv: next(), vi: next(), ex: next(), ex_py: next(), ex_vi: next() });
@@ -55,6 +61,14 @@ impl Book {
     pub fn of(&self, n: usize) -> &[Word] {
         let l = &self.lessons[n - 1];
         &self.words[l.first..l.first + l.len]
+    }
+    /// Các bài của một quyển, đánh số chung từ 1 đến 48.
+    pub fn volume(&self, v: usize) -> std::ops::RangeInclusive<usize> {
+        let first = self.lessons.iter().position(|l| l.book == v).unwrap_or(0) + 1;
+        first..=first + self.lessons.iter().filter(|l| l.book == v).count() - 1
+    }
+    pub fn lesson(&self, n: usize) -> &Lesson {
+        &self.lessons[n - 1]
     }
     pub fn find(&self, zh: &str) -> Option<&Word> {
         self.words.iter().find(|w| w.zh == zh)
@@ -85,8 +99,10 @@ mod tests {
     #[test]
     fn book_is_complete() {
         let b = book();
-        assert_eq!((b.lessons.len(), b.words.len()), (15, 315));
-        assert_eq!(b.words.iter().map(|w| w.zh).collect::<HashSet<_>>().len(), 315);
+        assert_eq!((b.lessons.len(), b.words.len()), (48, 969));
+        assert_eq!((b.volume(1), b.volume(2), b.volume(3)), (1..=15, 16..=30, 31..=48));
+        assert!(b.lessons.iter().enumerate().all(|(i, l)| b.volume(l.book).start() + l.no == i + 2));
+        assert_eq!(b.words.iter().map(|w| w.zh).collect::<HashSet<_>>().len(), 969);
         for w in &b.words {
             for f in [w.zh, w.py, w.hv, w.vi, w.ex, w.ex_py, w.ex_vi] {
                 assert!(!f.is_empty(), "{} thiếu trường", w.zh);

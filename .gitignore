@@ -2,3 +2,5 @@
 .impeccable/
 target/
 *.pdf
+*.hskbook
+*.zip

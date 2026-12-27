@@ -76,7 +76,7 @@ fn strokes(dir: &Path) -> Res {
 }
 
 fn hoc_words() -> String {
-    fs::read_to_string("crates/core/words.txt").unwrap_or_default().lines().filter(|l| !l.starts_with('#')).filter_map(|l| l.split('|').next()).collect()
+    fs::read_to_string("crates/core/words.txt").unwrap_or_default().lines().filter(|l| !l.starts_with(['#', '@'])).filter_map(|l| l.split('|').next()).collect()
 }
 
 fn serve() -> Res {

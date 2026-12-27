@@ -1,0 +1,249 @@
+#16
+G|吧 khi đoán|Thêm 吧 cuối câu hỏi khi mình đã đoán được phần nào và chờ xác nhận, như “chắc là ... nhỉ”.
+E|你是学生吧？|Nǐ shì xuéshēng ba?|Bạn là học sinh nhỉ?
+G|是 ... 的|Nhấn mạnh thời gian, nơi chốn, cách thức của việc đã xảy ra. Phần cần nhấn nằm giữa 是 và 的.
+E|我是昨天来的。|Wǒ shì zuótiān lái de.|Tôi đến từ hôm qua.
+G|Câu kiêm ngữ|Tân ngữ của động từ đầu là chủ ngữ của động từ sau, hay gặp với 请, 让, 叫.
+E|妈妈让我去买菜。|Māma ràng wǒ qù mǎi cài.|Mẹ bảo tôi đi mua rau.
+#17
+G|还是 ... 吧|Đưa ra lựa chọn sau khi cân nhắc: thôi thì, vẫn nên.
+E|太远了，我们还是打车吧。|Tài yuǎn le, wǒmen háishi dǎchē ba.|Xa quá, mình cứ gọi taxi đi.
+G|多 chỉ số dư|Đặt 多 sau số tròn chục, trăm và trước lượng từ: hơn, ngoài.
+E|教室里有二十多个学生。|Jiàoshì lǐ yǒu èrshí duō ge xuéshēng.|Trong lớp có hơn hai mươi học sinh.
+G|Cụm động từ làm định ngữ|Cả một cụm động từ hoặc cụm chủ vị đứng trước danh từ, nối bằng 的. Ngược với tiếng Việt.
+E|这是妈妈做的菜。|Zhè shì māma zuò de cài.|Đây là món mẹ nấu.
+#18
+G|Bổ ngữ kết quả|Thêm một động từ hoặc tính từ ngay sau động từ để nói kết quả: 做完, 看见, 听懂.
+E|我写完作业了。|Wǒ xiě wán zuòyè le.|Tôi làm xong bài tập rồi.
+G|Lặp động từ một âm tiết|Lặp lại để nói làm nhanh, làm thử: 看看, 看一看. Chữ sau đọc nhẹ.
+E|你看看这本书。|Nǐ kàn kàn zhè běn shū.|Bạn xem thử quyển sách này.
+G|Lặp động từ hai âm tiết|Lặp cả từ theo kiểu ABAB: 休息休息, không chen 一 vào giữa.
+E|我们休息休息吧。|Wǒmen xiūxi xiūxi ba.|Mình nghỉ một chút đi.
+#19
+G|过: đã từng|过 sau động từ chỉ trải nghiệm trong quá khứ. Phủ định là 没 ... 过.
+E|我没去过北京。|Wǒ méi qù guo Běijīng.|Tôi chưa từng đi Bắc Kinh.
+G|因为 ... 所以|Nguyên nhân rồi kết quả: vì ... nên. Có thể bỏ bớt một vế từ nối.
+E|因为下雨，所以我没去。|Yīnwèi xià yǔ, suǒyǐ wǒ méi qù.|Vì mưa nên tôi không đi.
+G|Cụm chữ 的|Bỏ danh từ sau 的 khi đã rõ: 红色的 là cái màu đỏ.
+E|我喜欢红色的。|Wǒ xǐhuan hóngsè de.|Tôi thích cái màu đỏ.
+#20
+G|Bổ ngữ xu hướng với 来 và 去|来 là hướng về phía người nói, 去 là ra xa người nói.
+E|你快上来！|Nǐ kuài shànglái!|Bạn lên đây nhanh!
+G|Tân ngữ nơi chốn|Từ chỉ nơi chốn đứng giữa động từ và 来 hoặc 去: 回家去, không nói 回去家.
+E|他回家去了。|Tā huí jiā qù le.|Anh ấy về nhà rồi.
+G|都 ... 了|Nhấn mạnh đã tới mức nào đó: đã ... rồi đấy.
+E|都十点了，快睡觉吧。|Dōu shídiǎn le, kuài shuìjiào ba.|Đã mười giờ rồi, ngủ đi.
+#21
+G|Lặp tính từ|Lặp để tả sinh động hơn: 高高的, 漂漂亮亮的. Đã lặp thì không thêm 很.
+E|她的头发长长的。|Tā de tóufa cháng cháng de.|Tóc cô ấy dài dài.
+G|什么的|Đặt cuối danh sách: vân vân, đại loại thế.
+E|我买了牛奶、面包什么的。|Wǒ mǎi le niúnǎi, miànbāo shénme de.|Tôi mua sữa, bánh mì các thứ.
+G|地 nối trạng ngữ|Tính từ, 地, động từ: làm việc gì một cách thế nào.
+E|他高兴地走了。|Tā gāoxìng de zǒu le.|Anh ấy vui vẻ đi.
+#22
+G|一 ... 就|Việc trước vừa xong thì việc sau tới ngay: hễ, vừa ... là.
+E|我一下课就回家。|Wǒ yíxià kè jiù huí jiā.|Tôi vừa tan học là về nhà.
+G|得 đánh giá hành động|Động từ, 得, tính từ: làm thế nào.
+E|他跑得很快。|Tā pǎo de hěn kuài.|Anh ấy chạy rất nhanh.
+G|得 khi có tân ngữ|Lặp động từ hoặc đưa tân ngữ lên trước: 他打篮球打得很好, 他篮球打得很好.
+E|他篮球打得很好。|Tā lánqiú dǎ de hěn hǎo.|Anh ấy chơi bóng rổ rất giỏi.
+#23
+G|So sánh với 比|A 比 B cộng tính từ. Không thêm 很 trước tính từ.
+E|哥哥比我高。|Gēge bǐ wǒ gāo.|Anh trai cao hơn tôi.
+G|So sánh có mức chênh|Phần chênh lệch đứng sau tính từ.
+E|哥哥比我大三岁。|Gēge bǐ wǒ dà sān suì.|Anh trai hơn tôi ba tuổi.
+G|虽然 ... 但是|Tuy ... nhưng. Tiếng Trung dùng cả hai từ.
+E|虽然很累，但是我很高兴。|Suīrán hěn lèi, dànshì wǒ hěn gāoxìng.|Tuy mệt nhưng tôi rất vui.
+#24
+G|没有 trong so sánh|A 没有 B cộng tính từ: A không ... bằng B.
+E|今天没有昨天那么冷。|Jīntiān méiyǒu zuótiān nàme lěng.|Hôm nay không lạnh bằng hôm qua.
+G|离: cách|A 离 B 远 hoặc 近, hoặc cộng khoảng cách.
+E|学校离我家不远。|Xuéxiào lí wǒ jiā bù yuǎn.|Trường cách nhà tôi không xa.
+G|Bổ ngữ thời lượng|Khoảng thời gian đứng sau động từ.
+E|我等了一个小时。|Wǒ děng le yí ge xiǎoshí.|Tôi đã đợi một tiếng.
+#25
+G|Câu có vị ngữ là cụm chủ vị|Nêu người trước rồi tả một phần của người đó.
+E|他身体很好。|Tā shēntǐ hěn hǎo.|Anh ấy sức khỏe tốt.
+G|Hỏi lựa chọn với 还是|A 还是 B: A hay B. Không thêm 吗.
+E|你喝茶还是喝咖啡？|Nǐ hē chá háishi hē kāfēi?|Bạn uống trà hay cà phê?
+G|Sắp xảy ra|要, 快, 快要, 就要 cộng 了. Có thời gian cụ thể thì chỉ dùng 就要.
+E|我们明天就要考试了。|Wǒmen míngtiān jiù yào kǎoshì le.|Mai là chúng tôi thi rồi.
+#26
+G|着: trạng thái đang giữ|Động từ cộng 着 tả trạng thái kéo dài.
+E|门开着。|Mén kāi zhe.|Cửa đang mở.
+G|Động từ 着 làm nền|Việc thứ nhất với 着 là tư thế khi làm việc thứ hai.
+E|他笑着说话。|Tā xiào zhe shuōhuà.|Anh ấy vừa cười vừa nói.
+G|最: nhất|最 đứng trước tính từ hoặc động từ chỉ tình cảm.
+E|我最喜欢吃饺子。|Wǒ zuì xǐhuan chī jiǎozi.|Tôi thích ăn sủi cảo nhất.
+#27
+G|比 ... 多了|Hơn nhiều: thêm 多了 hoặc 得多 sau tính từ.
+E|这里比北京冷多了。|Zhèlǐ bǐ Běijīng lěng duō le.|Ở đây lạnh hơn Bắc Kinh nhiều.
+G|比 ... 一点儿|Hơn một chút: thêm 一点儿 hoặc 一些.
+E|今天比昨天热一点儿。|Jīntiān bǐ zuótiān rè yìdiǎnr.|Hôm nay nóng hơn hôm qua một chút.
+G|比 với 更, 还|更 hoặc 还 trước tính từ: còn ... hơn nữa.
+E|明天比今天还冷。|Míngtiān bǐ jīntiān hái lěng.|Mai còn lạnh hơn hôm nay.
+#28
+G|Hai tân ngữ|教, 告诉, 问, 送 đi với người trước, việc sau.
+E|王老师教我们中文。|Wáng lǎoshī jiāo wǒmen Zhōngwén.|Thầy Vương dạy chúng tôi tiếng Trung.
+G|So sánh cách làm|Đặt 比 B trước động từ hoặc trước tính từ sau 得.
+E|他说得比我好。|Tā shuō de bǐ wǒ hǎo.|Anh ấy nói giỏi hơn tôi.
+G|跟 ... 一样|A 跟 B 一样: giống nhau. Thêm tính từ sau 一样.
+E|妹妹跟我一样高。|Mèimei gēn wǒ yíyàng gāo.|Em gái cao bằng tôi.
+#29
+G|Câu tồn tại với 着|Nơi chốn, động từ 着, vật: ở đâu đang có gì.
+E|桌子上放着很多书。|Zhuōzi shàng fàng zhe hěn duō shū.|Trên bàn đặt rất nhiều sách.
+G|多 trong câu cảm thán|多 cộng tính từ, cuối câu thường có 啊: ... biết bao.
+E|一个人多没意思啊！|Yí ge rén duō méi yìsi a!|Một mình chán biết bao!
+G|Bổ ngữ xu hướng kép|Động từ cộng 进来, 出去, 上来, 回去 ...
+E|他跑出去了。|Tā pǎo chūqù le.|Anh ấy chạy ra ngoài rồi.
+#30
+G|Đếm số lần|Số cộng 次 đứng sau động từ.
+E|我去过两次。|Wǒ qù guo liǎng cì.|Tôi đã đi hai lần.
+G|Số lần và tân ngữ|Tân ngữ là nơi chốn đứng trước hoặc sau số lần; đại từ thì phải đứng trước.
+E|我想再去一次中国。|Wǒ xiǎng zài qù yí cì Zhōngguó.|Tôi muốn đi Trung Quốc lần nữa.
+G|有 ước lượng|有 cộng số lượng: cỡ chừng, khoảng.
+E|那个楼有三十米高。|Nàge lóu yǒu sān shí mǐ gāo.|Tòa nhà kia cao cỡ ba mươi mét.
+#31
+G|看上去, 看起来|Nhận xét qua vẻ bề ngoài: trông có vẻ.
+E|你看起来很累。|Nǐ kàn qǐ lái hěn lèi.|Trông bạn mệt lắm.
+G|Từ để hỏi không dùng để hỏi (1)|哪儿, 什么, 谁 chỉ nơi, vật, người không xác định.
+E|我好像在哪儿见过他。|Wǒ hǎoxiàng zài nǎr jiàn guò tā.|Hình như tôi gặp anh ấy ở đâu rồi.
+G|Nhiều định ngữ|Thứ tự thường gặp: của ai, đây kia, số lượng, tính chất, rồi danh từ.
+E|这是我的两个新箱子。|Zhè shì wǒ de liǎng ge xīn xiāngzi.|Đây là hai cái va li mới của tôi.
+#32
+G|又 ... 又|Vừa ... vừa, nối hai tính chất cùng loại.
+E|这个菜又便宜又好吃。|Zhège cài yòu piányi yòu hǎochī.|Món này vừa rẻ vừa ngon.
+G|Từ để hỏi không dùng để hỏi (2)|Từ để hỏi cộng 都 hoặc 也: bất kỳ, ai cũng, gì cũng.
+E|我什么都想吃。|Wǒ shénme dōu xiǎng chī.|Món gì tôi cũng muốn ăn.
+G|Từ để hỏi không dùng để hỏi (3)|Lặp cùng một từ để hỏi ở hai vế: ... nào thì ... nấy.
+E|你想吃什么就点什么。|Nǐ xiǎng chī shénme jiù diǎn shénme.|Bạn muốn ăn gì thì gọi nấy.
+#33
+G|挺 ... 的|Khá, cũng ... lắm. Cuối câu thường có 的.
+E|这个小区挺好的。|Zhège xiǎoqū tǐng hǎo de.|Khu này khá tốt.
+G|极了, 死了|Bổ ngữ mức độ đặt sau tính từ: cực kỳ.
+E|这个房子漂亮极了！|Zhège fángzi piàoliang jí le!|Căn nhà này đẹp cực!
+G|就 và 才|就 là sớm, nhanh, dễ. 才 là muộn, chậm, khó.
+E|他六点就来了，我八点才来。|Tā liùdiǎn jiù lái le, wǒ bādiǎn cái lái.|Anh ấy sáu giờ đã đến, tám giờ tôi mới đến.
+#34
+G|一 ... 也/都 + 不/没|Phủ định hoàn toàn: một ... cũng không.
+E|我一句也没听懂。|Wǒ yí jù yě méi tīng dǒng.|Tôi không hiểu một câu nào.
+G|跟 ... 不一样|So sánh khác nhau.
+E|这家宾馆跟别的不一样。|Zhè jiā bīnguǎn gēn biéde bù yíyàng.|Khách sạn này khác những chỗ khác.
+G|除了 ... 以外|Đi với 都 là loại trừ, đi với 还, 也 là bổ sung.
+E|除了他以外，我们都去过。|Chúle tā yǐwài, wǒmen dōu qù guo.|Trừ anh ấy ra, chúng tôi đều đi rồi.
+#35
+G|得 với mức độ|得 cộng 很, 多, 要命 để nói mức độ cao.
+E|今天冷得很。|Jīntiān lěng de hěn.|Hôm nay lạnh lắm.
+G|Lặp lượng từ|个个, 天天, 张张: mỗi, tất cả đều.
+E|这些照片张张都好看。|Zhèxiē zhàopiàn zhāng zhāng dōu hǎokàn.|Tấm nào trong số ảnh này cũng đẹp.
+G|Câu tồn tại (3)|Nơi chốn, động từ, 了 hoặc bổ ngữ, rồi vật xuất hiện.
+E|前面来了一个人。|Qiánmiàn lái le yí ge rén.|Phía trước có một người đi tới.
+G|... 了 ... 就|Làm xong việc này thì tới việc kia.
+E|我吃了饭就去找你。|Wǒ chī le fàn jiù qù zhǎo nǐ.|Tôi ăn xong là đi tìm bạn.
+#36
+G|该 ... 了|Đã tới lúc phải.
+E|该上车了。|Gāi shàng chē le.|Đến giờ lên tàu rồi.
+G|如果 ... 就|Nếu ... thì.
+E|如果下雨，我就不去。|Rúguǒ xià yǔ, wǒ jiù bú qù.|Nếu mưa thì tôi không đi.
+G|越来越|Ngày càng.
+E|天气越来越冷了。|Tiānqì yuè lái yuè lěng le.|Trời ngày càng lạnh.
+#37
+G|Liên động (2)|Động từ thứ nhất chỉ cách thức hoặc phương tiện của việc thứ hai.
+E|我骑自行车上学。|Wǒ qí zìxíngchē shàngxué.|Tôi đi xe đạp đi học.
+G|比 ... 更|So sánh khi cả hai đều có tính chất ấy.
+E|那条裙子比短裤更好看。|Nà tiáo qúnzi bǐ duǎnkù gèng hǎokàn.|Chiếc váy kia còn đẹp hơn quần đùi.
+G|得 với cả câu|Sau 得 có thể là một cụm dài tả kết quả.
+E|他高兴得跳了起来。|Tā gāoxìng de tiào le qǐ lái.|Anh ấy vui đến mức nhảy cẫng lên.
+G|不但 ... 而且|Không những ... mà còn.
+E|这里不但便宜，而且好吃。|Zhèlǐ búdàn piányi, érqiě hǎochī.|Ở đây không những rẻ mà còn ngon.
+#38
+G|起来, 下来 nghĩa mở rộng (1)|起来 chỉ bắt đầu và tiếp diễn.
+E|大家都笑起来了。|Dàjiā dōu xiào qǐ lái le.|Mọi người đều cười òa lên.
+G|Từ tách được (2)|见面, 帮忙, 生气 không mang tân ngữ phía sau; dùng 跟 hoặc chen vào giữa.
+E|我跟他见过两次面。|Wǒ gēn tā jiàn guò liǎng cì miàn.|Tôi đã gặp anh ấy hai lần.
+G|Thời lượng tới hiện tại|Động từ 了, thời lượng, thêm 了 cuối câu: tới giờ vẫn còn.
+E|他住院住了一个星期了。|Tā zhùyuàn zhù le yí ge xīngqī le.|Anh ấy nằm viện được một tuần rồi.
+G|以前, 以后|Đặt sau mốc thời gian hoặc sau một việc.
+E|睡觉以前别喝咖啡。|Shuìjiào yǐqián bié hē kāfēi.|Trước khi ngủ đừng uống cà phê.
+#39
+G|为了: để|Nêu mục đích ở đầu câu.
+E|为了健康，我每天跑步。|Wèile jiànkāng, wǒ měi tiān pǎobù.|Để khỏe mạnh, ngày nào tôi cũng chạy bộ.
+G|Bổ ngữ khả năng|Chen 得 hoặc 不 vào giữa động từ và kết quả: làm được, không làm được.
+E|我听不懂。|Wǒ tīng bù dǒng.|Tôi nghe không hiểu.
+G|越 ... 越|Càng ... càng.
+E|他越跑越快。|Tā yuè pǎo yuè kuài.|Anh ấy càng chạy càng nhanh.
+#40
+G|Câu chữ 把 (1)|把 đưa tân ngữ lên trước động từ, nói đã xử lý vật đó ra sao. Sau động từ phải có thêm thành phần.
+E|请把门关上。|Qǐng bǎ mén guān shàng.|Đóng cửa lại giúp.
+G|在 ... 上/中/下|Về mặt, trong khi, dưới sự.
+E|在老师的帮助下，我进步了。|Zài lǎoshī de bāngzhù xià, wǒ jìn bù le.|Nhờ thầy giúp, tôi đã tiến bộ.
+G|Câu chữ 把 (2)|把 vật 给 người: đưa, trả vật cho ai.
+E|你明天把书还给我。|Nǐ míngtiān bǎ shū huángěi wǒ.|Mai bạn trả sách cho tôi.
+#41
+G|还是 và 或者|还是 dùng trong câu hỏi, 或者 dùng trong câu kể.
+E|喝茶或者喝咖啡都行。|Hē chá huòzhě hē kāfēi dōu xíng.|Uống trà hay cà phê đều được.
+G|看来: xem ra|Suy đoán dựa vào tình hình.
+E|看来他不来了。|Kànlái tā bù lái le.|Xem ra anh ấy không đến nữa.
+G|Câu chữ 把 (3)|把 vật 放在 nơi chốn: đặt vật ở đâu.
+E|我把书放在桌子上了。|Wǒ bǎ shū fàng zài zhuōzi shàng le.|Tôi để sách trên bàn rồi.
+G|对 ... 来说|Đối với ai mà nói.
+E|对我来说，汉字很难。|Duì wǒ lái shuō, Hànzì hěn nán.|Đối với tôi, chữ Hán rất khó.
+#42
+G|或者 ... 或者|Hoặc ... hoặc.
+E|周末我或者看书，或者爬山。|Zhōumò wǒ huòzhě kàn shū, huòzhě pá shān.|Cuối tuần tôi hoặc đọc sách hoặc leo núi.
+G|Nghĩa mở rộng (2): 下去|下去 chỉ tiếp tục làm.
+E|请你说下去。|Qǐng nǐ shuō xiàqù.|Bạn nói tiếp đi.
+G|就: chỉ|就 trước số lượng hoặc chủ ngữ: chỉ có.
+E|就他一个人没来。|Jiù tā yí ge rén méi lái.|Chỉ mình anh ấy không đến.
+G|Nghĩa mở rộng (3): 出来|出来 chỉ nhận ra hoặc làm ra được.
+E|我听出来了，是你！|Wǒ tīng chū lái le, shì nǐ!|Tôi nghe ra rồi, là bạn!
+#43
+G|... 的话，就|Nếu, dùng khi nói chuyện.
+E|有时间的话，就来我家玩。|Yǒushí jiān dehuà, jiù lái wǒ jiā wán.|Có thời gian thì đến nhà tôi chơi.
+G|Câu chữ 把 (4)|把 A 当作 hoặc 看成 B: coi A là B.
+E|我把他看成好朋友。|Wǒ bǎ tā kàn chéng hǎo péngyou.|Tôi coi anh ấy là bạn tốt.
+G|一边 ... 一边|Làm hai việc cùng lúc.
+E|他一边吃饭一边看电视。|Tā yìbiān chī fàn yìbiān kàn diànshì.|Anh ấy vừa ăn vừa xem tivi.
+#44
+G|Câu bị động với 被|Người chịu tác động, 被, người làm, động từ cộng kết quả.
+E|书被他借走了。|Shū bèi tā jiè zǒu le.|Sách bị anh ấy mượn mất rồi.
+G|先 ... 再/然后|Trước tiên ... rồi sau đó.
+E|我们先吃饭，然后看电影。|Wǒmen xiān chī fàn, ránhòu kàn diànyǐng.|Mình ăn trước rồi xem phim.
+G|Động từ cộng 什么|Phản bác nhẹ hoặc bảo đừng: ... cái gì mà.
+E|你笑什么啊？|Nǐ xiào shénme a?|Cười cái gì chứ?
+#45
+G|根据: căn cứ vào|Nêu căn cứ của việc làm hoặc kết luận.
+E|根据天气选衣服。|Gēnjù tiānqì xuǎn yīfu.|Chọn quần áo theo thời tiết.
+G|Lặp số lượng|一个一个, 一口一口: từng cái một.
+E|他一口一口地喝水。|Tā yì kǒu yì kǒu de hē shuǐ.|Anh ấy uống từng ngụm nước.
+G|在 ... 看来|Theo cách nhìn của ai.
+E|在我看来，这里最好。|Zài wǒ kànlái, zhèlǐ zuìhǎo.|Theo tôi thấy, chỗ này tốt nhất.
+G|不一会儿|Chẳng mấy chốc.
+E|不一会儿雨就停了。|Bù yíhuìr yǔ jiù tíng le.|Chẳng mấy chốc mưa đã tạnh.
+#46
+G|一会儿 ... 一会儿|Lúc thì ... lúc thì.
+E|他一会儿坐，一会儿站。|Tā yíhuìr zuò, yíhuìr zhàn.|Anh ấy lúc ngồi lúc đứng.
+G|关于: về|Giới thiệu chủ đề.
+E|这是关于动物的书。|Zhè shì guānyú dòngwù de shū.|Đây là sách về động vật.
+G|一般来说|Nói chung.
+E|一般来说，冬天很冷。|Yìbān lái shuō, dōngtiān hěn lěng.|Nói chung mùa đông rất lạnh.
+G|So sánh (11)|A 有 B 这么 hoặc 那么 cộng tính từ: A ... bằng B.
+E|弟弟有我这么高了。|Dìdi yǒu wǒ zhème gāo le.|Em trai đã cao bằng tôi rồi.
+#47
+G|向: hướng tới, với|向 người cộng động từ: học hỏi ai, nói với ai.
+E|我要向他学习。|Wǒ yào xiàng tā xuéxí.|Tôi phải học hỏi anh ấy.
+G|不是 ... 吗？|Hỏi ngược để nhấn mạnh điều đã rõ.
+E|你不是去过北京吗？|Nǐ bú shì qù guo Běijīng ma?|Chẳng phải bạn từng đi Bắc Kinh rồi sao?
+G|... 更 ...|Vế sau hơn hẳn vế trước một mức.
+E|他喜欢唱歌，更喜欢跳舞。|Tā xǐhuan chàng gē, gèng xǐhuan tiàowǔ.|Anh ấy thích hát, càng thích nhảy hơn.
+G|只有 ... 才|Điều kiện duy nhất: chỉ khi ... mới.
+E|只有努力才能学好。|Zhǐyǒu nǔlì cái néng xué hǎo.|Chỉ khi cố gắng mới học tốt được.
+#48
+G|Số ước chừng|Hai số liền nhau hoặc thêm 左右, 几.
+E|我有三四个中国朋友。|Wǒ yǒu sān sì ge Zhōngguó péngyou.|Tôi có ba bốn người bạn Trung Quốc.
+G|刚才 và 刚刚|刚才 là danh từ chỉ lúc nãy. 刚刚 là phó từ, việc vừa xảy ra.
+E|他刚刚出去。|Tā gānggāng chūqù.|Anh ấy vừa mới ra ngoài.
+G|只要 ... 就|Điều kiện đủ: chỉ cần ... là.
+E|只要努力，就能学会。|Zhǐyào nǔlì, jiù néng xué huì.|Chỉ cần cố gắng là học được.
+G|从 ... 起|Kể từ mốc nào.
+E|从明天起，我早睡。|Cóng míngtiān qǐ, wǒ zǎo shuì.|Từ mai tôi ngủ sớm.

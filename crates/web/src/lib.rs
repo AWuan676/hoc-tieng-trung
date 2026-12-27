@@ -3,7 +3,10 @@ mod cloud;
 mod config;
 mod dom;
 mod home;
+mod learn;
+mod pack;
 mod pad;
+mod plan;
 mod route;
 mod state;
 mod study;
@@ -40,18 +43,31 @@ fn start() {
         let Some(el) = target(&e).and_then(|t| t.closest("[data-act]").ok().flatten()) else { return };
         act(&el.get_attribute("data-act").unwrap_or_default(), &el.get_attribute("data-arg").unwrap_or_default());
     });
-    on(&d, "input", false, |e: Event| if inside(&e, "#q") { view::filter() });
+    on(&d, "input", false, |e: Event| {
+        if inside(&e, "#q") { return view::filter(); }
+        let Some(t) = target(&e) else { return };
+        if inside(&e, ".seek") { if let Some(v) = get_str(&t, "value").and_then(|v| v.parse().ok()) { learn::seek(v); } }
+    });
+    on(&d, "change", false, |e: Event| {
+        let Some(t) = target(&e) else { return };
+        if inside(&e, ".write") { return learn::typed(&t); }
+        if inside(&e, ".pick-pack") {
+            let Some(list) = get(&t, "files").and_then(|f| f.dyn_into::<web_sys::FileList>().ok()) else { return };
+            pack::attach((0..list.length()).filter_map(|i| list.get(i)).collect(), route::redraw);
+        }
+    });
+    for name in ["play", "pause", "timeupdate", "ended"] { on(&d, name, true, move |e: Event| if inside(&e, "#voice") { learn::heard(name) }); }
     on(&d, "scroll", true, |e: Event| if inside(&e, "#strip") { home::scrolled() });
     on(&d, "keydown", false, |e: KeyboardEvent| {
-        if e.ctrl_key() || e.meta_key() || e.alt_key() || inside(&e, "input") { return; }
+        if e.ctrl_key() || e.meta_key() || e.alt_key() || inside(&e, "input,select") { return; }
         let k = e.key();
         if k == "Escape" { if let Some(m) = q("#account details[open]") { let _ = m.remove_attribute("open"); } class("#sheet", "open", false); }
         // Phím cách và Enter trên nút để trình duyệt tự xử lý.
         if (k == " " || k == "Enter") && inside(&e, "a,button,summary") { return; }
         let used = match (route::current(), k.as_str()) {
-            (Route::Home, "ArrowRight") => { home::jump((home::centre() + 1).min(15)); true }
-            (Route::Home, "ArrowLeft") => { home::jump(home::centre().saturating_sub(1)); true }
-            _ => study::key(&k),
+            (Route::Home, "ArrowRight") => { home::step(1); true }
+            (Route::Home, "ArrowLeft") => { home::step(-1); true }
+            _ => learn::key(&k) || study::key(&k),
         };
         if used { e.prevent_default(); }
     });
@@ -70,6 +86,8 @@ fn start() {
 
     cloud::finish_login();
     route::go();
+    pack::restore(|| if matches!(route::current(), Route::Step(..) | Route::Mock(_) | Route::Books) { route::redraw() });
+    plan::watch();
     cloud::sync();
     if let Some(s) = get(&w, "navigator/storage") { if let Some(f) = method(&s, "persist") { let _ = f.call0(&s); } }
     if let Ok(s) = w.speech_synthesis() { let _ = s.get_voices(); }
@@ -77,7 +95,30 @@ fn start() {
 
 fn act(name: &str, arg: &str) {
     match name {
-        "say" => say(arg),
+        "say" => { let mut c = arg.chars(); if let Some(who) = c.next() { learn::say(who, c.as_str()); } }
+        "book" => { state::set_volume(arg.parse().unwrap_or(1)); route::redraw(); }
+        "turn" => learn::turn(arg.parse().unwrap_or(0)),
+        "zoom" => learn::zoom(),
+        "play" => learn::play(arg),
+        "speed" => learn::speed(),
+        "finish" => learn::finish_step(),
+        "paper" => learn::paper(),
+        "pair" => learn::pair(arg),
+        "reply" => learn::reply(arg),
+        "talk" => learn::talk(arg),
+        "tick" => learn::tick(arg),
+        "run" => learn::start(arg),
+        "again" => learn::again(),
+        "chip" => learn::chip(arg),
+        "mark" => learn::mark(arg.parse().ok()),
+        "check" => learn::mark(None),
+        "onward" => learn::next(),
+        "advance" => learn::go_on(),
+        "leave" => learn::leave(),
+        "detach" => { pack::detach(arg.parse().unwrap_or(1)); route::redraw(); }
+        "plan" => plan::save_plan(),
+        "ics" => plan::calendar(),
+        "notify" => plan::ask(),
         "pick" => view::pick(arg),
         "shut" => class("#sheet", "open", false),
         "jump" => home::jump(arg.parse().unwrap_or(0)),
@@ -96,7 +137,8 @@ fn act(name: &str, arg: &str) {
     }
 }
 
-fn say(text: &str) {
+/// Nhờ giọng đọc của trình duyệt khi trang không có file âm thanh.
+pub fn speak_aloud(text: &str) {
     let Ok(synth) = win().speech_synthesis() else { return toast("Trình duyệt này không hỗ trợ đọc thành tiếng.") };
     let mut voices: Vec<web_sys::SpeechSynthesisVoice> = synth.get_voices().iter().map(JsCast::unchecked_into).collect();
     // Giọng phổ thông đại lục trước, rồi tới Đài Loan; bỏ tiếng Quảng và tiếng địa phương.

@@ -1,6 +1,6 @@
 //! Tiến trình đang dùng và chủ của nó (khách, hoặc tài khoản Google).
 use crate::{cloud::{self, Sync, User}, dom::*, route, view};
-use hoc_core::{progress::Progress, words::{Word, book}};
+use hoc_core::{course::{self, Plan}, progress::Progress, words::{Word, book}};
 use std::cell::RefCell;
 
 struct State {
@@ -40,11 +40,51 @@ pub fn set_sync(sync: Sync) {
     S.with_borrow_mut(|s| s.sync = sync);
     view::header();
 }
-pub fn mark(zh: &str, remembered: bool) {
-    let stored = S.with_borrow_mut(|s| { s.progress.mark(zh, remembered, now()); store(s) });
+fn change(f: impl FnOnce(&mut Progress)) {
+    let stored = S.with_borrow_mut(|s| { f(&mut s.progress); store(s) });
     if !stored { toast("Trình duyệt không cho lưu dữ liệu, tiến trình sẽ mất khi đóng trang."); }
     view::header();
     if user().is_some() { cloud::sync_soon(); }
+}
+pub fn mark(zh: &str, remembered: bool) {
+    change(|p| { p.mark(zh, remembered, now()); });
+}
+pub fn note(key: &str) -> Option<String> {
+    progress(|p| p.note(key).map(str::to_string))
+}
+pub fn set_note(key: &str, text: &str) {
+    if note(key).as_deref() != Some(text) { change(|p| p.set_note(key, text, now())); }
+}
+
+/// Các bước đã xong của bài `n`, mỗi bit một bước.
+pub fn done(n: usize) -> u32 {
+    note(&format!("@s{n}")).and_then(|s| s.parse().ok()).unwrap_or(0)
+}
+pub fn finish(n: usize, step: usize) {
+    set_note(&format!("@s{n}"), &(done(n) | 1 << step).to_string());
+}
+pub fn complete(n: usize) -> bool {
+    course::next_step(n, done(n)).is_none()
+}
+/// Bài mở khi bài liền trước trong cùng quyển đã xong cả bài tập.
+pub fn unlocked(n: usize) -> bool {
+    *book().volume(book().lesson(n).book).start() == n || complete(n - 1)
+}
+/// Quyển đang học.
+pub fn volume() -> usize {
+    load("hoc:book").and_then(|b| b.parse().ok()).filter(|b| (1..=3).contains(b)).unwrap_or(1)
+}
+pub fn set_volume(v: usize) { save("hoc:book", &v.to_string()); }
+/// Bài đang học trong quyển hiện tại; `None` khi xong cả quyển.
+pub fn next_lesson() -> Option<usize> {
+    book().volume(volume()).find(|n| !complete(*n))
+}
+pub fn plan(v: usize) -> Option<Plan> {
+    note(&format!("@plan{v}")).and_then(|s| Plan::decode(&s)).filter(|p| book().volume(v).contains(&p.first))
+}
+/// Hạn học xong và hạn nộp bài tập của bài `n`.
+pub fn due_dates(n: usize) -> Option<(f64, f64)> {
+    plan(book().lesson(n).book).map(|p| p.due(n))
 }
 /// Gộp bản trên mây vào máy, trả về phần mây còn thiếu.
 pub fn absorb(uid: &str, remote: &Progress) -> Progress {
@@ -75,17 +115,10 @@ pub fn signed_out() {
     route::refresh();
 }
 
-pub fn learned(n: usize) -> usize {
-    progress(|p| book().of(n).iter().filter(|w| p.known(w.zh)).count())
-}
 pub fn total() -> usize {
     progress(|p| book().words.iter().filter(|w| p.known(w.zh)).count())
 }
 pub fn due() -> Vec<&'static Word> {
     let t = now();
     progress(|p| book().words.iter().filter(|w| p.due(w.zh, t)).collect())
-}
-/// Bài đầu tiên còn từ chưa nhớ.
-pub fn next_lesson() -> Option<usize> {
-    (1..=book().lessons.len()).find(|n| learned(*n) < book().lessons[n - 1].len)
 }

@@ -1,5 +1,6 @@
 //! Tranh cuộn trang chủ: cuộn có quán tính, kéo bằng chuột, bản đồ thu nhỏ, màu loang.
 use crate::{dom::*, state};
+use hoc_core::words::book;
 use std::cell::{Cell, RefCell};
 use wasm_bindgen::{JsCast, prelude::*};
 use web_sys::{AddEventListenerOptions, HtmlElement, PointerEvent, WheelEvent};
@@ -51,19 +52,26 @@ fn wheel(e: WheelEvent) {
     glide(|to| to + d * 1.35);
 }
 
-pub fn jump(n: usize) {
-    let mut at = None;
-    each(".tile", |i, el| if i == n { at = Some((el.offset_left() as f64, el.client_width() as f64)) });
-    let (Some((left, w)), Some(el)) = (at, strip()) else { return };
-    glide(|_| if n == 0 { 0.0 } else { left + w * 0.24 - el.client_width() as f64 / 2.0 });
+/// Vị trí ngang của bức trướng thứ `k` (0 là đầu tranh).
+fn spots() -> Vec<f64> {
+    let mut v = vec![0.0];
+    each(".hang", |_, el| {
+        let tile = el.parent_element().and_then(|p| p.dyn_into::<HtmlElement>().ok()).map_or(0, |p| p.offset_left());
+        v.push(tile as f64 + el.offset_left() as f64 + el.client_width() as f64 / 2.0);
+    });
+    v
 }
-/// Bài đang ở giữa màn hình.
-pub fn centre() -> usize {
-    let Some(el) = strip() else { return 0 };
-    let mid = position(&el) + el.client_width() as f64 / 2.0;
-    let mut n = 0;
-    each(".tile", |i, t| if t.offset_left() as f64 + t.client_width() as f64 * 0.24 <= mid + 4.0 { n = i });
-    if position(&el) < 4.0 { 0 } else { n }
+pub fn jump(k: usize) {
+    let (Some(at), Some(el)) = (spots().get(k).copied(), strip()) else { return };
+    glide(|_| if k == 0 { 0.0 } else { at - el.client_width() as f64 / 2.0 });
+}
+/// Chuyển sang bức trướng bên cạnh.
+pub fn step(by: i32) {
+    let Some(el) = strip() else { return };
+    let mid = if M.get().running { M.get().to } else { position(&el) } + el.client_width() as f64 / 2.0;
+    let all = spots();
+    let here = if mid <= el.client_width() as f64 / 2.0 + 4.0 { 0 } else { (0..all.len()).filter(|i| all[*i] <= mid + 6.0).next_back().unwrap_or(0) };
+    jump((here as i32 + by).clamp(0, all.len() as i32 - 1) as usize);
 }
 
 /// Khung kính trên bản đồ đi theo phần tranh đang xem.
@@ -78,12 +86,15 @@ pub fn scrolled() {
     var(&lens, "--b", right - left);
 }
 
+/// Màu của từng tấm tranh theo phần đã học của bài nằm trên tấm đó.
 fn colours() -> Vec<f64> {
+    let vol = book().volume(state::volume());
+    let (first, count) = (*vol.start(), vol.clone().count());
     let next = state::next_lesson();
-    let b = hoc_core::words::book();
-    (0..=b.lessons.len()).map(|i| match i {
-        0 => 1.0,
-        _ => (state::learned(i) as f64 / b.lessons[i - 1].len as f64).max(if Some(i) == next { 0.55 } else { 0.0 }),
+    (0..=15).map(|t| {
+        if t == 0 { return 1.0; }
+        let n = first + ((t as f64 - 0.5) * count as f64 / 15.0) as usize;
+        hoc_core::course::share(n, state::done(n)).max(if Some(n) == next { 0.45 } else { 0.0 })
     }).collect()
 }
 fn paint(c: &[f64]) {
@@ -108,7 +119,7 @@ pub fn mount(from_study: bool) {
     // Vẽ mức màu cũ trước, khung hình sau mới đổi để màu loang ra.
     frame(move |_| frame(move |_| paint(&next)));
     scrolled();
-    if from_study { if let Some(n) = state::next_lesson() { after(250, move || jump(n)); } }
+    if from_study { if let Some(n) = state::next_lesson() { let k = book().lesson(n).no; after(250, move || jump(k)); } }
 }
 
 pub fn down(e: &PointerEvent) {

@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Học tiếng Trung HSK 1</title>
-<meta name="description" content="Học 315 từ HSK 1 theo 15 bài: flashcard, tập viết chữ Hán, quiz, có âm Hán Việt.">
+<title>Học tiếng Trung HSK 1, 2, 3</title>
+<meta name="description" content="Học HSK 1, 2, 3 theo sách: bài khóa, ngữ pháp, viết chữ, bài tập chấm điểm và lịch hạn, có âm Hán Việt.">
 <meta name="theme-color" content="#0f2a43">
 <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/alegreya.woff2" as="font" type="font/woff2" crossorigin>
@@ -18,13 +18,16 @@
   <nav aria-label="Chính">
     <a href="#/" data-nav="home">Lộ trình</a>
     <a href="#/bai" data-nav="lessons">Bài học</a>
+    <a href="#/lich" data-nav="plan">Lịch<span id="late"></span></a>
     <a href="#/on-tap" data-nav="review">Ôn tập<span id="due"></span></a>
     <a href="#/tra-tu" data-nav="search">Tra từ</a>
+    <a href="#/sach" data-nav="books">Sách</a>
   </nav>
   <div id="account"></div>
 </header>
 <main id="app" tabindex="-1"><p class="boot" role="status">Đang mở tranh</p></main>
 <footer><p>Tranh: Thiên Lý Giang Sơn đồ, Vương Hy Mạnh, năm 1113, Bảo tàng Cố Cung Bắc Kinh.</p></footer>
+<audio id="voice" preload="metadata"></audio><audio id="clip" preload="none"></audio>
 <p id="toast" role="status"></p>
 <noscript><p class="boot">Trang này cần bật JavaScript để chạy WebAssembly.</p></noscript>
 <script type="module">

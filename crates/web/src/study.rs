@@ -17,12 +17,12 @@ thread_local! {
     static SWIPE: Cell<Option<(f64, f64)>> = const { Cell::new(None) };
 }
 
-fn frame_html(lesson: Option<usize>, inner: &str) -> String {
+pub fn frame_html(lesson: Option<usize>, inner: &str) -> String {
     let back = lesson.map_or("#/on-tap".into(), |n| format!("#/bai/{n}"));
     format!(r##"<section class="focus"><img class="focus-bg" src="{}" alt=""><div class="bar"><a class="btn icon" href="{back}" aria-label="Thoát">{}</a><div class="track"><i id="fill"></i></div><span id="count"></span></div><div id="stage">{inner}</div></section>"##,
-        tile(lesson.unwrap_or(5)), icon("close"))
+        tile(lesson.map_or(5, view::tile_of)), icon("close"))
 }
-fn meter(done: usize, size: usize) {
+pub fn meter(done: usize, size: usize) {
     if let Some(el) = qh("#fill") { var(&el, "--f", if size == 0 { 1.0 } else { done as f64 / size as f64 }); }
     text("#count", &format!("{done}/{size}"));
 }
@@ -47,7 +47,7 @@ fn card() {
     let (w, left, size, lesson, any) = D.with_borrow_mut(|d| { d.back = false; d.busy = false; (d.queue.first().copied(), d.queue.len(), d.size, d.lesson, !d.all.is_empty()) });
     meter(size - left, size);
     let Some(w) = w else {
-        let next = match lesson { Some(n) => format!(r##"<a class="btn gold" href="#/bai/{n}/quiz">Làm quiz bài này</a>"##), None => r##"<a class="btn gold" href="#/">Về lộ trình</a>"##.into() };
+        let next = match lesson { Some(n) => format!(r##"<a class="btn gold" href="#/bai/{n}">Về bài học{}</a>"##, icon("next")), None => r##"<a class="btn gold" href="#/">Về lộ trình</a>"##.into() };
         return html("#stage", &format!(r##"<div class="end"><h1>{}</h1><p>{}</p><div class="row">{next}<a class="btn line" href="#/">Xem tranh</a>{}</div></div>"##,
             if any { "Xong lượt này" } else { "Chưa có từ nào cần ôn" },
             if any { "Từ đã nhớ sẽ quay lại sau 1, 3, 7, 14 rồi 30 ngày." } else { "Học một bài trước, từ đến hạn sẽ xuất hiện ở đây." },
@@ -56,7 +56,7 @@ fn card() {
     html("#stage", &format!(r##"<div class="deck{}"><div class="card" id="card"><div class="face front">{}<p>Từ này nghĩa là gì?</p></div>
         <div class="face rear">{}<p class="read"><span>{}</span> {}</p><h2>{}</h2><div class="eg"><p>{}</p><p>{}</p><p>{}</p></div></div>
         <span class="stamp yes">Đã nhớ</span><span class="stamp no">Chưa nhớ</span></div></div>
-      <div class="row controls"><button class="btn icon line" data-act="say" data-arg="{}" aria-label="Nghe">{}</button>
+      <div class="row controls"><button class="btn icon line" data-act="say" data-arg="A{}" aria-label="Nghe">{}</button>
         <button class="btn gold ask" id="flip" data-act="flip">Xem nghĩa</button>
         <button class="btn line answer" data-act="no">{}Chưa nhớ</button><button class="btn gold answer" id="yes" data-act="yes">{}Đã nhớ</button></div>
       <p class="keys">Phím cách để lật, mũi tên trái hoặc phải để trả lời</p>"##,
@@ -174,7 +174,7 @@ fn result() {
     let (wrong, size, lesson) = E.with_borrow(|e| (e.wrong.clone(), e.words.len(), e.lesson));
     html("#stage", &format!(r##"<div class="end"><h1>Đúng {} trên {size} câu</h1><p>{}</p>{}<div class="row"><button class="btn gold" data-act="requiz">{}Làm lượt khác</button><a class="btn line" href="#/bai/{lesson}/the">Flashcard</a></div></div>"##,
         size - wrong.len(), if wrong.is_empty() { "Bạn nhớ rất chắc bài này." } else { "Những từ nên xem lại:" },
-        if wrong.is_empty() { String::new() } else { format!(r#"<ul class="missed">{}</ul>"#, wrong.iter().map(|w| format!(r#"<li>{}<span>{}</span><span>{}</span><button class="btn icon line" data-act="say" data-arg="{}" aria-label="Nghe">{}</button></li>"#, zh(w.zh), w.py, w.vi, w.zh, icon("sound"))).collect::<String>()) }, icon("again")));
+        if wrong.is_empty() { String::new() } else { format!(r#"<ul class="missed">{}</ul>"#, wrong.iter().map(|w| format!(r#"<li>{}<span>{}</span><span>{}</span><button class="btn icon line" data-act="say" data-arg="A{}" aria-label="Nghe">{}</button></li>"#, zh(w.zh), w.py, w.vi, w.zh, icon("sound"))).collect::<String>()) }, icon("again")));
 }
 pub fn requiz() {
     if let Route::Quiz(n) = route::current() { quiz(n); }

@@ -10,13 +10,13 @@ web
 Rust biên dịch sang WebAssembly (chủ dự án yêu cầu), REST của Firebase cho đăng nhập Google và lưu tiến trình, GitHub Pages.
 
 ## Users
-Người Việt mới học tiếng Trung, học theo HSK 1 (3.0). (Suy ra từ yêu cầu, chưa khảo sát.)
+Người Việt tự học tiếng Trung theo bộ New HSK Course 1, 2, 3.
 
 ## Product Purpose
-Học và nhớ từ vựng HSK 1: xem từ, flashcard, tập viết, quiz, giữ tiến trình lâu dài.
+Học đúng quy trình trong sách, làm bài tập sau mỗi bài, bị thúc giục bằng deadline, giữ tiến trình lâu dài.
 
 ## Positioning
-Mỗi từ có âm Hán Việt; nội dung đi theo 15 bài của giáo trình HSK 1.
+Mỗi từ có âm Hán Việt; mỗi bước mở đúng trang và đúng bài nghe trong sách của chính người học.
 
 ## Capabilities and Constraints
 Không đăng nội dung sách (hội thoại, ảnh, PDF) vì có bản quyền. Câu ví dụ tự soạn.

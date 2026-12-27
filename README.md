@@ -1,12 +1,20 @@
-# Học tiếng Trung HSK 1
+# Học tiếng Trung HSK 1, 2, 3
 
-Trang web học 315 từ HSK 1 (3.0) cho người Việt, chia theo 15 bài, có âm Hán Việt, câu ví dụ, flashcard ôn giãn cách, tập viết theo thứ tự nét và quiz. Giao diện dùng tranh cuộn *Thiên Lý Giang Sơn đồ*: nhớ thêm từ thì tranh hiện thêm màu.
+Trang web dẫn người Việt học theo bộ sách *New HSK Course* (HSK 3.0), 48 bài. Mỗi bài đi đúng trình tự trong sách: khởi động, từ mới, các bài khóa (nghe hai lần, chọn đáp án, đọc, phân vai), ngữ pháp, luyện tập tổng hợp, viết chữ, sách bài tập, rồi bài chấm điểm. Đạt 60% mới mở bài sau. Có lịch hạn cho từng bài, báo trễ, nhắc trên trình duyệt và xuất lịch cho điện thoại.
+
+## Sách và âm thanh gốc
+
+Trang **không chứa** nội dung sách. Người dùng tự gắn sách của mình bằng file `.hskbook`; file nằm trong trình duyệt của họ, không gửi đi đâu. Không đưa file `.hskbook`, PDF hay MP3 của sách vào kho này.
+
+Định dạng: dòng `HSKBOOK1`, dòng số byte của chỉ mục, chỉ mục (`tên vị-trí độ-dài` mỗi dòng), rồi dữ liệu. Tên: `s12` là trang 12 sách học, `b12` là trang 12 sách bài tập (ảnh WebP), `t3-1` và `w3-1` là bài nghe 3-1 của hai sách, `mock` là bài nghe đề thi thử (MP3).
+
+Từ vựng, nghĩa, câu ví dụ, giải thích ngữ pháp, hội thoại luyện thêm và câu hỏi trên trang được soạn riêng. Âm thanh trong `web/audio` do máy đọc (Kokoro v1.1, Apache 2.0).
 
 Viết bằng Rust, chạy trên trình duyệt bằng WebAssembly. Không dùng framework hay SDK: phần đăng nhập và đồng bộ gọi thẳng REST của Google.
 
 ## Cấu trúc
 
-- `crates/core`: từ vựng (`words.txt`), lịch ôn, gộp tiến trình, chấm nét chữ. Có kiểm thử.
+- `crates/core`: từ vựng (`words.txt`), hội thoại và ngữ pháp (`course.txt`, `grammar.txt`), số trang sách (`pages.txt`), bộ ra đề, lịch hạn, lịch ôn, gộp tiến trình, chấm nét chữ. Có kiểm thử.
 - `crates/web`: giao diện, đăng nhập, đồng bộ.
 - `xtask`: công cụ dựng trang.
 - `web`: HTML, CSS, tranh, phông, nét chữ.
@@ -39,4 +47,4 @@ Cấu hình nằm ở `crates/web/src/config.rs` (được phép công khai), qu
 - Tranh: Vương Hy Mạnh, *Thiên Lý Giang Sơn đồ* (1113), Bảo tàng Cố Cung, qua Wikimedia Commons, phạm vi công cộng.
 - Nét chữ: [Hanzi Writer](https://hanziwriter.org) (MIT) là nguồn của cách chấm nét; dữ liệu từ Make Me a Hanzi (Arphic Public License, xem `web/strokes/ARPHICPL.txt`).
 - Phông: Alegreya, Alegreya Sans, LXGW WenKai (SIL OFL, xem `web/fonts/`).
-- Danh sách từ và cách chia bài theo giáo trình HSK 1 (3.0). Nghĩa tiếng Việt và câu ví dụ được soạn riêng, không chép từ sách.
+- Danh sách từ, tên điểm ngữ pháp và số trang theo bộ New HSK Course 1, 2, 3.

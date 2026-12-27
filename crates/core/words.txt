@@ -1,3 +1,4 @@
+@1
 #1|Chào hỏi|你好
 你好|nǐ hǎo|nhĩ hảo|xin chào|老师，你好！|Lǎoshī, nǐ hǎo!|Em chào thầy/cô ạ!
 你们|nǐmen|nhĩ môn|các bạn|你们好！|Nǐmen hǎo!|Chào các bạn!
@@ -328,3 +329,692 @@
 小时|xiǎoshí|tiểu thời|tiếng (đồng hồ)|我睡了八个小时。|Wǒ shuì le bā ge xiǎoshí.|Tôi đã ngủ tám tiếng.
 早|zǎo|tảo|sớm|你来得真早！|Nǐ lái de zhēn zǎo!|Bạn đến sớm thật!
 住|zhù|trú|ở, sống|你住在哪儿？|Nǐ zhù zài nǎr?|Bạn sống ở đâu?
+@2
+#1|Bữa vịt quay đầu tiên|旅游
+帮忙|bāngmáng|bang mang|giúp đỡ|你能帮忙吗？|Nǐ néng bāngmáng ma?|Bạn giúp một tay được không?
+不好意思|bù hǎoyìsi|bất hảo ý tư|ngại quá, xin lỗi|不好意思，我来晚了。|Bù hǎoyìsi, wǒ lái wǎn le.|Ngại quá, tôi đến muộn.
+次|cì|thứ|lần|我去过一次北京。|Wǒ qù guo yí cì Běijīng.|Tôi từng đi Bắc Kinh một lần.
+懂|dǒng|đổng|hiểu|你听懂了吗？|Nǐ tīng dǒng le ma?|Bạn nghe hiểu chưa?
+介绍|jièshào|giới thiệu|giới thiệu|我来介绍一下。|Wǒ lái jièshào yíxià.|Để tôi giới thiệu một chút.
+就|jiù|tựu|ngay, thì, chính là|他就是我哥哥。|Tā jiù shì wǒ gēge.|Anh ấy chính là anh tôi.
+旅游|lǚyóu|lữ du|du lịch|我喜欢旅游。|Wǒ xǐhuan lǚyóu.|Tôi thích du lịch.
+让|ràng|nhượng|bảo, để cho|妈妈让我去买菜。|Māma ràng wǒ qù mǎi cài.|Mẹ bảo tôi đi mua rau.
+已经|yǐjīng|dĩ kinh|đã, rồi|他已经回家了。|Tā yǐjīng huí jiā le.|Anh ấy đã về nhà rồi.
+意思|yìsi|ý tứ|ý nghĩa|这个字是什么意思？|Zhège zì shì shénme yìsi?|Chữ này nghĩa là gì?
+有时|yǒushí|hữu thời|có lúc|我有时坐公交车。|Wǒ yǒushí zuò gōngjiāochē.|Có lúc tôi đi xe buýt.
+#2|Đi Đại học Bắc Kinh|打车
+啊|a|a|(trợ từ) à, nhé|你也来啊？|Nǐ yě lái a?|Bạn cũng đến à?
+别|bié|biệt|đừng|别说话！|Bié shuōhuà!|Đừng nói chuyện!
+车站|chēzhàn|xa trạm|bến xe, nhà ga|车站在前面。|Chēzhàn zài qiánmiàn.|Bến xe ở phía trước.
+打车|dǎchē|đả xa|gọi taxi|我们打车去吧。|Wǒmen dǎchē qù ba.|Mình gọi taxi đi.
+但|dàn|đãn|nhưng|这件衣服好看，但很贵。|Zhè jiàn yīfu hǎokàn, dàn hěn guì.|Bộ này đẹp nhưng rất đắt.
+公交车|gōngjiāochē|công giao xa|xe buýt|我坐公交车上班。|Wǒ zuò gōngjiāochē shàngbān.|Tôi đi làm bằng xe buýt.
+过来|guòlái|quá lai|lại đây|请你过来一下。|Qǐng nǐ guòlái yíxià.|Bạn lại đây một chút.
+还是|háishi|hoàn thị|hay là, vẫn nên|你喝茶还是喝水？|Nǐ hē chá háishi hē shuǐ?|Bạn uống trà hay uống nước?
+间|jiān|gian|(lượng từ) gian, căn|我家有三间房间。|Wǒ jiā yǒu sān jiān fángjiān.|Nhà tôi có ba căn phòng.
+教室|jiàoshì|giáo thất|lớp học|学生们在教室里。|Xuéshēng men zài jiàoshì lǐ.|Các học sinh ở trong lớp.
+名|míng|danh|(lượng từ) người|他是一名医生。|Tā shì yì míng yīshēng.|Anh ấy là một bác sĩ.
+票|piào|phiếu|vé|我买了两张票。|Wǒ mǎi le liǎng zhāng piào.|Tôi đã mua hai tấm vé.
+外国|wàiguó|ngoại quốc|nước ngoài|我想去外国学习。|Wǒ xiǎng qù wàiguó xuéxí.|Tôi muốn đi học ở nước ngoài.
+万|wàn|vạn|mười nghìn|这个手机一万元。|Zhège shǒujī yí wàn yuán.|Điện thoại này mười nghìn tệ.
+网上|wǎngshang|võng thượng|trên mạng|我在网上买书。|Wǒ zài wǎngshang mǎi shū.|Tôi mua sách trên mạng.
+远|yuǎn|viễn|xa|学校不远。|Xuéxiào bù yuǎn.|Trường không xa.
+北京大学|Běijīng Dàxué|Bắc Kinh đại học|Đại học Bắc Kinh|她在北京大学读书。|Tā zài Běijīng Dàxué dúshū.|Cô ấy học ở Đại học Bắc Kinh.
+#3|Dự định đi Tây An|一起
+不错|búcuò|bất thác|khá tốt|这个饭店很不错。|Zhège fàndiàn hěn búcuò.|Nhà hàng này khá tốt.
+出去|chūqù|xuất khứ|đi ra ngoài|我们出去玩吧。|Wǒmen chūqù wán ba.|Mình ra ngoài chơi đi.
+回来|huílái|hồi lai|quay về (đây)|爸爸六点回来。|Bàba liùdiǎn huílái.|Sáu giờ bố về.
+回去|huíqù|hồi khứ|quay về (đó)|太晚了，我要回去了。|Tài wǎn le, wǒ yào huíqù le.|Muộn quá, tôi phải về rồi.
+累|lèi|lụy|mệt|今天我很累。|Jīntiān wǒ hěn lèi.|Hôm nay tôi rất mệt.
+每|měi|mỗi|mỗi|我每天学习中文。|Wǒ měi tiān xuéxí Zhōngwén.|Ngày nào tôi cũng học tiếng Trung.
+拿|ná|nã|cầm, lấy|请帮我拿一下书。|Qǐng bāng wǒ ná yíxià shū.|Cầm giúp tôi quyển sách.
+手|shǒu|thủ|tay|他的手很大。|Tā de shǒu hěn dà.|Tay anh ấy rất to.
+送|sòng|tống|tặng, tiễn, đưa|我送你回家。|Wǒ sòng nǐ huí jiā.|Tôi đưa bạn về nhà.
+完|wán|hoàn|xong, hết|我写完了。|Wǒ xiě wán le.|Tôi viết xong rồi.
+为什么|wèi shénme|vị thập ma|tại sao|你为什么不来？|Nǐ wèi shénme bù lái?|Sao bạn không đến?
+洗|xǐ|tẩy|rửa, giặt|吃饭前要洗手。|Chī fàn qián yào xǐ shǒu.|Trước khi ăn phải rửa tay.
+一起|yìqǐ|nhất khởi|cùng nhau|我们一起学习吧。|Wǒmen yìqǐ xuéxí ba.|Mình cùng học đi.
+这么|zhème|giá ma|thế này, như vậy|今天怎么这么热？|Jīntiān zěnme zhème rè?|Sao hôm nay nóng thế này?
+自己|zìjǐ|tự kỷ|tự mình|他自己做饭。|Tā zìjǐ zuò fàn.|Anh ấy tự nấu cơm.
+#4|Mặc màu đỏ rất đẹp|红色
+白色|báisè|bạch sắc|màu trắng|我喜欢白色的车。|Wǒ xǐhuan báisè de chē.|Tôi thích xe màu trắng.
+更|gèng|canh|càng, hơn nữa|今天更冷了。|Jīntiān gèng lěng le.|Hôm nay còn lạnh hơn.
+过|guo|quá|(trợ từ) đã từng|我吃过北京菜。|Wǒ chī guo Běijīng cài.|Tôi từng ăn món Bắc Kinh.
+过去|guòqù|quá khứ|đi qua đó, quá khứ|你过去看一下。|Nǐ guòqù kàn yíxià.|Bạn qua đó xem thử.
+黑色|hēisè|hắc sắc|màu đen|那只黑色的猫是我的。|Nà zhī hēisè de māo shì wǒ de.|Con mèo đen kia là của tôi.
+红色|hóngsè|hồng sắc|màu đỏ|她穿红色的衣服。|Tā chuān hóngsè de yīfu.|Cô ấy mặc đồ màu đỏ.
+进去|jìnqù|tiến khứ|đi vào|我们进去吧。|Wǒmen jìnqù ba.|Mình vào trong đi.
+裤子|kùzi|khố tử|quần|这条裤子太长了。|Zhè tiáo kùzi tài cháng le.|Cái quần này dài quá.
+绿色|lǜsè|lục sắc|màu xanh lá|绿色的苹果好吃吗？|Lǜsè de píngguǒ hǎochī ma?|Táo xanh có ngon không?
+商场|shāngchǎng|thương trường|trung tâm thương mại|商场里人很多。|Shāngchǎng lǐ rén hěn duō.|Trong trung tâm thương mại rất đông.
+试|shì|thí|thử|我可以试一下吗？|Wǒ kěyǐ shì yíxià ma?|Tôi thử một chút được không?
+书包|shūbāo|thư bao|cặp sách|我的书包是新的。|Wǒ de shūbāo shì xīn de.|Cặp sách của tôi là cặp mới.
+所以|suǒyǐ|sở dĩ|cho nên|下雨了，所以我没去。|Xià yǔ le, suǒyǐ wǒ méi qù.|Trời mưa nên tôi không đi.
+条|tiáo|điều|(lượng từ) chiếc, con|我买了一条裤子。|Wǒ mǎi le yì tiáo kùzi.|Tôi đã mua một chiếc quần.
+颜色|yánsè|nhan sắc|màu sắc|你喜欢什么颜色？|Nǐ xǐhuan shénme yánsè?|Bạn thích màu gì?
+因为|yīnwèi|nhân vị|bởi vì|因为生病，他没上班。|Yīnwèi shēngbìng, tā méi shàngbān.|Vì ốm nên anh ấy không đi làm.
+#5|Tới nhà bạn chơi|礼物
+等|děng|đẳng|đợi|请等我一下。|Qǐng děng wǒ yíxià.|Đợi tôi một chút.
+跟|gēn|căn|với, theo|我跟朋友去看电影。|Wǒ gēn péngyou qù kàn diànyǐng.|Tôi đi xem phim với bạn.
+进来|jìnlái|tiến lai|đi vào (đây)|请进来坐。|Qǐng jìnlái zuò.|Mời vào ngồi.
+酒店|jiǔdiàn|tửu điếm|khách sạn|我们住在这家酒店。|Wǒmen zhù zài zhè jiā jiǔdiàn.|Chúng tôi ở khách sạn này.
+快|kuài|khoái|nhanh|他走得很快。|Tā zǒu de hěn kuài.|Anh ấy đi rất nhanh.
+礼物|lǐwù|lễ vật|quà|这是送你的礼物。|Zhè shì sòng nǐ de lǐwù.|Đây là quà tặng bạn.
+面|miàn|miến|mì, bột|我想吃一碗面。|Wǒ xiǎng chī yì wǎn miàn.|Tôi muốn ăn một bát mì.
+奶茶|nǎichá|nãi trà|trà sữa|她爱喝奶茶。|Tā ài hē nǎichá.|Cô ấy thích uống trà sữa.
+奶奶|nǎinai|nãi nãi|bà nội|奶奶在家做饭。|Nǎinai zài jiā zuò fàn.|Bà nấu cơm ở nhà.
+上来|shànglái|thượng lai|đi lên (đây)|你快上来！|Nǐ kuài shànglái!|Bạn lên đây nhanh!
+上去|shàngqù|thượng khứ|đi lên (đó)|我们坐电梯上去。|Wǒmen zuò diàntī shàngqù.|Mình đi thang máy lên.
+下来|xiàlái|hạ lai|đi xuống (đây)|他从楼上下来了。|Tā cóng lóushàng xiàlái le.|Anh ấy từ trên lầu xuống rồi.
+下面|xiàmian|hạ diện|phía dưới|书在桌子下面。|Shū zài zhuōzi xiàmian.|Sách ở dưới bàn.
+下去|xiàqù|hạ khứ|đi xuống (đó)|我下去买东西。|Wǒ xiàqù mǎi dōngxi.|Tôi xuống mua đồ.
+爷爷|yéye|gia gia|ông nội|爷爷今年七十岁。|Yéye jīnnián qīshí suì.|Năm nay ông bảy mươi tuổi.
+一会儿|yíhuìr|nhất hội nhi|một lát|我们休息一会儿。|Wǒmen xiūxi yíhuìr.|Mình nghỉ một lát.
+准备|zhǔnbèi|chuẩn bị|chuẩn bị|妈妈在准备晚饭。|Māma zài zhǔnbèi wǎnfàn.|Mẹ đang chuẩn bị bữa tối.
+走|zǒu|tẩu|đi, đi bộ|我们走吧。|Wǒmen zǒu ba.|Chúng ta đi thôi.
+#6|Sinh nhật vui vẻ|生日
+长|cháng|trường|dài|她的头发很长。|Tā de tóufa hěn cháng.|Tóc cô ấy rất dài.
+床|chuáng|sàng|giường|猫在床上睡觉。|Māo zài chuáng shàng shuìjiào.|Con mèo ngủ trên giường.
+打开|dǎkāi|đả khai|mở ra|请打开书。|Qǐng dǎkāi shū.|Hãy mở sách ra.
+蛋糕|dàngāo|đản cao|bánh kem|这个蛋糕真好吃。|Zhège dàngāo zhēn hǎochī.|Bánh kem này ngon thật.
+地|de|địa|(trợ từ trạng ngữ) một cách|他高兴地说：“谢谢！”|Tā gāoxìng de shuō: " xièxie!"|Anh ấy vui vẻ nói: “Cảm ơn!”
+画|huà|họa|vẽ, bức tranh|女儿在画小狗。|Nǚ'ér zài huà xiǎogǒu.|Con gái đang vẽ chú chó.
+画笔|huàbǐ|họa bút|bút vẽ|我送她一些画笔。|Wǒ sòng tā yìxiē huàbǐ.|Tôi tặng cô ấy ít bút vẽ.
+快乐|kuàilè|khoái lạc|vui vẻ|生日快乐！|Shēngrì kuàilè!|Chúc mừng sinh nhật!
+肉|ròu|nhục|thịt|我不吃肉。|Wǒ bù chī ròu.|Tôi không ăn thịt.
+生日|shēngrì|sinh nhật|sinh nhật|今天是我的生日。|Jīntiān shì wǒ de shēngrì.|Hôm nay là sinh nhật tôi.
+舒服|shūfu|thư phục|dễ chịu|这个床很舒服。|Zhège chuáng hěn shūfu.|Cái giường này rất dễ chịu.
+忘|wàng|vong|quên|别忘了带手机。|Bié wàng le dài shǒujī.|Đừng quên mang điện thoại.
+鱼|yú|ngư|cá|猫喜欢吃鱼。|Māo xǐhuan chī yú.|Mèo thích ăn cá.
+#7|Anh ấy chơi bóng rất giỏi|运动
+爱好|àihào|ái hiếu|sở thích|你有什么爱好？|Nǐ yǒu shénme àihào?|Bạn có sở thích gì?
+从|cóng|tòng|từ|我从学校来。|Wǒ cóng xuéxiào lái.|Tôi từ trường đến.
+打|dǎ|đả|đánh, chơi (bóng)|他们在打球。|Tāmen zài dǎ qiú.|Họ đang chơi bóng.
+得|de|đắc|(trợ từ bổ ngữ)|你说得很好。|Nǐ shuō de hěn hǎo.|Bạn nói rất hay.
+开始|kāishǐ|khai thủy|bắt đầu|电影八点开始。|Diànyǐng bādiǎn kāishǐ.|Phim bắt đầu lúc tám giờ.
+篮球|lánqiú|lam cầu|bóng rổ|弟弟喜欢打篮球。|Dìdi xǐhuan dǎ lánqiú.|Em trai thích chơi bóng rổ.
+跑|pǎo|bào|chạy|他跑得很快。|Tā pǎo de hěn kuài.|Anh ấy chạy rất nhanh.
+跑步|pǎobù|bào bộ|chạy bộ|我每天早上跑步。|Wǒ měi tiān zǎoshang pǎobù.|Sáng nào tôi cũng chạy bộ.
+球|qiú|cầu|quả bóng|球在桌子下面。|Qiú zài zhuōzi xiàmian.|Quả bóng ở dưới bàn.
+踢|tī|thích|đá|你会踢足球吗？|Nǐ huì tī zúqiú ma?|Bạn biết đá bóng không?
+往|wǎng|vãng|về phía|请往前走。|Qǐng wǎng qián zǒu.|Hãy đi thẳng về trước.
+游|yóu|du|bơi|小鱼在水里游。|Xiǎoyú zài shuǐ lǐ yóu.|Cá con bơi trong nước.
+游泳|yóuyǒng|du vịnh|bơi lội|夏天我常去游泳。|Xiàtiān wǒ cháng qù yóuyǒng.|Mùa hè tôi hay đi bơi.
+运动|yùndòng|vận động|thể thao, vận động|运动对身体好。|Yùndòng duì shēntǐ hǎo.|Vận động tốt cho sức khỏe.
+足球|zúqiú|túc cầu|bóng đá|我爸爸爱看足球。|Wǒ bàba ài kàn zúqiú.|Bố tôi thích xem bóng đá.
+#8|Anh quên nhưng em nhớ|记得
+爱情片|àiqíngpiàn|ái tình phiến|phim tình cảm|她爱看爱情片。|Tā ài kàn àiqíngpiàn.|Cô ấy thích xem phim tình cảm.
+比|bǐ|tỉ|so với, hơn|哥哥比我高。|Gēge bǐ wǒ gāo.|Anh tôi cao hơn tôi.
+但是|dànshì|đãn thị|nhưng|我想去，但是没时间。|Wǒ xiǎng qù, dànshì méi shíjiān.|Tôi muốn đi nhưng không có thời gian.
+饭馆|fànguǎn|phạn quán|quán ăn|这家饭馆很有名。|Zhè jiā fànguǎn hěn yǒumíng.|Quán ăn này rất nổi tiếng.
+花|huā|hoa|hoa; tiêu (tiền)|他送我一些花。|Tā sòng wǒ yìxiē huā.|Anh ấy tặng tôi ít hoa.
+记得|jìde|ký đắc|nhớ|你还记得我吗？|Nǐ hái jìde wǒ ma?|Bạn còn nhớ tôi không?
+妻子|qīzi|thê tử|vợ|他的妻子是老师。|Tā de qīzi shì lǎoshī.|Vợ anh ấy là giáo viên.
+手表|shǒubiǎo|thủ biểu|đồng hồ đeo tay|这块手表很贵。|Zhè kuài shǒubiǎo hěn guì.|Chiếc đồng hồ này rất đắt.
+虽然|suīrán|tuy nhiên|tuy, mặc dù|虽然很累，但是我很高兴。|Suīrán hěn lèi, dànshì wǒ hěn gāoxìng.|Tuy mệt nhưng tôi rất vui.
+有意思|yǒu yìsi|hữu ý tứ|thú vị|这本书很有意思。|Zhè běn shū hěn yǒu yìsi.|Quyển sách này rất thú vị.
+右|yòu|hữu|bên phải|请往右走。|Qǐng wǎng yòu zǒu.|Hãy rẽ phải.
+右边|yòubian|hữu biên|phía bên phải|医院在学校右边。|Yīyuàn zài xuéxiào yòubian.|Bệnh viện ở bên phải trường.
+丈夫|zhàngfu|trượng phu|chồng|她丈夫在北京工作。|Tā zhàngfu zài Běijīng gōngzuò.|Chồng cô ấy làm việc ở Bắc Kinh.
+左|zuǒ|tả|bên trái|往左走就到了。|Wǎng zuǒ zǒu jiù dào le.|Rẽ trái là tới.
+左边|zuǒbian|tả biên|phía bên trái|我坐在他左边。|Wǒ zuò zài tā zuǒbian.|Tôi ngồi bên trái anh ấy.
+#9|Đi mua cốc trà sữa|咖啡
+高|gāo|cao|cao|那个楼很高。|Nàge lóu hěn gāo.|Tòa nhà kia rất cao.
+个子|gèzi|cá tử|vóc dáng|他个子不高。|Tā gèzi bù gāo.|Anh ấy dáng không cao.
+坏|huài|hoại|hỏng, xấu|我的手机坏了。|Wǒ de shǒujī huài le.|Điện thoại của tôi hỏng rồi.
+近|jìn|cận|gần|我家很近。|Wǒ jiā hěn jìn.|Nhà tôi rất gần.
+咖啡|kāfēi|ca phê|cà phê|我想喝一杯咖啡。|Wǒ xiǎng hē yì bēi kāfēi.|Tôi muốn uống một cốc cà phê.
+离|lí|ly|cách|学校离我家不远。|Xuéxiào lí wǒ jiā bù yuǎn.|Trường cách nhà tôi không xa.
+门口|ménkǒu|môn khẩu|cổng, cửa ra vào|我在门口等你。|Wǒ zài ménkǒu děng nǐ.|Tôi đợi bạn ở cổng.
+那么|nàme|na ma|như thế, vậy thì|今天没有昨天那么冷。|Jīntiān méiyǒu zuótiān nàme lěng.|Hôm nay không lạnh như hôm qua.
+男孩儿|nánháir|nam hài nhi|cậu bé|那个男孩儿是谁？|Nàge nánháir shì shéi?|Cậu bé kia là ai?
+旁边|pángbiān|bàng biên|bên cạnh|超市在银行旁边。|Chāoshì zài yínháng pángbiān.|Siêu thị ở cạnh ngân hàng.
+这样|zhèyàng|giá dạng|như thế này|你这样做不对。|Nǐ zhèyàng zuò bú duì.|Bạn làm thế này không đúng.
+周|zhōu|chu|tuần|我下周去旅游。|Wǒ xiàzhōu qù lǚyóu.|Tuần sau tôi đi du lịch.
+走路|zǒulù|tẩu lộ|đi bộ|我走路上班。|Wǒ zǒulù shàngbān.|Tôi đi bộ đi làm.
+#10|Sắp thi rồi|考试
+帮|bāng|bang|giúp|我帮你拿。|Wǒ bāng nǐ ná.|Tôi cầm giúp bạn.
+本子|běnzi|bản tử|quyển vở|我买了两个本子。|Wǒ mǎi le liǎng ge běnzi.|Tôi mua hai quyển vở.
+笔|bǐ|bút|bút|我没有笔。|Wǒ méiyǒu bǐ.|Tôi không có bút.
+词|cí|từ|từ|这个词怎么读？|Zhège cí zěnme dú?|Từ này đọc thế nào?
+错|cuò|thác|sai|这个字写错了。|Zhège zì xiě cuò le.|Chữ này viết sai rồi.
+后面|hòumiàn|hậu diện|phía sau|他坐在我后面。|Tā zuò zài wǒ hòumiàn.|Cậu ấy ngồi sau tôi.
+开学|kāixué|khai học|khai giảng|我们九月开学。|Wǒmen jiǔ yuè kāixué.|Tháng chín chúng tôi khai giảng.
+考|kǎo|khảo|thi|你考得怎么样？|Nǐ kǎo de zěnmeyàng?|Bạn thi thế nào?
+考试|kǎoshì|khảo thí|kỳ thi, thi|明天有考试。|Míngtiān yǒu kǎoshì.|Mai có bài thi.
+快要|kuàiyào|khoái yếu|sắp|快要下雨了。|Kuàiyào xià yǔ le.|Sắp mưa rồi.
+门|mén|môn|cửa|请开一下门。|Qǐng kāi yíxià mén.|Mở cửa giúp với.
+题|tí|đề|câu hỏi, đề bài|这个题很难。|Zhège tí hěn nán.|Câu này rất khó.
+笑|xiào|tiếu|cười|孩子们都笑了。|Háizi men dōu xiào le.|Bọn trẻ đều cười.
+#11|Thích nhất món Trung Quốc|身体
+动|dòng|động|cử động|别动！|Bié dòng!|Đừng động đậy!
+进|jìn|tiến|vào|请进！|Qǐng jìn!|Mời vào!
+经常|jīngcháng|kinh thường|thường xuyên|他经常运动。|Tā jīngcháng yùndòng.|Anh ấy thường xuyên tập thể thao.
+路上|lùshang|lộ thượng|trên đường|我在路上看见他了。|Wǒ zài lùshang kànjiàn tā le.|Tôi gặp anh ấy trên đường.
+慢|màn|mạn|chậm|请说慢一点儿。|Qǐng shuō màn yìdiǎnr.|Nói chậm một chút.
+身体|shēntǐ|thân thể|cơ thể, sức khỏe|爷爷身体很好。|Yéye shēntǐ hěn hǎo.|Ông rất khỏe.
+时|shí|thời|khi, lúc|吃饭时别说话。|Chī fàn shí bié shuōhuà.|Khi ăn đừng nói chuyện.
+疼|téng|đông|đau|我头疼。|Wǒ tóu téng.|Tôi đau đầu.
+头|tóu|đầu|đầu|他的头很大。|Tā de tóu hěn dà.|Đầu anh ấy rất to.
+药店|yàodiàn|dược điếm|hiệu thuốc|药店在前面。|Yàodiàn zài qiánmiàn.|Hiệu thuốc ở phía trước.
+着|zhe|trước|(trợ từ) đang, còn|门开着。|Mén kāi zhe.|Cửa đang mở.
+最|zuì|tối|nhất|我最喜欢苹果。|Wǒ zuì xǐhuan píngguǒ.|Tôi thích táo nhất.
+#12|Lạnh hơn Bắc Kinh nhiều|外面
+从小|cóngxiǎo|tòng tiểu|từ nhỏ|我从小学画画。|Wǒ cóngxiǎo xué huà huà.|Tôi học vẽ từ nhỏ.
+地铁|dìtiě|địa thiết|tàu điện ngầm|坐地铁很快。|Zuò dìtiě hěn kuài.|Đi tàu điện ngầm rất nhanh.
+楼|lóu|lâu|tòa nhà, tầng|我住在三楼。|Wǒ zhù zài sānlóu.|Tôi ở tầng ba.
+晴|qíng|tình|trời nắng, quang|明天是晴天。|Míngtiān shì qíng tiān.|Mai trời nắng.
+事情|shìqing|sự tình|sự việc|我有很多事情要做。|Wǒ yǒu hěn duō shìqing yào zuò.|Tôi có nhiều việc phải làm.
+外面|wàimiàn|ngoại diện|bên ngoài|外面很冷。|Wàimiàn hěn lěng.|Bên ngoài rất lạnh.
+小时候|xiǎoshíhou|tiểu thời hậu|hồi nhỏ|小时候我住在西安。|Xiǎoshíhou wǒ zhù zài Xī'ān.|Hồi nhỏ tôi sống ở Tây An.
+阴|yīn|âm|âm u|今天是阴天。|Jīntiān shì yīn tiān.|Hôm nay trời âm u.
+站|zhàn|trạm|đứng; bến|他站在门口。|Tā zhàn zài ménkǒu.|Anh ấy đứng ở cửa.
+正|zhèng|chính|đang, vừa đúng|我正想给你打电话。|Wǒ zhèng xiǎng gěi nǐ dǎ diànhuà.|Tôi đang định gọi cho bạn.
+#13|Mê giờ tiếng Trung|告诉
+班|bān|ban|lớp|我们班有二十个学生。|Wǒmen bān yǒu èrshí ge xuéshēng.|Lớp tôi có hai mươi học sinh.
+告诉|gàosu|cáo tố|nói cho biết|请告诉我你的名字。|Qǐng gàosu wǒ nǐ de míngzì.|Cho tôi biết tên bạn.
+教|jiāo|giáo|dạy|王老师教我们中文。|Wáng lǎoshī jiāo wǒmen Zhōngwén.|Thầy Vương dạy chúng tôi tiếng Trung.
+可能|kěnéng|khả năng|có thể, có lẽ|他可能不来了。|Tā kěnéng bù lái le.|Có lẽ anh ấy không đến nữa.
+里面|lǐmiàn|lý diện|bên trong|里面有很多人。|Lǐmiàn yǒu hěn duō rén.|Bên trong có rất nhiều người.
+那样|nàyàng|na dạng|như thế kia|我不想那样做。|Wǒ bù xiǎng nàyàng zuò.|Tôi không muốn làm như thế.
+上面|shàngmiàn|thượng diện|phía trên|手机在书上面。|Shǒujī zài shū shàngmiàn.|Điện thoại ở trên quyển sách.
+上网|shàngwǎng|thượng võng|lên mạng|他每天晚上上网。|Tā měi tiān wǎnshang shàngwǎng.|Tối nào anh ấy cũng lên mạng.
+希望|xīwàng|hy vọng|hy vọng|我希望你快乐。|Wǒ xīwàng nǐ kuàilè.|Tôi mong bạn vui vẻ.
+洗手间|xǐshǒujiān|tẩy thủ gian|nhà vệ sinh|请问，洗手间在哪儿？|Qǐngwèn, xǐshǒujiān zài nǎr?|Xin hỏi, nhà vệ sinh ở đâu?
+新年|xīnnián|tân niên|năm mới|新年快乐！|Xīnnián kuàilè!|Chúc mừng năm mới!
+#14|Ăn Tết một mình|过年
+包|bāo|bao|gói; cái túi|我会包饺子。|Wǒ huì bāo jiǎozi.|Tôi biết gói sủi cảo.
+房子|fángzi|phòng tử|căn nhà|他买了新房子。|Tā mǎi le xīn fángzi.|Anh ấy mua nhà mới.
+过年|guònián|quá niên|ăn Tết|你在哪儿过年？|Nǐ zài nǎr guònián?|Bạn ăn Tết ở đâu?
+没意思|méi yìsi|một ý tứ|chán|一个人吃饭没意思。|Yí ge rén chī fàn méi yìsi.|Ăn cơm một mình chán lắm.
+女孩儿|nǚháir|nữ hài nhi|cô bé|这个女孩儿很漂亮。|Zhège nǚháir hěn piàoliang.|Cô bé này rất xinh.
+前面|qiánmiàn|tiền diện|phía trước|前面有一家超市。|Qiánmiàn yǒu yì jiā chāoshì.|Phía trước có một siêu thị.
+跳舞|tiàowǔ|khiêu vũ|nhảy múa|她在跳舞。|Tā zài tiàowǔ.|Cô ấy đang nhảy.
+位|wèi|vị|(lượng từ lịch sự) vị|这位是李老师。|Zhè wèi shì lǐ lǎoshī.|Vị này là thầy Lý.
+小孩儿|xiǎoháir|tiểu hài nhi|trẻ con|小孩儿都喜欢玩。|Xiǎoháir dōu xǐhuan wán.|Trẻ con đều thích chơi.
+姓|xìng|tính|họ, mang họ|您贵姓？|Nín guì xìng?|Xin hỏi quý danh?
+眼睛|yǎnjing|nhãn tinh|mắt|她的眼睛很大。|Tā de yǎnjing hěn dà.|Mắt cô ấy rất to.
+#15|Muốn quay lại Trung Quốc|机票
+出国|chūguó|xuất quốc|ra nước ngoài|他明年出国。|Tā míngnián chūguó.|Sang năm anh ấy ra nước ngoài.
+出门|chūmén|xuất môn|ra khỏi nhà|我七点出门。|Wǒ qīdiǎn chūmén.|Bảy giờ tôi ra khỏi nhà.
+飞|fēi|phi|bay|小鸟飞走了。|Xiǎoniǎo fēi zǒu le.|Con chim bay đi rồi.
+高中|gāozhōng|cao trung|cấp ba|我妹妹上高中了。|Wǒ mèimei shàng gāozhōng le.|Em gái tôi lên cấp ba rồi.
+好像|hǎoxiàng|hảo tượng|hình như|他好像生病了。|Tā hǎoxiàng shēngbìng le.|Hình như anh ấy ốm rồi.
+机票|jīpiào|cơ phiếu|vé máy bay|机票太贵了。|Jīpiào tài guì le.|Vé máy bay đắt quá.
+路|lù|lộ|đường|这条路很长。|Zhè tiáo lù hěn cháng.|Con đường này rất dài.
+门票|ménpiào|môn phiếu|vé vào cửa|门票多少钱？|Ménpiào duōshao qián?|Vé vào cửa bao nhiêu tiền?
+鸟|niǎo|điểu|chim|树上有一只鸟。|Shù shàng yǒu yì zhī niǎo.|Trên cây có một con chim.
+姓名|xìngmíng|tính danh|họ tên|请写姓名。|Qǐng xiě xìngmíng.|Hãy viết họ tên.
+@3
+#1|Đón bạn ở sân bay|行李
+帮助|bāngzhù|bang trợ|giúp đỡ|谢谢你的帮助。|Xièxie nǐ de bāngzhù.|Cảm ơn sự giúp đỡ của bạn.
+不见|bújiàn|bất kiến|không thấy, mất|我的钱包不见了。|Wǒ de qiánbāo bújiàn le.|Ví của tôi không thấy đâu.
+带|dài|đới|mang, dẫn|别忘了带护照。|Bié wàng le dài hùzhào.|Đừng quên mang hộ chiếu.
+丢|diū|đâu|mất, đánh rơi|我丢了手机。|Wǒ diū le shǒujī.|Tôi làm mất điện thoại.
+短|duǎn|đoản|ngắn|她的头发很短。|Tā de tóufa hěn duǎn.|Tóc cô ấy rất ngắn.
+发现|fāxiàn|phát hiện|phát hiện|我发现他不在家。|Wǒ fāxiàn tā bú zài jiā.|Tôi phát hiện anh ấy không ở nhà.
+服务台|fúwùtái|phục vụ đài|quầy phục vụ|请去服务台问一下。|Qǐng qù fúwùtái wèn yíxià.|Hãy ra quầy phục vụ hỏi thử.
+号码|hàomǎ|hiệu mã|số|这是我的电话号码。|Zhè shì wǒ de diànhuà hàomǎ.|Đây là số điện thoại của tôi.
+护照|hùzhào|hộ chiếu|hộ chiếu|请给我看一下护照。|Qǐng gěi wǒ kàn yíxià hùzhào.|Cho tôi xem hộ chiếu.
+年轻|niánqīng|niên khinh|trẻ|王老师很年轻。|Wáng lǎoshī hěn niánqīng.|Cô Vương rất trẻ.
+瘦|shòu|sấu|gầy|他比以前瘦了。|Tā bǐ yǐqián shòu le.|Anh ấy gầy hơn trước.
+身高|shēngāo|thân cao|chiều cao|你身高多少？|Nǐ shēngāo duōshao?|Bạn cao bao nhiêu?
+头发|tóufa|đầu phát|tóc|她的头发很漂亮。|Tā de tóufa hěn piàoliang.|Tóc cô ấy rất đẹp.
+箱子|xiāngzi|tương tử|va li, cái hộp|这个箱子是谁的？|Zhège xiāngzi shì shéi de?|Va li này của ai?
+像|xiàng|tượng|giống|她很像妈妈。|Tā hěn xiàng māma.|Cô ấy rất giống mẹ.
+行李|xíngli|hành lý|hành lý|我的行李很多。|Wǒ de xíngli hěn duō.|Tôi có nhiều hành lý.
+以为|yǐwéi|dĩ vi|tưởng rằng|我以为他是老师。|Wǒ yǐwéi tā shì lǎoshī.|Tôi tưởng anh ấy là giáo viên.
+应该|yīnggāi|ưng cai|nên, phải|你应该多休息。|Nǐ yīnggāi duō xiūxi.|Bạn nên nghỉ ngơi nhiều hơn.
+照片|zhàopiàn|chiếu phiến|bức ảnh|这张照片真好看。|Zhè zhāng zhàopiàn zhēn hǎokàn.|Tấm ảnh này đẹp thật.
+着急|zháojí|trước cấp|sốt ruột|别着急，慢慢来。|Bié zháojí, mànmàn lái.|Đừng sốt ruột, cứ từ từ.
+中间|zhōngjiān|trung gian|ở giữa|他坐在我们中间。|Tā zuò zài wǒmen zhōngjiān.|Anh ấy ngồi giữa chúng tôi.
+重要|zhòngyào|trọng yếu|quan trọng|这件事很重要。|Zhè jiàn shì hěn zhòngyào.|Việc này rất quan trọng.
+长大|zhǎngdà|trưởng đại|lớn lên|孩子长大了。|Háizi zhǎngdà le.|Đứa trẻ lớn rồi.
+米|mǐ|mễ|mét; gạo|他身高一米八。|Tā shēngāo yì mǐ bā.|Anh ấy cao một mét tám.
+#2|Gọi món tùy thích|菜单
+菜单|càidān|thái đơn|thực đơn|请给我看一下菜单。|Qǐng gěi wǒ kàn yíxià càidān.|Cho tôi xem thực đơn.
+尝|cháng|thường|nếm thử|你尝一下这个菜。|Nǐ cháng yíxià zhège cài.|Bạn nếm thử món này.
+饿|è|ngạ|đói|我饿了，想吃饭。|Wǒ è le, xiǎng chī fàn.|Tôi đói rồi, muốn ăn cơm.
+方便|fāngbiàn|phương tiện|thuận tiện|坐地铁很方便。|Zuò dìtiě hěn fāngbiàn.|Đi tàu điện ngầm rất tiện.
+方便面|fāngbiànmiàn|phương tiện miến|mì ăn liền|晚上别吃方便面。|Wǎnshang bié chī fāngbiànmiàn.|Buổi tối đừng ăn mì gói.
+服务|fúwù|phục vụ|phục vụ|这家店的服务很好。|Zhè jiā diàn de fúwù hěn hǎo.|Cửa hàng này phục vụ rất tốt.
+好久|hǎojiǔ|hảo cửu|rất lâu|好久不见！|Hǎojiǔ bújiàn!|Lâu rồi không gặp!
+鸡|jī|kê|gà|爷爷家有五只鸡。|Yéye jiā yǒu wǔ zhī jī.|Nhà ông có năm con gà.
+记|jì|ký|ghi nhớ, ghi chép|这些词我都记住了。|Zhèxiē cí wǒ dōu jì zhù le.|Mấy từ này tôi nhớ hết rồi.
+简单|jiǎndān|giản đơn|đơn giản|这个问题很简单。|Zhège wèntí hěn jiǎndān.|Câu hỏi này rất đơn giản.
+渴|kě|khát|khát|我渴了，想喝水。|Wǒ kě le, xiǎng hē shuǐ.|Tôi khát rồi, muốn uống nước.
+客气|kèqi|khách khí|khách sáo|你太客气了！|Nǐ tài kèqi le!|Bạn khách sáo quá!
+筷子|kuàizi|khoái tử|đũa|你会用筷子吗？|Nǐ huì yòng kuàizi ma?|Bạn biết dùng đũa không?
+马上|mǎshàng|mã thượng|ngay lập tức|我马上就到。|Wǒ mǎshàng jiù dào.|Tôi tới ngay đây.
+热情|rèqíng|nhiệt tình|nhiệt tình|这里的人很热情。|Zhèlǐ de rén hěn rèqíng.|Người ở đây rất nhiệt tình.
+勺子|sháozi|chước tử|cái thìa|请给我一个勺子。|Qǐng gěi wǒ yí ge sháozi.|Cho tôi một cái thìa.
+双|shuāng|song|(lượng từ) đôi|我买了一双鞋。|Wǒ mǎi le yì shuāng xié.|Tôi mua một đôi giày.
+外卖|wàimài|ngoại mại|đồ ăn giao tận nơi|我们点外卖吧。|Wǒmen diǎn wàimài ba.|Mình gọi đồ ăn về đi.
+碗|wǎn|oản|bát|他吃了两碗米饭。|Tā chī le liǎng wǎn mǐfàn.|Anh ấy ăn hai bát cơm.
+选|xuǎn|tuyển|chọn|你选哪一个？|Nǐ xuǎn nǎ yí ge?|Bạn chọn cái nào?
+饮料|yǐnliào|ẩm liệu|đồ uống|你想喝什么饮料？|Nǐ xiǎng hē shénme yǐnliào?|Bạn muốn uống gì?
+用|yòng|dụng|dùng|我可以用你的笔吗？|Wǒ kěyǐ yòng nǐ de bǐ ma?|Tôi dùng bút của bạn được không?
+又|yòu|hựu|lại, vừa ... vừa|他又来了。|Tā yòu lái le.|Anh ấy lại đến rồi.
+张|zhāng|trương|(lượng từ) tờ, tấm, cái|我要两张电影票。|Wǒ yào liǎng zhāng diànyǐng piào.|Tôi muốn hai vé xem phim.
+不用|búyòng|bất dụng|không cần|不用谢！|Búyòng xiè!|Không cần cảm ơn!
+#3|Khu nhà mới|小区
+搬家|bānjiā|ban gia|chuyển nhà|我们下个月搬家。|Wǒmen xià ge yuè bānjiā.|Tháng sau chúng tôi chuyển nhà.
+办|bàn|biện|làm, giải quyết|这件事不好办。|Zhè jiàn shì bù hǎo bàn.|Việc này khó giải quyết.
+冰箱|bīngxiāng|băng tương|tủ lạnh|牛奶在冰箱里。|Niúnǎi zài bīngxiāng lǐ.|Sữa ở trong tủ lạnh.
+才|cái|tài|mới|他十点才起床。|Tā shídiǎn cái qǐchuáng.|Mười giờ anh ấy mới dậy.
+层|céng|tầng|tầng|我家在第五层。|Wǒ jiā zài dì wǔ céng.|Nhà tôi ở tầng năm.
+初中|chūzhōng|sơ trung|cấp hai|弟弟今年上初中。|Dìdi jīnnián shàng chūzhōng.|Năm nay em trai lên cấp hai.
+打扫|dǎsǎo|đả tảo|quét dọn|妈妈在打扫房间。|Māma zài dǎsǎo fángjiān.|Mẹ đang dọn phòng.
+灯|dēng|đăng|đèn|请开一下灯。|Qǐng kāi yíxià dēng.|Bật đèn giúp với.
+关|guān|quan|đóng, tắt|睡觉前要关灯。|Shuìjiàoqián yào guān dēng.|Trước khi ngủ phải tắt đèn.
+花园|huāyuán|hoa viên|vườn hoa|小区里有一个花园。|Xiǎoqū lǐ yǒu yí ge huāyuán.|Trong khu nhà có một vườn hoa.
+环境|huánjìng|hoàn cảnh|môi trường|这里环境很好。|Zhèlǐ huánjìng hěn hǎo.|Môi trường ở đây rất tốt.
+换|huàn|hoán|đổi|我想换一个手机。|Wǒ xiǎng huàn yí ge shǒujī.|Tôi muốn đổi điện thoại.
+空调|kōngtiáo|không điều|điều hòa|太热了，开空调吧。|Tài rè le, kāi kōngtiáo ba.|Nóng quá, bật điều hòa đi.
+听说|tīngshuō|thính thuyết|nghe nói|听说你要出国？|Tīngshuō nǐ yào chūguó?|Nghe nói bạn sắp ra nước ngoài?
+挺|tǐng|đĩnh|khá, rất|这个房间挺大的。|Zhège fángjiān tǐng dà de.|Căn phòng này khá rộng.
+卫生间|wèishēngjiān|vệ sinh gian|nhà vệ sinh|卫生间在左边。|Wèishēngjiān zài zuǒbian.|Nhà vệ sinh ở bên trái.
+洗衣机|xǐyījī|tẩy y cơ|máy giặt|洗衣机坏了。|Xǐyījī huài le.|Máy giặt hỏng rồi.
+小区|xiǎoqū|tiểu khu|khu chung cư|我们小区很安静。|Wǒmen xiǎoqū hěn ānjìng.|Khu nhà tôi rất yên tĩnh.
+信用卡|xìnyòngkǎ|tín dụng tạp|thẻ tín dụng|可以用信用卡吗？|Kěyǐ yòng xìnyòngkǎ ma?|Dùng thẻ tín dụng được không?
+需要|xūyào|nhu yếu|cần|你需要什么？|Nǐ xūyào shénme?|Bạn cần gì?
+银行|yínháng|ngân hàng|ngân hàng|我去银行办卡。|Wǒ qù yínháng bàn kǎ.|Tôi đi ngân hàng làm thẻ.
+咱们|zánmen|cha môn|chúng mình|咱们一起去吧。|Zánmen yìqǐ qù ba.|Chúng mình cùng đi đi.
+纸|zhǐ|chỉ|giấy|请给我一张纸。|Qǐng gěi wǒ yì zhāng zhǐ.|Cho tôi một tờ giấy.
+还给|huángěi|hoàn cấp|trả lại cho|请把书还给我。|Qǐng bǎ shū huángěi wǒ.|Trả sách lại cho tôi.
+#4|Chuyến đi thảo nguyên|宾馆
+别的|biéde|biệt đích|cái khác|你还要别的吗？|Nǐ hái yào biéde ma?|Bạn còn cần gì khác không?
+宾馆|bīnguǎn|tân quán|khách sạn|这家宾馆很干净。|Zhè jiā bīnguǎn hěn gānjìng.|Khách sạn này rất sạch.
+草原|cǎoyuán|thảo nguyên|thảo nguyên|草原上有很多羊。|Cǎoyuán shàng yǒu hěn duō yáng.|Trên thảo nguyên có rất nhiều cừu.
+除了|chúle|trừ liễu|ngoài ra, trừ|除了他，我们都去。|Chúle tā, wǒmen dōu qù.|Trừ anh ấy, chúng tôi đều đi.
+干净|gānjìng|can tịnh|sạch sẽ|房间很干净。|Fángjiān hěn gānjìng.|Căn phòng rất sạch.
+海|hǎi|hải|biển|我想去看海。|Wǒ xiǎng qù kàn hǎi.|Tôi muốn đi ngắm biển.
+欢迎|huānyíng|hoan nghênh|chào mừng|欢迎来我家！|Huānyíng lái wǒ jiā!|Chào mừng đến nhà tôi!
+假期|jiàqī|giả kỳ|kỳ nghỉ|假期你想做什么？|Jiàqī nǐ xiǎng zuò shénme?|Kỳ nghỉ bạn muốn làm gì?
+久|jiǔ|cửu|lâu|我等了很久。|Wǒ děng le hěn jiǔ.|Tôi đợi rất lâu.
+刻|kè|khắc|khắc, mười lăm phút|现在八点一刻。|Xiànzài bādiǎn yí kè.|Bây giờ tám giờ mười lăm.
+马|mǎ|mã|ngựa|那匹马跑得很快。|Nà pǐ mǎ pǎo de hěn kuài.|Con ngựa kia chạy rất nhanh.
+满意|mǎnyì|mãn ý|hài lòng|我对这家宾馆很满意。|Wǒ duì zhè jiā bīnguǎn hěn mǎnyì.|Tôi rất hài lòng với khách sạn này.
+牛|niú|ngưu|bò|草地上有几头牛。|Cǎodì shàng yǒu jǐtóu niú.|Trên bãi cỏ có mấy con bò.
+骑|qí|kỵ|cưỡi, đi (xe đạp)|我会骑马。|Wǒ huì qí mǎ.|Tôi biết cưỡi ngựa.
+起飞|qǐfēi|khởi phi|cất cánh|飞机九点起飞。|Fēijī jiǔdiǎn qǐfēi.|Máy bay cất cánh lúc chín giờ.
+司机|sījī|tư cơ|tài xế|司机在楼下等你。|Sījī zài lóuxià děng nǐ.|Tài xế đợi bạn dưới nhà.
+特别|tèbié|đặc biệt|đặc biệt|今天特别冷。|Jīntiān tèbié lěng.|Hôm nay đặc biệt lạnh.
+晚点|wǎndiǎn|vãn điểm|trễ giờ|火车晚点了。|Huǒchē wǎndiǎn le.|Tàu bị trễ rồi.
+先|xiān|tiên|trước|你先走吧。|Nǐ xiān zǒu ba.|Bạn đi trước đi.
+相机|xiàngjī|tướng cơ|máy ảnh|这个相机是新买的。|Zhège xiàngjī shì xīn mǎi de.|Máy ảnh này mới mua.
+羊|yáng|dương|cừu, dê|小羊在吃草。|Xiǎoyáng zài chī cǎo.|Chú cừu đang ăn cỏ.
+一定|yídìng|nhất định|nhất định|我一定来。|Wǒ yídìng lái.|Tôi nhất định sẽ đến.
+一样|yíyàng|nhất dạng|giống nhau|我们的手机一样。|Wǒmen de shǒujī yíyàng.|Điện thoại chúng tôi giống nhau.
+一直|yìzhí|nhất trực|luôn, thẳng|他一直在学习。|Tā yìzhí zài xuéxí.|Anh ấy học suốt.
+以外|yǐwài|dĩ ngoại|ngoài ra|除了中文以外，他还会英语。|Chúle Zhōngwén yǐwài, tā hái huì yīngyǔ.|Ngoài tiếng Trung, anh ấy còn biết tiếng Anh.
+月亮|yuèliang|nguyệt lượng|mặt trăng|今晚的月亮很漂亮。|Jīnwǎn de yuèliang hěn piàoliang.|Trăng tối nay rất đẹp.
+主意|zhǔyi|chủ ý|ý kiến, ý hay|这是个好主意。|Zhè shì ge hǎo zhǔyi.|Đây là ý hay.
+#5|Chụp ảnh thế này mới đẹp|拍照
+比较|bǐjiào|tỉ giảo|tương đối, so sánh|今天比较忙。|Jīntiān bǐjiào máng.|Hôm nay tương đối bận.
+大衣|dàyī|đại y|áo khoác dài|天冷了，穿大衣吧。|Tiān lěng le, chuān dàyī ba.|Trời lạnh rồi, mặc áo khoác đi.
+电|diàn|điện|điện|手机没电了。|Shǒujī méi diàn le.|Điện thoại hết pin rồi.
+锻炼|duànliàn|đoán luyện|rèn luyện|他每天锻炼身体。|Tā měi tiān duànliàn shēntǐ.|Ngày nào anh ấy cũng rèn luyện.
+封|fēng|phong|(lượng từ) bức (thư)|我收到一封邮件。|Wǒ shōudào yì fēng yóujiàn.|Tôi nhận được một email.
+感兴趣|gǎn xìngqù|cảm hứng thú|có hứng thú|我对历史感兴趣。|Wǒ duì lìshǐ gǎn xìngqù.|Tôi có hứng thú với lịch sử.
+干|gàn|cán|làm|你在干什么？|Nǐ zài gàn shénme?|Bạn đang làm gì?
+哈哈|hāhā|ha ha|ha ha|哈哈，太好笑了！|Hāhā, tài hǎoxiào le!|Ha ha, buồn cười quá!
+结束|jiéshù|kết thúc|kết thúc|电影结束了。|Diànyǐng jiéshù le.|Phim kết thúc rồi.
+难过|nánguò|nan quá|buồn|别难过了。|Bié nánguò le.|Đừng buồn nữa.
+难看|nánkàn|nan khán|xấu, khó coi|这件衣服很难看。|Zhè jiàn yīfu hěn nánkàn.|Bộ này rất xấu.
+爬|pá|bà|leo, trèo|周末我们去爬山。|Zhōumò wǒmen qù pá shān.|Cuối tuần chúng tôi đi leo núi.
+拍照|pāizhào|phách chiếu|chụp ảnh|我喜欢拍照。|Wǒ xǐhuan pāizhào.|Tôi thích chụp ảnh.
+山|shān|sơn|núi|那座山很高。|Nà zuò shān hěn gāo.|Ngọn núi kia rất cao.
+收到|shōudào|thu đáo|nhận được|我收到你的礼物了。|Wǒ shōudào nǐ de lǐwù le.|Tôi nhận được quà của bạn rồi.
+树|shù|thụ|cây|小区里有很多树。|Xiǎoqū lǐ yǒu hěn duō shù.|Trong khu nhà có nhiều cây.
+水平|shuǐpíng|thủy bình|trình độ|他的中文水平很高。|Tā de Zhōngwén shuǐpíng hěn gāo.|Trình độ tiếng Trung của anh ấy rất cao.
+太阳|tàiyáng|thái dương|mặt trời|太阳出来了。|Tàiyáng chū lái le.|Mặt trời ló ra rồi.
+鞋|xié|hài|giày|这双鞋很舒服。|Zhè shuāng xié hěn shūfu.|Đôi giày này rất dễ chịu.
+兴趣|xìngqù|hứng thú|hứng thú|我的兴趣是画画。|Wǒ de xìngqù shì huà huà.|Sở thích của tôi là vẽ.
+音乐|yīnyuè|âm nhạc|âm nhạc|我爱听音乐。|Wǒ ài tīng yīnyuè.|Tôi thích nghe nhạc.
+邮件|yóujiàn|bưu kiện|email, thư|我给经理发了邮件。|Wǒ gěi jīnglǐ fā le yóujiàn.|Tôi đã gửi email cho quản lý.
+照|zhào|chiếu|chụp, chiếu|请给我照一张相。|Qǐng gěi wǒ zhào yì zhāng xiāng.|Chụp cho tôi một tấm.
+照相|zhàoxiàng|chiếu tướng|chụp ảnh|这里不能照相。|Zhèlǐ bù néng zhàoxiàng.|Ở đây không được chụp ảnh.
+终于|zhōngyú|chung vu|cuối cùng cũng|我终于写完了。|Wǒ zhōngyú xiě wán le.|Cuối cùng tôi cũng viết xong.
+总是|zǒngshì|tổng thị|luôn luôn|他总是很忙。|Tā zǒngshì hěn máng.|Anh ấy lúc nào cũng bận.
+#6|Trên tàu cao tốc|高铁
+必须|bìxū|tất tu|phải, bắt buộc|你必须八点到。|Nǐ bìxū bādiǎn dào.|Bạn phải đến lúc tám giờ.
+常用|cháng yòng|thường dụng|thường dùng|这是常用的词。|Zhè shì cháng yòng de cí.|Đây là từ thường dùng.
+迟到|chídào|trì đáo|đến muộn|别迟到！|Bié chídào!|Đừng đến muộn!
+充电宝|chōngdiànbǎo|sung điện bảo|sạc dự phòng|你带充电宝了吗？|Nǐ dài chōngdiànbǎo le ma?|Bạn có mang sạc dự phòng không?
+打算|dǎsuàn|đả toán|dự định|你周末打算做什么？|Nǐ zhōumò dǎsuàn zuò shénme?|Cuối tuần bạn định làm gì?
+电梯|diàntī|điện thê|thang máy|我们坐电梯吧。|Wǒmen zuò diàntī ba.|Mình đi thang máy đi.
+耳机|ěrjī|nhĩ cơ|tai nghe|我的耳机丢了。|Wǒ de ěrjī diū le.|Tai nghe của tôi mất rồi.
+放假|fàngjià|phóng giả|được nghỉ|我们明天放假。|Wǒmen míngtiān fàngjià.|Mai chúng tôi được nghỉ.
+分开|fēnkāi|phân khai|tách ra|请把它们分开放。|Qǐng bǎ tāmen fēnkāi fàng.|Hãy để chúng riêng ra.
+该|gāi|cai|nên, đến lúc|该睡觉了。|Gāi shuìjiào le.|Đến giờ ngủ rồi.
+高铁|gāotiě|cao thiết|tàu cao tốc|坐高铁很快。|Zuò gāotiě hěn kuài.|Đi tàu cao tốc rất nhanh.
+红绿灯|hóng-lǜdēng|hồng lục đăng|đèn giao thông|前面有红绿灯。|Qiánmiàn yǒu hóng-lǜdēng.|Phía trước có đèn giao thông.
+后来|hòulái|hậu lai|về sau|后来他去了北京。|Hòulái tā qù le Běijīng.|Về sau anh ấy đi Bắc Kinh.
+急|jí|cấp|gấp, vội|别急，还有时间。|Bié jí, hái yǒushí jiān.|Đừng vội, vẫn còn thời gian.
+检查|jiǎnchá|kiểm tra|kiểm tra|请检查一下行李。|Qǐng jiǎnchá yíxià xíngli.|Hãy kiểm tra hành lý.
+检票|jiǎnpiào|kiểm phiếu|soát vé|现在开始检票。|Xiànzài kāishǐ jiǎnpiào.|Bây giờ bắt đầu soát vé.
+路口|lùkǒu|lộ khẩu|ngã tư, đầu đường|在路口往右走。|Zài lùkǒu wǎng yòu zǒu.|Đến ngã tư thì rẽ phải.
+如果|rúguǒ|như quả|nếu|如果下雨，我就不去。|Rúguǒ xià yǔ, wǒ jiù bú qù.|Nếu mưa thì tôi không đi.
+沙发|shāfā|sa phát|ghế sofa|猫在沙发上。|Māo zài shāfā shàng.|Con mèo ở trên sofa.
+刷|shuā|xoát|quẹt, chải|可以刷卡吗？|Kěyǐ shuā kǎ ma?|Quẹt thẻ được không?
+小心|xiǎoxīn|tiểu tâm|cẩn thận|过马路要小心。|Guò mǎlù yào xiǎoxīn.|Qua đường phải cẩn thận.
+行|xíng|hành|được|行，没问题。|Xíng, méi wèntí.|Được, không vấn đề gì.
+选择|xuǎnzé|tuyển trạch|lựa chọn|这是我的选择。|Zhè shì wǒ de xuǎnzé.|Đây là lựa chọn của tôi.
+以前|yǐqián|dĩ tiền|trước đây|我以前住在南京。|Wǒ yǐqián zhù zài nánjīng.|Trước đây tôi sống ở Nam Kinh.
+越|yuè|việt|càng|天气越来越冷。|Tiānqì yuè lái yuè lěng.|Thời tiết ngày càng lạnh.
+安静|ānjìng|an tĩnh|yên tĩnh|请安静！|Qǐng ānjìng!|Xin giữ yên lặng!
+#7|Đi mua sắm|裙子
+矮|ǎi|ải|thấp|妹妹比我矮。|Mèimei bǐ wǒ ǎi.|Em gái thấp hơn tôi.
+冰|bīng|băng|đá, băng|我想喝冰水。|Wǒ xiǎng hē bīng shuǐ.|Tôi muốn uống nước đá.
+不但|búdàn|bất đãn|không những|他不但会唱歌，还会跳舞。|Tā búdàn huì chàng gē, hái huì tiàowǔ.|Anh ấy không những biết hát mà còn biết nhảy.
+大小|dàxiǎo|đại tiểu|kích cỡ|这双鞋大小合适。|Zhè shuāng xié dàxiǎo héshì.|Đôi giày này vừa cỡ.
+短裤|duǎnkù|đoản khố|quần đùi|夏天我穿短裤。|Xiàtiān wǒ chuān duǎnkù.|Mùa hè tôi mặc quần đùi.
+而且|érqiě|nhi thả|hơn nữa|这里便宜，而且好吃。|Zhèlǐ piányi, érqiě hǎochī.|Ở đây rẻ, hơn nữa còn ngon.
+公斤|gōngjīn|công cân|ki-lô-gam|我买两公斤苹果。|Wǒ mǎi liǎng gōngjīn píngguǒ.|Tôi mua hai cân táo.
+合适|héshì|hợp thích|phù hợp|这条裙子很合适。|Zhè tiáo qúnzi hěn héshì.|Chiếc váy này rất hợp.
+黄色|huángsè|hoàng sắc|màu vàng|我喜欢黄色的花。|Wǒ xǐhuan huángsè de huā.|Tôi thích hoa màu vàng.
+极|jí|cực|cực kỳ|好极了！|Hǎo jí le!|Tuyệt quá!
+结婚|jiéhūn|kết hôn|kết hôn|他们去年结婚了。|Tāmen qùnián jiéhūn le.|Họ kết hôn năm ngoái.
+旧|jiù|cựu|cũ|这辆车很旧。|Zhè liàng chē hěn jiù.|Chiếc xe này rất cũ.
+决定|juédìng|quyết định|quyết định|我决定学中文。|Wǒ juédìng xué Zhōngwén.|Tôi quyết định học tiếng Trung.
+开机|kāijī|khai cơ|mở máy|手机不能开机了。|Shǒujī bù néng kāijī le.|Điện thoại không mở được nữa.
+辆|liàng|lượng|(lượng từ) chiếc (xe)|他有两辆车。|Tā yǒu liǎng liàng chē.|Anh ấy có hai chiếc xe.
+毛|máo|mao|hào; lông|这个三块五毛钱。|Zhège sān kuài wǔ máo qián.|Cái này ba tệ năm hào.
+裙子|qúnzi|quần tử|váy|她穿了一条红裙子。|Tā chuān le yì tiáo hóng qúnzi.|Cô ấy mặc một chiếc váy đỏ.
+声|shēng|thanh|tiếng|请大声说。|Qǐng dàshēng shuō.|Hãy nói to lên.
+甜|tián|điềm|ngọt|西瓜很甜。|Xīguā hěn tián.|Dưa hấu rất ngọt.
+西瓜|xīguā|tây qua|dưa hấu|夏天吃西瓜很舒服。|Xiàtiān chī xīguā hěn shūfu.|Mùa hè ăn dưa hấu thật dễ chịu.
+香蕉|xiāngjiāo|hương tiêu|chuối|香蕉多少钱一斤？|Xiāngjiāo duōshao qián yì jīn?|Chuối bao nhiêu tiền một cân?
+新鲜|xīnxiān|tân tiên|tươi|这些菜很新鲜。|Zhèxiē cài hěn xīnxiān.|Mấy loại rau này rất tươi.
+一共|yígòng|nhất cộng|tổng cộng|一共多少钱？|Yígòng duōshao qián?|Tổng cộng bao nhiêu tiền?
+自行车|zìxíngchē|tự hành xa|xe đạp|我骑自行车上学。|Wǒ qí zìxíngchē shàngxué.|Tôi đi học bằng xe đạp.
+#8|Hôm nay tôi ra viện|出院
+差不多|chàbuduō|sai bất đa|gần như, xấp xỉ|我们差不多高。|Wǒmen chàbuduō gāo.|Chúng tôi cao gần bằng nhau.
+常|cháng|thường|thường|他常来我家。|Tā cháng lái wǒ jiā.|Anh ấy hay đến nhà tôi.
+出院|chūyuàn|xuất viện|xuất viện|爷爷明天出院。|Yéye míngtiān chūyuàn.|Mai ông xuất viện.
+担心|dānxīn|đảm tâm|lo lắng|别担心，我没事。|Bié dānxīn, wǒ méishì.|Đừng lo, tôi không sao.
+低|dī|đê|thấp|今天气温很低。|Jīntiān qìwēn hěn dī.|Hôm nay nhiệt độ rất thấp.
+耳朵|ěrduo|nhĩ đóa|tai|我的耳朵有点儿疼。|Wǒ de ěrduo yǒudiǎnr téng.|Tai tôi hơi đau.
+发烧|fāshāo|phát thiêu|sốt|孩子发烧了。|Háizi fāshāo le.|Đứa bé bị sốt rồi.
+方法|fāngfǎ|phương pháp|phương pháp|这个方法很好。|Zhège fāngfǎ hěn hǎo.|Phương pháp này rất hay.
+感冒|gǎnmào|cảm mạo|cảm cúm|我感冒了。|Wǒ gǎnmào le.|Tôi bị cảm rồi.
+关心|guānxīn|quan tâm|quan tâm|谢谢你的关心。|Xièxie nǐ de guānxīn.|Cảm ơn bạn đã quan tâm.
+健康|jiànkāng|kiện khang|khỏe mạnh|祝你身体健康！|Zhù nǐ shēntǐ jiànkāng!|Chúc bạn khỏe mạnh!
+开心|kāixīn|khai tâm|vui vẻ|今天玩得很开心。|Jīntiān wán de hěn kāixīn.|Hôm nay chơi rất vui.
+胖|pàng|bàn|béo|我最近胖了。|Wǒ zuìjìn pàng le.|Dạo này tôi béo lên.
+其他|qítā|kỳ tha|khác|其他人都走了。|Qítā rén dōu zǒu le.|Những người khác đều đi rồi.
+体育馆|tǐyùguǎn|thể dục quán|nhà thi đấu|我们在体育馆打球。|Wǒmen zài tǐyùguǎn dǎ qiú.|Chúng tôi chơi bóng ở nhà thi đấu.
+突然|tūrán|đột nhiên|đột nhiên|突然下雨了。|Tūrán xià yǔ le.|Đột nhiên trời mưa.
+腿|tuǐ|thoái|chân|我的腿很疼。|Wǒ de tuǐ hěn téng.|Chân tôi rất đau.
+习惯|xíguàn|tập quán|thói quen, quen|我习惯早起。|Wǒ xíguàn zǎo qǐ.|Tôi quen dậy sớm.
+心里|xīnlǐ|tâm lý|trong lòng|他心里很难过。|Tā xīnlǐ hěn nánguò.|Trong lòng anh ấy rất buồn.
+以后|yǐhòu|dĩ hậu|sau này|以后我想当老师。|Yǐhòu wǒ xiǎng dāng lǎoshī.|Sau này tôi muốn làm giáo viên.
+羽毛球|yǔmáoqiú|vũ mao cầu|cầu lông|你会打羽毛球吗？|Nǐ huì dǎ yǔmáoqiú ma?|Bạn biết đánh cầu lông không?
+种|zhǒng|chủng|(lượng từ) loại|这种水果很甜。|Zhè zhǒng shuǐguǒ hěn tián.|Loại quả này rất ngọt.
+住院|zhùyuàn|trú viện|nằm viện|他住院一个星期了。|Tā zhùyuàn yí ge xīngqī le.|Anh ấy nằm viện một tuần rồi.
+注意|zhùyì|chú ý|chú ý|请注意安全。|Qǐng zhùyì ānquán.|Hãy chú ý an toàn.
+最近|zuìjìn|tối cận|gần đây|你最近忙吗？|Nǐ zuìjìn máng ma?|Dạo này bạn bận không?
+#9|Chơi không giỏi cũng không sao|比赛
+比赛|bǐsài|tỉ tái|trận đấu, thi đấu|明天有篮球比赛。|Míngtiān yǒu lánqiú bǐsài.|Mai có trận bóng rổ.
+参加|cānjiā|tham gia|tham gia|我想参加比赛。|Wǒ xiǎng cānjiā bǐsài.|Tôi muốn tham gia thi đấu.
+成绩|chéngjì|thành tích|thành tích, điểm|他的成绩很好。|Tā de chéngjì hěn hǎo.|Thành tích của cậu ấy rất tốt.
+得到|dédào|đắc đáo|đạt được|他得到了一个礼物。|Tā dédào le yí ge lǐwù.|Cậu ấy nhận được một món quà.
+得分|défēn|đắc phân|ghi điểm|我们又得分了！|Wǒmen yòu défēn le!|Chúng ta lại ghi điểm rồi!
+好多|hǎoduō|hảo đa|rất nhiều|好多人在看比赛。|Hǎoduō rén zài kàn bǐsài.|Rất nhiều người đang xem trận đấu.
+几乎|jīhū|cơ hồ|hầu như|他几乎每天运动。|Tā jīhū měi tiān yùndòng.|Hầu như ngày nào anh ấy cũng tập.
+紧张|jǐnzhāng|khẩn trương|căng thẳng, hồi hộp|考试前我很紧张。|Kǎoshì qián wǒ hěn jǐnzhāng.|Trước khi thi tôi rất hồi hộp.
+卡|kǎ|tạp|thẻ|我的卡在包里。|Wǒ de kǎ zài bāo lǐ.|Thẻ của tôi ở trong túi.
+练|liàn|luyện|luyện|她每天练字。|Tā měi tiān liàn zì.|Ngày nào cô ấy cũng luyện chữ.
+练习|liànxí|luyện tập|luyện tập, bài tập|我们多练习吧。|Wǒmen duō liànxí ba.|Mình luyện tập nhiều hơn đi.
+男生|nánshēng|nam sinh|nam sinh|我们班有十个男生。|Wǒmen bān yǒu shí ge nánshēng.|Lớp tôi có mười nam sinh.
+啤酒|píjiǔ|ti tửu|bia|他喝了一杯啤酒。|Tā hē le yì bēi píjiǔ.|Anh ấy uống một cốc bia.
+球场|qiúchǎng|cầu trường|sân bóng|球场上人很多。|Qiúchǎng shàng rén hěn duō.|Trên sân bóng rất đông người.
+世界|shìjiè|thế giới|thế giới|世界很大。|Shìjiè hěn dà.|Thế giới rất rộng lớn.
+受到|shòudào|thụ đáo|nhận, chịu|他受到大家的欢迎。|Tā shòudào dàjiā de huānyíng.|Anh ấy được mọi người chào đón.
+体育|tǐyù|thể dục|thể thao|我喜欢看体育节目。|Wǒ xǐhuan kàn tǐyù jiémù.|Tôi thích xem chương trình thể thao.
+网球|wǎngqiú|võng cầu|quần vợt|姐姐在学打网球。|Jiějie zài xué dǎ wǎngqiú.|Chị tôi đang học đánh quần vợt.
+为了|wèile|vị liễu|để, vì|为了健康，我每天跑步。|Wèile jiànkāng, wǒ měi tiān pǎobù.|Để khỏe mạnh, ngày nào tôi cũng chạy bộ.
+校园|xiàoyuán|hiệu viên|khuôn viên trường|校园里很安静。|Xiàoyuán lǐ hěn ānjìng.|Trong khuôn viên trường rất yên tĩnh.
+影响|yǐngxiǎng|ảnh hưởng|ảnh hưởng|别影响他学习。|Bié yǐngxiǎng tā xuéxí.|Đừng ảnh hưởng việc học của cậu ấy.
+运动会|yùndònghuì|vận động hội|đại hội thể thao|下周有运动会。|Xiàzhōu yǒu yùndònghuì.|Tuần sau có đại hội thể thao.
+运动员|yùndòngyuán|vận động viên|vận động viên|她是一名运动员。|Tā shì yì míng yùndòngyuán.|Cô ấy là một vận động viên.
+只是|zhǐshì|chỉ thị|chỉ là|我只是有点儿累。|Wǒ zhǐshì yǒudiǎnr lèi.|Tôi chỉ hơi mệt thôi.
+主要|zhǔyào|chủ yếu|chủ yếu|我主要学习口语。|Wǒ zhǔyào xuéxí kǒuyǔ.|Tôi chủ yếu học nói.
+#10|Mai trả sách cho tôi|作业
+把|bǎ|bả|(giới từ) đem, lấy|请把门关上。|Qǐng bǎ mén guān shàng.|Đóng cửa lại giúp.
+办公室|bàngōngshì|biện công thất|văn phòng|老师在办公室。|Lǎoshī zài bàngōngshì.|Thầy ở văn phòng.
+笔记|bǐjì|bút ký|ghi chép|上课要记笔记。|Shàngkè yào jì bǐjì.|Lên lớp phải ghi chép.
+遍|biàn|biến|lần (từ đầu đến cuối)|请再说一遍。|Qǐng zài shuō yí biàn.|Hãy nói lại một lần.
+差|chà|sai|kém, thiếu|现在差五分八点。|Xiànzài chà wǔfēn bādiǎn.|Bây giờ tám giờ kém năm.
+当然|dāngrán|đương nhiên|đương nhiên|当然可以！|Dāngrán kěyǐ!|Tất nhiên là được!
+对话|duìhuà|đối thoại|hội thoại|请听对话。|Qǐng tīng duìhuà.|Hãy nghe hội thoại.
+复习|fùxí|phúc tập|ôn tập|今天晚上我要复习。|Jīntiān wǎnshang wǒ yào fùxí.|Tối nay tôi phải ôn bài.
+黑板|hēibǎn|hắc bản|bảng đen|请看黑板。|Qǐng kàn hēibǎn.|Hãy nhìn lên bảng.
+后年|hòunián|hậu niên|năm sau nữa|我后年毕业。|Wǒ hòunián bìyè.|Năm sau nữa tôi tốt nghiệp.
+讲|jiǎng|giảng|giảng, kể|老师在讲语法。|Lǎoshī zài jiǎng yǔfǎ.|Cô đang giảng ngữ pháp.
+句|jù|cú|(lượng từ) câu|我说了几句话。|Wǒ shuō le jǐ jù huà.|Tôi nói vài câu.
+句子|jùzi|cú tử|câu|这个句子很长。|Zhège jùzi hěn cháng.|Câu này rất dài.
+历史|lìshǐ|lịch sử|lịch sử|他喜欢中国历史。|Tā xǐhuan Zhōngguó lìshǐ.|Anh ấy thích lịch sử Trung Quốc.
+明白|míngbai|minh bạch|hiểu rõ|我明白了。|Wǒ míngbai le.|Tôi hiểu rồi.
+难|nán|nan|khó|汉字不难。|Hànzì bù nán.|Chữ Hán không khó.
+年级|niánjí|niên cấp|khối lớp|我儿子上三年级。|Wǒ érzi shàng sānniánjí.|Con trai tôi học lớp ba.
+努力|nǔlì|nỗ lực|cố gắng|他学习很努力。|Tā xuéxí hěn nǔlì.|Cậu ấy học rất chăm.
+清楚|qīngchu|thanh sở|rõ ràng|我听不清楚。|Wǒ tīng bù qīngchu.|Tôi nghe không rõ.
+认真|rènzhēn|nhận chân|chăm chỉ, nghiêm túc|她工作很认真。|Tā gōngzuò hěn rènzhēn.|Cô ấy làm việc rất nghiêm túc.
+数学|shùxué|số học|toán|数学作业很多。|Shùxué zuòyè hěn duō.|Bài tập toán rất nhiều.
+提高|tígāo|đề cao|nâng cao|我想提高中文水平。|Wǒ xiǎng tígāo Zhōngwén shuǐpíng.|Tôi muốn nâng cao trình độ tiếng Trung.
+外语|wàiyǔ|ngoại ngữ|ngoại ngữ|你会几门外语？|Nǐ huì jǐ mén wàiyǔ?|Bạn biết mấy ngoại ngữ?
+页|yè|hiệt|trang|请打开书，第十页。|Qǐng dǎkāi shū, dìshí yè.|Mở sách ra, trang mười.
+要求|yāoqiú|yêu cầu|yêu cầu|老师的要求很高。|Lǎoshī de yāoqiú hěn gāo.|Yêu cầu của thầy rất cao.
+一般|yìbān|nhất ban|thông thường|我一般七点起床。|Wǒ yìbān qīdiǎn qǐchuáng.|Tôi thường dậy lúc bảy giờ.
+遇到|yùdào|ngộ đáo|gặp phải|我遇到了一个问题。|Wǒ yùdào le yí ge wèntí.|Tôi gặp một vấn đề.
+作业|zuòyè|tác nghiệp|bài tập về nhà|我做完作业了。|Wǒ zuò wán zuòyè le.|Tôi làm xong bài tập rồi.
+#11|Giải quyết việc ở công ty|会议
+办法|bànfǎ|biện pháp|cách|我有一个办法。|Wǒ yǒu yí ge bànfǎ.|Tôi có một cách.
+笔记本|bǐjìběn|bút ký bản|sổ tay, laptop|我的笔记本在桌子上。|Wǒ de bǐjìběn zài zhuōzi shàng.|Sổ tay của tôi ở trên bàn.
+别人|biérén|biệt nhân|người khác|别告诉别人。|Bié gàosu biérén.|Đừng nói cho người khác.
+城市|chéngshì|thành thị|thành phố|北京是大城市。|Běijīng shì dà chéngshì.|Bắc Kinh là thành phố lớn.
+地点|dìdiǎn|địa điểm|địa điểm|会议地点在三楼。|Huìyì dìdiǎn zài sānlóu.|Địa điểm họp ở tầng ba.
+发|fā|phát|gửi|请发给我。|Qǐng fā gěi wǒ.|Gửi cho tôi nhé.
+后天|hòutiān|hậu thiên|ngày kia|我后天回来。|Wǒ hòutiān huílái.|Ngày kia tôi về.
+会议|huìyì|hội nghị|cuộc họp|会议九点开始。|Huìyì jiǔdiǎn kāishǐ.|Cuộc họp bắt đầu lúc chín giờ.
+或|huò|hoặc|hoặc|周六或周日都可以。|Zhōuliù huò zhōurì dōu kěyǐ.|Thứ bảy hoặc chủ nhật đều được.
+或者|huòzhě|hoặc giả|hoặc là|喝茶或者喝咖啡都行。|Hē chá huòzhě hē kāfēi dōu xíng.|Uống trà hoặc cà phê đều được.
+机会|jīhuì|cơ hội|cơ hội|这是一个好机会。|Zhè shì yí ge hǎo jīhuì.|Đây là một cơ hội tốt.
+解决|jiějué|giải quyết|giải quyết|问题已经解决了。|Wèntí yǐjīng jiějué le.|Vấn đề đã giải quyết xong.
+经理|jīnglǐ|kinh lý|quản lý, giám đốc|经理在开会。|Jīnglǐ zài kāihuì.|Quản lý đang họp.
+开会|kāihuì|khai hội|họp|我们下午开会。|Wǒmen xiàwǔ kāihuì.|Chiều chúng tôi họp.
+看来|kànlái|khán lai|xem ra|看来要下雨了。|Kànlái yào xià yǔ le.|Xem ra sắp mưa rồi.
+离开|líkāi|ly khai|rời đi|他昨天离开了北京。|Tā zuótiān líkāi le Běijīng.|Hôm qua anh ấy rời Bắc Kinh.
+怕|pà|phạ|sợ|我不怕冷。|Wǒ bú pà lěng.|Tôi không sợ lạnh.
+请假|qǐngjià|thỉnh giả|xin nghỉ|我想请假一天。|Wǒ xiǎng qǐngjià yì tiān.|Tôi muốn xin nghỉ một ngày.
+生活|shēnghuó|sinh hoạt|cuộc sống|我喜欢这里的生活。|Wǒ xǐhuan zhèlǐ de shēnghuó.|Tôi thích cuộc sống ở đây.
+声音|shēngyīn|thanh âm|âm thanh, giọng|你的声音太小了。|Nǐ de shēngyīn tài xiǎo le.|Giọng bạn nhỏ quá.
+同事|tóngshì|đồng sự|đồng nghiệp|他是我的同事。|Tā shì wǒ de tóngshì.|Anh ấy là đồng nghiệp của tôi.
+为|wèi|vị|vì, cho|我为你高兴。|Wǒ wèi nǐ gāoxìng.|Tôi mừng cho bạn.
+休假|xiūjià|hưu giả|nghỉ phép|经理下周休假。|Jīnglǐ xiàzhōu xiūjià.|Tuần sau quản lý nghỉ phép.
+邮箱|yóuxiāng|bưu tương|hộp thư|你的邮箱是什么？|Nǐ de yóuxiāng shì shénme?|Hộp thư của bạn là gì?
+愿意|yuànyì|nguyện ý|bằng lòng|我愿意帮助你。|Wǒ yuànyì bāngzhù nǐ.|Tôi sẵn lòng giúp bạn.
+只能|zhǐ néng|chỉ năng|chỉ có thể|我们只能等。|Wǒmen zhǐ néng děng.|Chúng ta chỉ có thể đợi.
+#12|Bốn mùa thay đổi|季节
+变|biàn|biến|thay đổi|天气变冷了。|Tiānqì biàn lěng le.|Trời trở lạnh rồi.
+变成|biànchéng|biến thành|biến thành|水变成了冰。|Shuǐ biànchéng le bīng.|Nước biến thành băng.
+变化|biànhuà|biến hóa|sự thay đổi|这个城市变化很大。|Zhège chéngshì biànhuà hěn dà.|Thành phố này thay đổi rất nhiều.
+常常|chángcháng|thường thường|thường xuyên|我常常去公园。|Wǒ chángcháng qù gōngyuán.|Tôi thường đi công viên.
+船|chuán|thuyền|thuyền|我们坐船去。|Wǒmen zuò chuán qù.|Chúng tôi đi bằng thuyền.
+春天|chūntiān|xuân thiên|mùa xuân|春天花都开了。|Chūntiān huā dōu kāi le.|Mùa xuân hoa đều nở.
+地方|dìfang|địa phương|nơi, chỗ|这个地方很漂亮。|Zhège dìfang hěn piàoliang.|Nơi này rất đẹp.
+冬天|dōngtiān|đông thiên|mùa đông|冬天常下雪。|Dōngtiān cháng xià xuě.|Mùa đông hay có tuyết.
+风|fēng|phong|gió|今天风很大。|Jīntiān fēng hěn dà.|Hôm nay gió rất to.
+刚才|gāngcái|cương tài|vừa nãy|刚才谁来了？|Gāngcái shéi lái le?|Vừa nãy ai đến thế?
+工作日|gōngzuòrì|công tác nhật|ngày làm việc|工作日我很忙。|Gōngzuòrì wǒ hěn máng.|Ngày làm việc tôi rất bận.
+公园|gōngyuán|công viên|công viên|公园里有很多花。|Gōngyuán lǐ yǒu hěn duō huā.|Trong công viên có nhiều hoa.
+刮|guā|quát|thổi (gió)|外面刮风了。|Wàimiàn guā fēng le.|Bên ngoài nổi gió rồi.
+关注|guānzhù|quan chú|quan tâm theo dõi|我很关注天气。|Wǒ hěn guānzhù tiānqì.|Tôi rất để ý thời tiết.
+季节|jìjié|quý tiết|mùa|你最喜欢哪个季节？|Nǐ zuì xǐhuan nǎge jìjié?|Bạn thích mùa nào nhất?
+街|jiē|nhai|phố|街上人很多。|Jiē shàng rén hěn duō.|Trên phố rất đông người.
+借|jiè|tá|mượn|我想借一本书。|Wǒ xiǎng jiè yì běn shū.|Tôi muốn mượn một quyển sách.
+开花|kāihuā|khai hoa|nở hoa|树都开花了。|Shù dōu kāihuā le.|Cây đều nở hoa rồi.
+凉快|liángkuai|lương khoái|mát mẻ|秋天很凉快。|Qiūtiān hěn liángkuai.|Mùa thu rất mát.
+秋天|qiūtiān|thu thiên|mùa thu|北京的秋天很漂亮。|Běijīng de qiūtiān hěn piàoliang.|Mùa thu Bắc Kinh rất đẹp.
+伞|sǎn|tán|ô|下雨了，带伞吧。|Xià yǔ le, dài sǎn ba.|Mưa rồi, mang ô đi.
+四季|sìjì|tứ quý|bốn mùa|这里四季都很暖和。|Zhèlǐ sìjì dōu hěn nuǎnhuo.|Ở đây bốn mùa đều ấm.
+夏天|xiàtiān|hạ thiên|mùa hè|夏天太热了。|Xiàtiān tài rè le.|Mùa hè nóng quá.
+新闻|xīnwén|tân văn|tin tức|爸爸每天看新闻。|Bàba měi tiān kàn xīnwén.|Ngày nào bố cũng xem tin tức.
+叶子|yèzi|diệp tử|lá cây|叶子变黄了。|Yèzi biàn huáng le.|Lá chuyển vàng rồi.
+雨衣|yǔyī|vũ y|áo mưa|我没带雨衣。|Wǒ méi dài yǔyī.|Tôi không mang áo mưa.
+#13|Hàng xóm mới|邻居
+北方|běifāng|bắc phương|miền Bắc|北方的冬天很冷。|Běifāng de dōngtiān hěn lěng.|Mùa đông miền Bắc rất lạnh.
+不同|bù tóng|bất đồng|khác nhau|我们的爱好不同。|Wǒmen de àihào bù tóng.|Sở thích của chúng tôi khác nhau.
+的话|dehuà|đích thoại|nếu mà|有时间的话，来我家玩。|Yǒushí jiān dehuà, lái wǒ jiā wán.|Nếu có thời gian thì đến nhà tôi chơi.
+地图|dìtú|địa đồ|bản đồ|手机上有地图。|Shǒujī shàng yǒu dìtú.|Trên điện thoại có bản đồ.
+东方|dōngfāng|đông phương|phương Đông|太阳从东方出来。|Tàiyáng cóng dōngfāng chū lái.|Mặt trời mọc từ phương Đông.
+放|fàng|phóng|đặt, để|书放在桌子上。|Shū fàng zài zhuōzi shàng.|Sách đặt trên bàn.
+放心|fàngxīn|phóng tâm|yên tâm|你放心吧。|Nǐ fàngxīn ba.|Bạn yên tâm đi.
+夫妻|fūqī|phu thê|vợ chồng|那对夫妻是我邻居。|Nà duì fūqī shì wǒ línjū.|Đôi vợ chồng kia là hàng xóm của tôi.
+感到|gǎndào|cảm đáo|cảm thấy|我感到很高兴。|Wǒ gǎndào hěn gāoxìng.|Tôi cảm thấy rất vui.
+画家|huàjiā|họa gia|họa sĩ|他是一位画家。|Tā shì yí wèi huàjiā.|Ông ấy là một họa sĩ.
+加|jiā|gia|thêm, cộng|咖啡里要加牛奶吗？|Kāfēi lǐ yào jiā niúnǎi ma?|Có cho sữa vào cà phê không?
+酒|jiǔ|tửu|rượu|他不喝酒。|Tā bù hē jiǔ.|Anh ấy không uống rượu.
+客人|kèrén|khách nhân|khách|今天家里有客人。|Jīntiān jiā lǐ yǒu kèrén.|Hôm nay nhà có khách.
+来自|láizì|lai tự|đến từ|她来自法国。|Tā láizì Fǎguó.|Cô ấy đến từ Pháp.
+聊天儿|liáotiānr|liêu thiên nhi|trò chuyện|他们在聊天儿。|Tāmen zài liáotiānr.|Họ đang trò chuyện.
+邻居|línjū|lân cư|hàng xóm|我的邻居很热情。|Wǒ de línjū hěn rèqíng.|Hàng xóm của tôi rất nhiệt tình.
+留学|liúxué|lưu học|du học|姐姐在中国留学。|Jiějie zài Zhōngguó liúxué.|Chị tôi du học ở Trung Quốc.
+南方|nánfāng|nam phương|miền Nam|南方人爱吃米饭。|Nánfāng rén ài chī mǐfàn.|Người miền Nam thích ăn cơm.
+盘子|pánzi|bàn tử|cái đĩa|盘子里有水果。|Pánzi lǐ yǒu shuǐguǒ.|Trong đĩa có hoa quả.
+请客|qǐngkè|thỉnh khách|mời, khao|今天我请客。|Jīntiān wǒ qǐngkè.|Hôm nay tôi mời.
+晚会|wǎnhuì|vãn hội|dạ hội|新年晚会很好看。|Xīnnián wǎnhuì hěn hǎokàn.|Dạ hội năm mới rất hay.
+文化|wénhuà|văn hóa|văn hóa|我对中国文化感兴趣。|Wǒ duì Zhōngguó wénhuà gǎn xìngqù.|Tôi có hứng thú với văn hóa Trung Quốc.
+一边|yìbiān|nhất biên|vừa ... vừa|他一边吃饭一边看电视。|Tā yìbiān chī fàn yìbiān kàn diànshì.|Anh ấy vừa ăn vừa xem tivi.
+直到|zhídào|trực đáo|mãi đến khi|他直到十点才回家。|Tā zhídào shídiǎn cái huí jiā.|Mãi đến mười giờ anh ấy mới về nhà.
+做法|zuòfǎ|tố pháp|cách làm|这个菜的做法很简单。|Zhège cài de zuòfǎ hěn jiǎndān.|Cách làm món này rất đơn giản.
+做客|zuòkè|tố khách|làm khách|欢迎来我家做客。|Huānyíng lái wǒ jiā zuòkè.|Mời đến nhà tôi chơi.
+#14|Mượn sách ở thư viện|图书馆
+班级|bānjí|ban cấp|lớp|我们班级很大。|Wǒmen bānjí hěn dà.|Lớp chúng tôi rất đông.
+报纸|bàozhǐ|báo chỉ|báo|爷爷在看报纸。|Yéye zài kàn bàozhǐ.|Ông đang đọc báo.
+被|bèi|bị|bị, được|书被他借走了。|Shū bèi tā jiè zǒu le.|Sách bị anh ấy mượn mất rồi.
+表演|biǎoyǎn|biểu diễn|biểu diễn|孩子们的表演真好。|Háizi men de biǎoyǎn zhēn hǎo.|Bọn trẻ biểu diễn hay thật.
+词典|cídiǎn|từ điển|từ điển|我想买一本词典。|Wǒ xiǎng mǎi yì běn cídiǎn.|Tôi muốn mua một quyển từ điển.
+电子书|diànzǐshū|điện tử thư|sách điện tử|我常看电子书。|Wǒ cháng kàn diànzǐshū.|Tôi hay đọc sách điện tử.
+故事|gùshi|cố sự|câu chuyện|妈妈给我讲故事。|Māma gěi wǒ jiǎng gùshi.|Mẹ kể chuyện cho tôi.
+节目|jiémù|tiết mục|chương trình, tiết mục|这个节目很有意思。|Zhège jiémù hěn yǒu yìsi.|Chương trình này rất thú vị.
+留学生|liúxuéshēng|lưu học sinh|du học sinh|他是留学生。|Tā shì liúxuéshēng.|Anh ấy là du học sinh.
+面前|miànqián|diện tiền|trước mặt|他站在我面前。|Tā zhàn zài wǒ miànqián.|Anh ấy đứng trước mặt tôi.
+名人|míngrén|danh nhân|người nổi tiếng|她是一位名人。|Tā shì yí wèi míngrén.|Bà ấy là một người nổi tiếng.
+女生|nǚshēng|nữ sinh|nữ sinh|那个女生是新来的。|Nàge nǚshēng shì xīn lái de.|Bạn nữ kia mới đến.
+然后|ránhòu|nhiên hậu|sau đó|先吃饭，然后看电影。|Xiān chī fàn, ránhòu kàn diànyǐng.|Ăn cơm trước, sau đó xem phim.
+视频|shìpín|thị tần|video|我看了一个视频。|Wǒ kàn le yí ge shìpín.|Tôi đã xem một video.
+跳|tiào|khiêu|nhảy|小猫跳上了床。|Xiǎomāo tiào shàng le chuáng.|Con mèo nhảy lên giường.
+图书馆|túshūguǎn|đồ thư quán|thư viện|图书馆里很安静。|Túshūguǎn lǐ hěn ānjìng.|Trong thư viện rất yên tĩnh.
+网站|wǎngzhàn|võng trạm|trang web|这个网站很有用。|Zhège wǎngzhàn hěn yǒuyòng.|Trang web này rất hữu ích.
+忘记|wàngjì|vong ký|quên|我忘记他的名字了。|Wǒ wàngjì tā de míngzì le.|Tôi quên tên anh ấy rồi.
+相信|xiāngxìn|tương tín|tin tưởng|我相信你。|Wǒ xiāngxìn nǐ.|Tôi tin bạn.
+校长|xiàozhǎng|hiệu trưởng|hiệu trưởng|校长在讲话。|Xiàozhǎng zài jiǎng huà.|Hiệu trưởng đang phát biểu.
+一块儿|yíkuàir|nhất khối nhi|cùng nhau|我们一块儿去吧。|Wǒmen yíkuàir qù ba.|Mình cùng đi đi.
+怎么办|zěnme bàn|chẩm ma biện|làm thế nào|我该怎么办？|Wǒ gāi zěnme bàn?|Tôi phải làm sao?
+最好|zuìhǎo|tối hảo|tốt nhất|你最好早点儿睡。|Nǐ zuìhǎo zǎodiǎnér shuì.|Tốt nhất bạn nên ngủ sớm.
+最后|zuìhòu|tối hậu|cuối cùng|最后他同意了。|Zuìhòu tā tóngyì le.|Cuối cùng anh ấy đồng ý.
+#15|Nửa người Nam Kinh|景点
+草地|cǎodì|thảo địa|bãi cỏ|孩子们在草地上玩。|Háizi men zài cǎodì shàng wán.|Bọn trẻ chơi trên bãi cỏ.
+段|duàn|đoạn|(lượng từ) đoạn|这段路不好走。|Zhè duàn lù bù hǎo zǒu.|Đoạn đường này khó đi.
+放学|fàngxué|phóng học|tan học|我们四点放学。|Wǒmen sìdiǎn fàngxué.|Bốn giờ chúng tôi tan học.
+附近|fùjìn|phụ cận|gần đây|附近有超市吗？|Fùjìn yǒu chāoshì ma?|Gần đây có siêu thị không?
+根据|gēnjù|căn cứ|dựa theo|根据天气选衣服。|Gēnjù tiānqì xuǎn yīfu.|Chọn quần áo theo thời tiết.
+关系|guānxi|quan hệ|quan hệ|他们的关系很好。|Tāmen de guānxi hěn hǎo.|Quan hệ của họ rất tốt.
+河|hé|hà|sông|河里有很多鱼。|Hé lǐ yǒu hěn duō yú.|Dưới sông có nhiều cá.
+经过|jīngguò|kinh quá|đi qua, trải qua|我每天经过这里。|Wǒ měi tiān jīngguò zhèlǐ.|Ngày nào tôi cũng đi qua đây.
+景点|jǐngdiǎn|cảnh điểm|điểm tham quan|这个景点很有名。|Zhège jǐngdiǎn hěn yǒumíng.|Điểm tham quan này rất nổi tiếng.
+蓝|lán|lam|xanh lam|今天天很蓝。|Jīntiān tiān hěn lán.|Hôm nay trời rất xanh.
+老人|lǎorén|lão nhân|người già|公园里有很多老人。|Gōngyuán lǐ yǒu hěn duō lǎorén.|Trong công viên có nhiều người già.
+聊|liáo|liêu|nói chuyện|我们聊了很久。|Wǒmen liáo le hěn jiǔ.|Chúng tôi nói chuyện rất lâu.
+了解|liǎojiě|liễu giải|hiểu rõ, tìm hiểu|我想了解中国历史。|Wǒ xiǎng liǎojiě Zhōngguó lìshǐ.|Tôi muốn tìm hiểu lịch sử Trung Quốc.
+马路|mǎlù|mã lộ|đường cái|过马路要看车。|Guò mǎlù yào kàn chē.|Qua đường phải nhìn xe.
+平时|píngshí|bình thời|bình thường|你平时几点睡觉？|Nǐ píngshí jǐ diǎn shuìjiào?|Bình thường bạn ngủ lúc mấy giờ?
+外地|wàidì|ngoại địa|nơi khác|他在外地工作。|Tā zài wàidì gōngzuò.|Anh ấy làm việc ở nơi khác.
+西北|xīběi|tây bắc|tây bắc|西北的面条很好吃。|Xīběi de miàn tiáo hěn hǎochī.|Mì vùng tây bắc rất ngon.
+养|yǎng|dưỡng|nuôi|我家养了一只狗。|Wǒ jiā yǎng le yì zhī gǒu.|Nhà tôi nuôi một con chó.
+以上|yǐshàng|dĩ thượng|trở lên|六十岁以上的人不买票。|Liùshí suì yǐshàng de rén bù mǎi piào.|Người từ sáu mươi tuổi trở lên không mua vé.
+有名|yǒumíng|hữu danh|nổi tiếng|北京烤鸭很有名。|Běijīngkǎoyā hěn yǒumíng.|Vịt quay Bắc Kinh rất nổi tiếng.
+游客|yóukè|du khách|du khách|这里每天有很多游客。|Zhèlǐ měi tiān yǒu hěn duō yóukè.|Ngày nào ở đây cũng đông du khách.
+游戏|yóuxì|du hí|trò chơi|弟弟爱玩游戏。|Dìdi ài wán yóuxì.|Em trai thích chơi trò chơi.
+遇见|yùjiàn|ngộ kiến|gặp|我在路上遇见了老师。|Wǒ zài lùshang yùjiàn le lǎoshī.|Tôi gặp thầy trên đường.
+可是|kěshì|khả thị|nhưng|我想买，可是太贵了。|Wǒ xiǎng mǎi, kěshì tài guì le.|Tôi muốn mua nhưng đắt quá.
+#16|Gấu trúc ra nước ngoài|大熊猫
+半天|bàntiān|bán thiên|nửa ngày, rất lâu|我找了半天。|Wǒ zhǎo le bàntiān.|Tôi tìm mãi.
+饱|bǎo|bão|no|我吃饱了。|Wǒ chī bǎo le.|Tôi ăn no rồi.
+大人|dàren|đại nhân|người lớn|大人和孩子都喜欢。|Dàren hé háizi dōu xǐhuan.|Người lớn và trẻ con đều thích.
+大熊猫|dàxióngmāo|đại hùng miêu|gấu trúc lớn|大熊猫爱吃竹子。|Dàxióngmāo ài chī zhúzi.|Gấu trúc thích ăn tre.
+动物|dòngwù|động vật|động vật|你喜欢什么动物？|Nǐ xǐhuan shénme dòngwù?|Bạn thích động vật nào?
+动物园|dòngwùyuán|động vật viên|sở thú|周末我们去动物园。|Zhōumò wǒmen qù dòngwùyuán.|Cuối tuần chúng tôi đi sở thú.
+关于|guānyú|quan vu|về|这是一本关于动物的书。|Zhè shì yì běn guānyú dòngwù de shū.|Đây là quyển sách về động vật.
+国宝|guóbǎo|quốc bảo|quốc bảo|大熊猫是中国的国宝。|Dàxióngmāo shì Zhōngguó de guóbǎo.|Gấu trúc là quốc bảo của Trung Quốc.
+脚|jiǎo|cước|bàn chân|我的脚很疼。|Wǒ de jiǎo hěn téng.|Bàn chân tôi rất đau.
+可爱|kě'ài|khả ái|đáng yêu|这只小狗真可爱。|Zhè zhī xiǎogǒu zhēn kě'ài.|Chú chó này đáng yêu thật.
+脸|liǎn|kiểm|mặt|她的脸红了。|Tā de liǎn hóng le.|Mặt cô ấy đỏ lên.
+其实|qíshí|kỳ thực|thực ra|其实我不喜欢咖啡。|Qíshí wǒ bù xǐhuan kāfēi.|Thực ra tôi không thích cà phê.
+奇怪|qíguài|kỳ quái|kỳ lạ|这件事很奇怪。|Zhè jiàn shì hěn qíguài.|Việc này rất lạ.
+全|quán|toàn|toàn bộ, cả|全家人都去了。|Quán jiārén dōu qù le.|Cả nhà đều đi.
+认得|rènde|nhận đắc|nhận ra|你还认得我吗？|Nǐ hái rènde wǒ ma?|Bạn còn nhận ra tôi không?
+身边|shēnbiān|thân biên|bên cạnh mình|他身边有很多朋友。|Tā shēnbiān yǒu hěn duō péngyou.|Bên anh ấy có nhiều bạn bè.
+喜爱|xǐ'ài|hỉ ái|yêu thích|大家都喜爱大熊猫。|Dàjiā dōu xǐ'ài dàxióngmāo.|Ai cũng yêu thích gấu trúc.
+野生|yěshēng|dã sinh|hoang dã|野生动物很怕人。|Yěshēng dòngwù hěn pà rén.|Động vật hoang dã rất sợ người.
+脏|zāng|tạng|bẩn|衣服脏了，洗一下。|Yīfu zāng le, xǐ yíxià.|Quần áo bẩn rồi, giặt đi.
+照顾|zhàogù|chiếu cố|chăm sóc|奶奶照顾我们。|Nǎinai zhàogù wǒmen.|Bà chăm sóc chúng tôi.
+周末|zhōumò|chu mạt|cuối tuần|周末你做什么？|Zhōumò nǐ zuò shénme?|Cuối tuần bạn làm gì?
+嘴|zuǐ|chủy|miệng|他的嘴很小。|Tā de zuǐ hěn xiǎo.|Miệng cậu ấy rất nhỏ.
+竹子|zhúzi|trúc tử|cây tre, trúc|山上有很多竹子。|Shān shàng yǒu hěn duō zhúzi.|Trên núi có nhiều tre.
+#17|Học hỏi người chăm chỉ|认真
+比如|bǐrú|tỉ như|ví dụ như|我爱运动，比如游泳。|Wǒ ài yùndòng, bǐrú yóuyǒng.|Tôi thích thể thao, ví dụ như bơi.
+查|chá|tra|tra cứu, kiểm tra|我用手机查词典。|Wǒ yòng shǒujī chá cídiǎn.|Tôi tra từ điển bằng điện thoại.
+常见|cháng jiàn|thường kiến|thường gặp|这是常见的问题。|Zhè shì cháng jiàn de wèntí.|Đây là vấn đề thường gặp.
+到处|dàochù|đáo xứ|khắp nơi|街上到处都是人。|Jiē shàng dàochù dōu shì rén.|Trên phố đâu đâu cũng là người.
+方向|fāngxiàng|phương hướng|phương hướng|你走错方向了。|Nǐ zǒu cuò fāngxiàng le.|Bạn đi nhầm hướng rồi.
+关机|guānjī|quan cơ|tắt máy|他的手机关机了。|Tā de shǒujī guānjī le.|Điện thoại anh ấy tắt máy rồi.
+国家|guójiā|quốc gia|quốc gia|我去过五个国家。|Wǒ qù guo wǔ ge guójiā.|Tôi từng đi năm nước.
+害怕|hàipà|hại phạ|sợ hãi|别害怕，有我在。|Bié hàipà, yǒu wǒ zài.|Đừng sợ, có tôi đây.
+回答|huídá|hồi đáp|trả lời|请回答我的问题。|Qǐng huídá wǒ de wèntí.|Hãy trả lời câu hỏi của tôi.
+继续|jìxù|kế tục|tiếp tục|我们继续学习吧。|Wǒmen jìxù xuéxí ba.|Mình học tiếp đi.
+可|kě|khả|thật là, nhưng|他可认真了！|Tā kě rènzhēn le!|Anh ấy nghiêm túc lắm đấy!
+楼梯|lóutī|lâu thê|cầu thang|走楼梯对身体好。|Zǒu lóutī duì shēntǐ hǎo.|Đi cầu thang bộ tốt cho sức khỏe.
+难题|nántí|nan đề|bài toán khó, vấn đề khó|我遇到了一个难题。|Wǒ yùdào le yí ge nántí.|Tôi gặp một vấn đề khó.
+前天|qiántiān|tiền thiên|hôm kia|我前天到的。|Wǒ qiántiān dào de.|Tôi đến từ hôm kia.
+认为|rènwéi|nhận vi|cho rằng|我认为他是对的。|Wǒ rènwéi tā shì duì de.|Tôi cho rằng anh ấy đúng.
+容易|róngyì|dung dị|dễ|这个题很容易。|Zhège tí hěn róngyì.|Câu này rất dễ.
+生气|shēngqì|sinh khí|tức giận|妈妈生气了。|Māma shēngqì le.|Mẹ giận rồi.
+同意|tóngyì|đồng ý|đồng ý|我同意你的看法。|Wǒ tóngyì nǐ de kànfǎ.|Tôi đồng ý với bạn.
+屋子|wūzi|ốc tử|căn phòng|屋子里很暖和。|Wūzi lǐ hěn nuǎnhuo.|Trong phòng rất ấm.
+向|xiàng|hướng|về phía, với|我要向他学习。|Wǒ yào xiàng tā xuéxí.|Tôi phải học hỏi anh ấy.
+有关|yǒuguān|hữu quan|liên quan|这本书跟历史有关。|Zhè běn shū gēn lìshǐ yǒuguān.|Quyển sách này liên quan đến lịch sử.
+有用|yǒuyòng|hữu dụng|có ích|这个方法很有用。|Zhège fāngfǎ hěn yǒuyòng.|Cách này rất có ích.
+真正|zhēnzhèng|chân chính|thật sự|他是我真正的朋友。|Tā shì wǒ zhēnzhèng de péngyou.|Anh ấy là người bạn thật sự của tôi.
+只有|zhǐyǒu|chỉ hữu|chỉ có|只有努力才能成功。|Zhǐyǒu nǔlì cái néng chénggōng.|Chỉ có cố gắng mới thành công.
+#18|Học gói sủi cảo|春节
+阿姨|āyí|a di|cô, dì|阿姨给我做饺子。|Āyí gěi wǒ zuò jiǎozi.|Cô làm sủi cảo cho tôi.
+毕业|bìyè|tất nghiệp|tốt nghiệp|我明年毕业。|Wǒ míngnián bìyè.|Sang năm tôi tốt nghiệp.
+不久|bùjiǔ|bất cửu|không lâu|他不久就回来。|Tā bùjiǔ jiù huílái.|Không lâu nữa anh ấy sẽ về.
+出发|chūfā|xuất phát|xuất phát|我们六点出发。|Wǒmen liùdiǎn chūfā.|Sáu giờ chúng tôi xuất phát.
+出生|chūshēng|xuất sinh|ra đời|我出生在河内。|Wǒ chūshēng zài hénèi.|Tôi sinh ra ở Hà Nội.
+大概|dàgài|đại khái|khoảng, có lẽ|大概有二十个人。|Dàgài yǒu èrshí ge rén.|Có khoảng hai mươi người.
+懂得|dǒngde|đổng đắc|hiểu được|他懂得很多。|Tā dǒngde hěn duō.|Anh ấy hiểu biết nhiều.
+发生|fāshēng|phát sinh|xảy ra|发生什么事了？|Fāshēng shénme shì le?|Xảy ra chuyện gì thế?
+发展|fāzhǎn|phát triển|phát triển|这个城市发展很快。|Zhège chéngshì fāzhǎn hěn kuài.|Thành phố này phát triển rất nhanh.
+刚|gāng|cương|vừa mới|我刚到家。|Wǒ gāng dào jiā.|Tôi vừa về đến nhà.
+刚刚|gānggāng|cương cương|vừa mới|他刚刚出去。|Tā gānggāng chūqù.|Anh ấy vừa ra ngoài.
+过节|guòjié|quá tiết|ăn lễ|过节时全家都回来。|Guòjié shí quán jiā dōu huílái.|Dịp lễ cả nhà đều về.
+坚持|jiānchí|kiên trì|kiên trì|学中文要坚持。|Xué Zhōngwén yào jiānchí.|Học tiếng Trung phải kiên trì.
+见面|jiànmiàn|kiến diện|gặp mặt|我们明天见面。|Wǒmen míngtiān jiànmiàn.|Mai chúng ta gặp nhau.
+节日|jiérì|tiết nhật|ngày lễ|春节是重要的节日。|Chūnjié shì zhòngyào de jiérì.|Tết là ngày lễ quan trọng.
+矿泉水|kuàngquánshuǐ|khoáng tuyền thủy|nước khoáng|我买了一瓶矿泉水。|Wǒ mǎi le yì píng kuàngquánshuǐ.|Tôi mua một chai nước khoáng.
+联欢|liánhuān|liên hoan|liên hoan|晚上有联欢晚会。|Wǎnshang yǒu liánhuān wǎnhuì.|Tối nay có đêm liên hoan.
+目标|mùbiāo|mục tiêu|mục tiêu|我的目标是过三级。|Wǒ de mùbiāo shì guò sānjí.|Mục tiêu của tôi là đỗ cấp ba.
+起|qǐ|khởi|dậy, bắt đầu|从明天起，我早睡。|Cóng míngtiān qǐ, wǒ zǎo shuì.|Từ mai tôi ngủ sớm.
+收|shōu|thu|nhận, thu|我收了他的礼物。|Wǒ shōu le tā de lǐwù.|Tôi đã nhận quà của anh ấy.
+叔叔|shūshu|thúc thúc|chú|叔叔在公司工作。|Shūshu zài gōngsī gōngzuò.|Chú tôi làm ở công ty.
+完成|wánchéng|hoàn thành|hoàn thành|作业完成了吗？|Zuòyè wánchéng le ma?|Làm xong bài tập chưa?
+学期|xuéqī|học kỳ|học kỳ|新学期开始了。|Xīn xuéqī kāishǐ le.|Học kỳ mới bắt đầu rồi.
+怎样|zěnyàng|chẩm dạng|như thế nào|怎样学好中文？|Zěnyàng xué hǎo Zhōngwén?|Làm thế nào để học tốt tiếng Trung?
+只要|zhǐyào|chỉ yếu|chỉ cần|只要努力，就能学会。|Zhǐyào nǔlì, jiù néng xué huì.|Chỉ cần cố gắng là học được.
+总|zǒng|tổng|cứ, luôn|他总说没时间。|Tā zǒng shuō méi shíjiān.|Anh ấy cứ nói không có thời gian.
+春节|Chūnjié|xuân tiết|Tết Nguyên đán|春节快乐！|Chūnjié kuàilè!|Chúc mừng năm mới!

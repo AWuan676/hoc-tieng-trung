@@ -1,6 +1,6 @@
 //! Đăng nhập Google và đồng bộ tiến trình, gọi thẳng REST của Firebase (không tải SDK).
 use crate::{config::*, dom::*, state};
-use hoc_core::progress::{Progress, Rec};
+use hoc_core::progress::Progress;
 use js_sys::{JSON, Object, Reflect, Uint8Array};
 use std::cell::{Cell, RefCell};
 use wasm_bindgen::{JsCast, JsValue};
@@ -175,7 +175,7 @@ async fn exchange(user: &User) -> Result<(), Fail> {
             let mut p = Progress::default();
             if let Some(map) = get(&d, "fields/words/mapValue/fields") {
                 for e in Object::entries(map.unchecked_ref()).iter() {
-                    if let (Some(zh), Some(rec)) = (get_str(&e, "0"), get_str(&e, "1/stringValue").and_then(|s| Rec::decode(&s))) { p.0.insert(zh, rec); }
+                    if let (Some(k), Some(v)) = (get_str(&e, "0"), get_str(&e, "1/stringValue")) { p.insert(&k, &v); }
                 }
             }
             p
@@ -184,9 +184,9 @@ async fn exchange(user: &User) -> Result<(), Fail> {
         Err(e) => return Err(e),
     };
     let missing = state::absorb(&user.uid, &remote);
-    if missing.0.is_empty() { return Ok(()); }
-    let fields: Vec<String> = missing.0.iter().map(|(zh, r)| format!("{}:{{\"stringValue\":\"{}\"}}", quote(zh), r.encode())).collect();
-    let paths: Vec<String> = missing.0.keys().map(|zh| quote(&format!("words.`{zh}`"))).collect();
+    if missing.is_empty() { return Ok(()); }
+    let fields: Vec<String> = missing.entries().map(|(k, v)| format!("{}:{{\"stringValue\":{}}}", quote(k), quote(&v))).collect();
+    let paths: Vec<String> = missing.entries().map(|(k, _)| quote(&format!("words.`{k}`"))).collect();
     let body = format!(
         r#"{{"writes":[{{"update":{{"name":{},"fields":{{"words":{{"mapValue":{{"fields":{{{}}}}}}}}}}},"updateMask":{{"fieldPaths":[{}]}}}}]}}"#,
         quote(&format!("{}/progress/{}", documents(), user.uid)), fields.join(","), paths.join(","));

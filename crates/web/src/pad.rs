@@ -73,14 +73,15 @@ pub fn play_glyphs(sel: &'static str) {
 
 pub fn open(lesson: usize, pick: &str) {
     let words = book().of(lesson);
-    let w = words.iter().find(|w| w.zh == pick).unwrap_or(&words[0]);
+    // `pick` là một từ, hoặc một chữ cần tập nằm trong từ nào đó của bài.
+    let w = words.iter().find(|w| w.zh == pick).or_else(|| words.iter().find(|w| !pick.is_empty() && w.zh.contains(pick))).unwrap_or(&words[0]);
     let rail: String = words.iter().map(|x| format!(r##"<a href="#/bai/{lesson}/viet/{}" {}>{}<small>{}</small></a>"##, encode(x.zh), if x.zh == w.zh { r#"aria-current="true""# } else { "" }, zh(x.zh), x.vi)).collect();
     let mut chars: Vec<char> = vec![];
     for c in w.zh.chars() { if !chars.contains(&c) { chars.push(c); } }
     let tabs: String = if chars.len() > 1 { chars.iter().map(|c| format!(r#"<button class="btn" data-act="char" data-arg="{c}">{}</button>"#, zh(&c.to_string()))).collect() } else { String::new() };
-    html("#app", &format!(r##"<section class="desk"><div class="bar"><a class="btn icon" href="#/bai/{lesson}" aria-label="Về bài học">{}</a><span>Tập viết, bài {lesson}</span></div>
+    html("#app", &format!(r##"<section class="desk"><div class="bar"><a class="btn icon" href="#/bai/{lesson}" aria-label="Về bài học">{}</a><span>Tập viết</span></div>
       <div class="desk-main"><div class="desk-info"><h1>{}</h1><p class="read"><span>{}</span> {}</p><div class="row chars">{tabs}</div><p id="hint" role="status"></p>
-        <div class="row"><button class="btn" data-act="pad" data-arg="demo">{}Xem nét</button><button class="btn" data-act="pad" data-arg="trace">{}Tô theo</button><button class="btn" data-act="pad" data-arg="recall">Tự nhớ</button><button class="btn icon" data-act="say" data-arg="{}" aria-label="Nghe">{}</button></div></div>
+        <div class="row"><button class="btn" data-act="pad" data-arg="demo">{}Xem nét</button><button class="btn" data-act="pad" data-arg="trace">{}Tô theo</button><button class="btn" data-act="pad" data-arg="recall">Tự nhớ</button><button class="btn icon" data-act="say" data-arg="A{}" aria-label="Nghe">{}</button></div></div>
         <svg id="pad" viewBox="0 0 1024 1024" aria-label="Ô tập viết"><path class="grid" d="M512 0V1024M0 512H1024M0 0 1024 1024M1024 0 0 1024"/><g id="under"></g><g id="done"></g><g id="over"></g><path id="wet"/></svg></div>
       <nav class="rail" aria-label="Từ trong bài">{rail}</nav></section>"##, icon("back"), w.vi, w.py, w.hv, icon("again"), icon("brush"), w.zh, icon("sound")));
     S.with_borrow_mut(|s| s.word = Some(w));
@@ -89,7 +90,7 @@ pub fn open(lesson: usize, pick: &str) {
         for (k, v) in [("inline", "center"), ("block", "nearest")] { let _ = js_sys::Reflect::set(&o, &k.into(), &v.into()); }
         if let Some(f) = method(&el, "scrollIntoView") { let _ = f.call1(&el, &o); }
     }
-    character(&chars[0].to_string());
+    character(&chars.iter().find(|c| pick == c.to_string()).unwrap_or(&chars[0]).to_string());
 }
 
 pub fn character(c: &str) {
@@ -166,7 +167,7 @@ pub fn up() {
         if let Some(d) = q("#done") { let _ = d.insert_adjacent_html("beforeend", &solid(&k[i..=i], "set")); }
         let left = k.len() - i - 1;
         text("#hint", &if left > 0 { format!("Đúng rồi, còn {left} nét.") } else if total == 0 { "Viết xong, không sai nét nào!".into() } else { format!("Viết xong, sai {total} lần. Đặt bút để viết lại.") });
-        if left == 0 { class("#pad", "won", true); after(900, || class("#pad", "won", false)); }
+        if left == 0 { let c = S.with_borrow(|s| s.glyph); crate::learn::char_written(c); class("#pad", "won", true); after(900, || class("#pad", "won", false)); }
     } else {
         text("#hint", if misses >= 2 { "Nét này đi như hình gợi ý." } else { "Chưa đúng nét này, thử lại nhé." });
         if misses >= 2 { html("#over", &running(&k[i..=i], 0.0, "run hint")); }

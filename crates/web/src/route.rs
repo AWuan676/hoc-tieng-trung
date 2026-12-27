@@ -1,5 +1,5 @@
 //! Địa chỉ trang và việc chuyển cảnh.
-use crate::{dom::*, home, pad, study, view};
+use crate::{dom::*, home, learn, pack, pad, plan, study, view};
 use hoc_core::words::book;
 use std::cell::RefCell;
 use wasm_bindgen::prelude::*;
@@ -12,6 +12,10 @@ pub enum Route {
     Cards(Option<usize>),
     Write(usize, String),
     Quiz(usize),
+    Step(usize, usize),
+    Mock(usize),
+    Plan,
+    Books,
     Review,
     Search,
 }
@@ -30,6 +34,10 @@ fn read() -> Route {
         ("bai", Some(n), "the") => Route::Cards(Some(n)),
         ("bai", Some(n), "viet") => Route::Write(n, at(3).to_string()),
         ("bai", Some(n), "quiz") => Route::Quiz(n),
+        ("bai", Some(n), "buoc") => match at(3).parse::<usize>() { Ok(i) if (1..=hoc_core::course::steps(n).len()).contains(&i) => Route::Step(n, i - 1), _ => Route::Lesson(n) },
+        ("thi", Some(v), _) if v <= 3 => Route::Mock(v),
+        ("lich", _, _) => Route::Plan,
+        ("sach", _, _) => Route::Books,
         ("bai", Some(n), _) => Route::Lesson(n),
         ("bai", None, _) => Route::Lessons,
         ("on-tap", _, _) if at(1) == "the" => Route::Cards(None),
@@ -43,7 +51,8 @@ pub fn go() {
     let next = read();
     let first = NOW.with_borrow(|r| r.is_none());
     if NOW.with_borrow(|r| r.as_ref() == Some(&next)) { return; }
-    let from_study = matches!(current(), Route::Cards(_)) && !first;
+    let from_study = !matches!(current(), Route::Home) && !first;
+    if !matches!(next, Route::Step(..) | Route::Mock(_)) { learn::stop(); pack::release(); }
     NOW.with_borrow_mut(|r| *r = Some(next));
     let draw = move || {
         show(from_study);
@@ -58,12 +67,18 @@ pub fn go() {
 }
 /// Vẽ lại khi dữ liệu đổi; không cắt ngang lúc đang học.
 pub fn refresh() {
-    if matches!(current(), Route::Home | Route::Lessons | Route::Lesson(_) | Route::Review) { show(false); }
+    if matches!(current(), Route::Home | Route::Lessons | Route::Lesson(_) | Route::Review | Route::Plan) { show(false); }
     view::header();
+}
+pub fn redraw() {
+    show(false);
+    win().scroll_to_with_x_and_y(0.0, 0.0);
 }
 fn show(from_study: bool) {
     let r = current();
-    let mode = match r { Route::Home => "home", Route::Cards(_) | Route::Quiz(_) => "focus", Route::Write(..) => "desk", _ => "page" };
+    // Mở bài của quyển nào thì quyển đó thành quyển đang học.
+    if let Route::Lesson(n) | Route::Step(n, _) = r { crate::state::set_volume(book().lesson(n).book); }
+    let mode = match r { Route::Home => "home", Route::Cards(_) | Route::Quiz(_) => "focus", Route::Write(..) => "desk", Route::Step(..) | Route::Mock(_) => "learn", _ => "page" };
     if let Some(b) = doc().body() { let _ = b.set_attribute("data-mode", mode); }
     let b = book();
     let title = match &r {
@@ -71,13 +86,20 @@ fn show(from_study: bool) {
         Route::Lessons => "Bài học".into(),
         Route::Review | Route::Cards(None) => "Ôn tập".into(),
         Route::Search => "Tra từ".into(),
-        Route::Lesson(n) | Route::Cards(Some(n)) | Route::Write(n, _) | Route::Quiz(n) => format!("Bài {n}: {}", b.lessons[n - 1].name),
+        Route::Plan => "Lịch học".into(),
+        Route::Books => "Sách của tôi".into(),
+        Route::Mock(v) => format!("Thi thử HSK {v}"),
+        Route::Lesson(n) | Route::Cards(Some(n)) | Route::Write(n, _) | Route::Quiz(n) | Route::Step(n, _) => { let l = b.lesson(*n); format!("HSK {} bài {}: {}", l.book, l.no, l.name) }
     };
-    doc().set_title(&format!("{title} - Học tiếng Trung HSK 1"));
+    doc().set_title(&format!("{title} - Học tiếng Trung HSK"));
     match &r {
         Route::Home => { html("#app", &view::home()); home::mount(from_study); }
         Route::Lessons => html("#app", &view::lessons()),
-        Route::Lesson(n) => { html("#app", &view::lesson(*n)); if view::wide() { view::pick(b.of(*n)[0].zh); } }
+        Route::Lesson(n) => html("#app", &learn::lesson(*n)),
+        Route::Step(n, i) => { html("#app", &learn::step(*n, *i)); learn::mounted(); }
+        Route::Mock(v) => { html("#app", &learn::mock(*v)); learn::mounted(); }
+        Route::Plan => html("#app", &plan::page()),
+        Route::Books => html("#app", &view::books()),
         Route::Review => html("#app", &view::review()),
         Route::Search => { html("#app", &view::search()); view::filter(); }
         Route::Cards(n) => study::cards(*n),
