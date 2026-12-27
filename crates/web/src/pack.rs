@@ -225,7 +225,7 @@ pub fn upload() {
         }
         BUSY.set(false);
         match problem {
-            None => { text("#upload", "Xong. Cả hai tài khoản đăng nhập là có sách."); open_library(); }
+            None => { text("#upload", "Xong. Người trong danh sách đăng nhập là có sách."); open_library(); }
             Some(403) => text("#upload", "Tài khoản này không phải chủ kho nên không đưa sách lên được."),
             Some(e) => text("#upload", &format!("Bị ngắt giữa chừng (mã {e}). Bấm lại để tiếp tục.")),
         }

@@ -48,6 +48,7 @@ fn save(emails: Vec<String>, done: String) {
     spawn_local(async move {
         match cloud::set_members(&emails).await {
             Ok(()) => { C.with_borrow_mut(|c| if let Some(c) = c { c.emails = emails; }); route::redraw(); text("#told", &done); }
+            Err(403) => text("#told", "Firebase từ chối. Chỉ tài khoản chính chủ sửa được danh sách này."),
             Err(_) => text("#told", "Chưa lưu được. Kiểm tra mạng rồi thử lại."),
         }
     });
