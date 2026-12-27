@@ -48,7 +48,41 @@ pub fn banner() -> String {
     let n = late();
     format!(r##"<div class="urge {}" role="status"><p><b>{text}.</b> Bài {}: {} chưa xong bước {}.{}</p><a class="btn" href="#/bai/{}/buoc/{}">Làm ngay{}</a>{}</div>"##,
         if bad { "bad" } else { "" }, l.no, l.name, steps(t.lesson)[t.step].name(), if n > 1 { format!(" Có {n} bài đang trễ.") } else { String::new() }, t.lesson, t.step + 1, icon("next"),
-        if bad { r##"<a class="btn" href="#/lich">Dời lịch</a>"## } else { "" })
+        delay_button("btn"))
+}
+
+/// Lịch sử xin dời của quyển `v`: số lần, tổng số ngày, số ngày của lần cuối (0 là không rút lại được nữa).
+fn delays(v: usize) -> (u32, f64, f64) {
+    let s = state::note(&format!("@xin{v}")).unwrap_or_default();
+    let mut p = s.split(',').map(|x| x.parse::<f64>().unwrap_or(0.0));
+    (p.next().unwrap_or(0.0) as u32, p.next().unwrap_or(0.0), p.next().unwrap_or(0.0))
+}
+/// Nút xin dời hạn: mở ra vài lựa chọn, mỗi lựa chọn ghi luôn hạn mới.
+pub fn delay_button(style: &str) -> String {
+    let Some(due) = today().and_then(|t| t.due) else { return String::new() };
+    let picks: String = [(1, "1 ngày"), (2, "2 ngày"), (3, "3 ngày"), (7, "1 tuần")].iter().map(|(d, name)|
+        format!(r#"<button type="button" class="btn" data-act="delay" data-arg="{d}"><b>{name}</b><small>tới {}</small></button>"#, day_name(due + Plan::shift(due, midnight(now()), *d) * DAY))).collect();
+    format!(r#"<details class="delay"><summary class="{style}">Xin dời hạn</summary><div class="days">{picks}</div></details>"#)
+}
+pub fn delay(days: u32) {
+    let v = state::volume();
+    let (Some(p), Some(due)) = (state::plan(v), today().and_then(|t| t.due)) else { return };
+    let by = Plan::shift(due, midnight(now()), days);
+    let (times, total, _) = delays(v);
+    state::set_note(&format!("@plan{v}"), &Plan { day0: p.day0 + by * DAY, ..p }.encode());
+    state::set_note(&format!("@xin{v}"), &format!("{},{},{by}", times + 1, total + by));
+    route::redraw();
+    toast(&format!("Đã dời. Hạn mới: hết {}. Các bài sau dời theo.", day_name(due + by * DAY)));
+}
+/// Rút lại lần dời vừa rồi, phòng khi bấm nhầm.
+pub fn undelay() {
+    let v = state::volume();
+    let (times, total, last) = delays(v);
+    let Some(p) = state::plan(v).filter(|_| last > 0.0) else { return };
+    state::set_note(&format!("@plan{v}"), &Plan { day0: p.day0 - last * DAY, ..p }.encode());
+    state::set_note(&format!("@xin{v}"), &format!("{},{},0", times.saturating_sub(1), total - last));
+    route::redraw();
+    toast("Đã trả hạn về như trước.");
 }
 
 pub fn page() -> String {
@@ -66,12 +100,18 @@ pub fn page() -> String {
         let when = state::due_dates(n).map_or(String::new(), |(a, b)| format!("<span>Học xong: {}</span><span>Nộp bài tập: {}</span>", day_name(a), day_name(b)));
         format!(r#"<li class="{}"><b>Bài {}</b><span>{}</span>{when}{}</li>"#, if Some(n) == next { "now" } else { "" }, l.no, l.name, chip(n))
     }).collect();
+    let (times, total, last) = delays(v);
+    let asked = if plan.is_none() { String::new() } else {
+        format!(r#"<section class="asked"><h2>Bận quá thì xin dời</h2><p>{}</p><div class="row">{}{}</div></section>"#,
+            if times == 0 { "Hạn đang học và mọi bài sau cùng lùi lại. Chưa xin lần nào.".to_string() } else { format!("Đã xin {times} lần, tổng cộng {total} ngày.") },
+            delay_button("btn gold"), if last > 0.0 { r#"<button type="button" class="btn" data-act="undelay">Rút lại lần vừa rồi</button>"# } else { "" })
+    };
     let granted = Notification::permission() == NotificationPermission::Granted;
     format!(r##"<div class="wrap page"><h1>Lịch học HSK {v}</h1><p class="lead">Mỗi bài có hai hạn: học xong bài trong sách, rồi làm xong sách bài tập và bài chấm điểm. Bài sau chỉ mở khi bài trước đạt.</p>
       <form class="plan" id="plan"><fieldset><legend>Nhịp học</legend>{paces}</fieldset>
         <label class="hour" for="hour">Giờ nhắc mỗi ngày <select id="hour">{hours}</select></label>
         <div class="row"><button type="button" class="btn main" data-act="plan">{}</button>{}</div></form>
-      {}</div>"##,
+      {asked}{}</div>"##,
         if plan.is_some() { "Tính lại hạn từ hôm nay" } else { "Bắt đầu từ hôm nay" },
         if plan.is_some() { format!(r#"<button type="button" class="btn" data-act="ics">Tải lịch nhắc cho điện thoại</button>{}"#, if granted { r#"<span class="ok">Đã bật nhắc trên trình duyệt</span>"# } else { r#"<button type="button" class="btn" data-act="notify">Bật nhắc trên trình duyệt</button>"# }) } else { String::new() },
         if plan.is_some() { format!(r#"<ol class="dates">{rows}</ol>"#) } else { String::new() })
@@ -84,6 +124,7 @@ pub fn save_plan() {
     let pace = q("input[name=pace]:checked").and_then(|e| get_str(&e, "value")).and_then(|s| s.parse().ok()).unwrap_or(3);
     let hour = q("#hour").and_then(|e| get_str(&e, "value")).and_then(|s| s.parse().ok()).unwrap_or(20);
     state::set_note(&format!("@plan{v}"), &Plan { day0: midnight(now()), first, pace, hour }.encode());
+    if delays(v).0 > 0 { state::set_note(&format!("@xin{v}"), "0,0,0"); }
     toast("Đã đặt hạn cho từng bài. Bắt đầu thôi!");
     html("#app", &page());
 }

@@ -121,6 +121,10 @@ impl Plan {
         let end = self.day0 + (n.max(self.first) - self.first + 1) as f64 * self.pace as f64 * DAY - 1.0;
         (if self.pace > 1 { end - DAY } else { end }, end)
     }
+    /// Số ngày phải lùi cả lịch để hạn `due` thành cuối ngày thứ `days` kể từ hạn cũ, hoặc từ hôm nay nếu đã trễ.
+    pub fn shift(due: f64, today: f64, days: u32) -> f64 {
+        ((today + DAY - 1.0 - due) / DAY).round().max(0.0) + days as f64
+    }
 }
 
 #[derive(Clone, Copy, PartialEq, Debug)]
@@ -350,6 +354,10 @@ mod tests {
         assert_eq!(Plan { pace: 1, ..p }.due(1), (DAY - 1.0, DAY - 1.0));
         // Dời lịch từ bài 4: bài 4 là bài đầu của lịch mới.
         assert_eq!(Plan { first: 4, ..p }.due(4).1, 3.0 * DAY - 1.0);
+        // Xin dời: chưa trễ thì cộng vào hạn cũ, đã trễ thì tính từ hôm nay.
+        assert_eq!(Plan::shift(p.due(1).0, 0.0, 2), 2.0);
+        assert_eq!(Plan::shift(p.due(1).0, 6.0 * DAY, 1), 6.0);
+        assert_eq!(Plan { day0: 6.0 * DAY, ..p }.due(1).0, 8.0 * DAY - 1.0);
         assert_eq!(Plan::decode(&p.encode()), Some(p));
         assert_eq!(Plan::decode("1,1,0,5"), None);
         assert_eq!((next_step(1, 0), next_step(1, 0b1), next_step(1, 0b101), next_step(1, 0x3ff)), (Some(0), Some(1), Some(1), None));

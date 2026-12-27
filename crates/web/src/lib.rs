@@ -123,6 +123,8 @@ fn act(name: &str, arg: &str) {
         "kick" => admin::kick(arg),
         "detach" => { pack::detach(arg.parse().unwrap_or(1)); route::redraw(); }
         "plan" => plan::save_plan(),
+        "delay" => plan::delay(arg.parse().unwrap_or(1)),
+        "undelay" => plan::undelay(),
         "ics" => plan::calendar(),
         "notify" => plan::ask(),
         "pick" => view::pick(arg),

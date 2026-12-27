@@ -10,6 +10,8 @@ pub struct Word {
     pub ex: &'static str,
     pub ex_py: &'static str,
     pub ex_vi: &'static str,
+    /// Đoạn giải thích ngắn: cách dùng, chỗ dễ nhầm. Nằm ở `notes.txt`, cùng thứ tự với `words.txt`.
+    pub note: &'static str,
 }
 
 pub struct Lesson {
@@ -30,10 +32,11 @@ pub struct Book {
 
 pub fn book() -> &'static Book {
     static BOOK: OnceLock<Book> = OnceLock::new();
-    BOOK.get_or_init(|| parse(include_str!("../words.txt")))
+    BOOK.get_or_init(|| parse(include_str!("../words.txt"), include_str!("../notes.txt")))
 }
 
-fn parse(text: &'static str) -> Book {
+fn parse(text: &'static str, notes: &'static str) -> Book {
+    let mut notes = notes.lines().filter_map(|l| l.split_once('|'));
     let mut book = Book { words: Vec::with_capacity(980), lessons: Vec::with_capacity(48) };
     let mut volume = 0;
     for line in text.lines().map(str::trim_end).filter(|l| !l.is_empty()) {
@@ -47,7 +50,10 @@ fn parse(text: &'static str) -> Book {
             book.lessons.push(Lesson { book: volume, no, name, key, first: book.words.len(), len: 0 });
         } else {
             let lesson = book.lessons.len();
-            book.words.push(Word { lesson, zh: next(), py: next(), hv: next(), vi: next(), ex: next(), ex_py: next(), ex_vi: next() });
+            let zh = next();
+            // Lệch thứ tự thì bỏ trống, bài kiểm tra sẽ báo.
+            let note = notes.next().filter(|n| n.0 == zh).map_or("", |n| n.1.trim());
+            book.words.push(Word { lesson, zh, py: next(), hv: next(), vi: next(), ex: next(), ex_py: next(), ex_vi: next(), note });
             if let Some(l) = book.lessons.last_mut() {
                 l.len += 1;
             }
@@ -104,7 +110,7 @@ mod tests {
         assert!(b.lessons.iter().enumerate().all(|(i, l)| b.volume(l.book).start() + l.no == i + 2));
         assert_eq!(b.words.iter().map(|w| w.zh).collect::<HashSet<_>>().len(), 969);
         for w in &b.words {
-            for f in [w.zh, w.py, w.hv, w.vi, w.ex, w.ex_py, w.ex_vi] {
+            for f in [w.zh, w.py, w.hv, w.vi, w.ex, w.ex_py, w.ex_vi, w.note] {
                 assert!(!f.is_empty(), "{} thiếu trường", w.zh);
             }
         }

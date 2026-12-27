@@ -22,6 +22,19 @@ pub fn icon(name: &str) -> String {
 pub fn zh(t: &str) -> String {
     format!(r#"<span class="zh" lang="zh-CN">{t}</span>"#)
 }
+/// Bọc các cụm chữ Hán trong câu tiếng Việt để hiện đúng phông.
+pub fn mixed(t: &str) -> String {
+    let han = |c: char| ('\u{3400}'..='\u{9fff}').contains(&c);
+    let (mut out, mut run) = (String::new(), String::new());
+    for c in t.chars() {
+        // Dấu ba chấm giữa hai chữ Hán thuộc về mẫu câu.
+        if han(c) || (c == '…' && !run.is_empty()) { run.push(c); continue; }
+        if !run.is_empty() { out += &zh(&std::mem::take(&mut run)); }
+        out.push(c);
+    }
+    if !run.is_empty() { out += &zh(&run); }
+    out
+}
 pub fn tile(n: usize) -> String {
     format!("assets/scroll-{n:02}.webp")
 }
@@ -80,7 +93,7 @@ pub fn home() -> String {
             let step = steps(t.lesson)[t.step].name();
             let go = format!(r##"<a class="btn gold" href="#/bai/{}/buoc/{}">{} {}</a>"##, t.lesson, t.step + 1, if state::done(t.lesson) == 0 && l.no == 1 { "Bắt đầu học" } else { "Học tiếp" }, icon("next"));
             match t.due {
-                Some(d) => { let (text, bad) = plan::left(d); format!(r##"<h1><span>Bài {}:</span> <span>{step}</span></h1><p>{}. Làm xong bước này để kịp hạn.</p><p class="deadline {}"><b>{text}</b><span>{}: hết {}</span></p><div class="row">{go}{}</div>"##, l.no, l.name, if bad { "bad" } else { "" }, if steps(t.lesson)[t.step].is_homework() { "Hạn nộp bài tập" } else { "Hạn học xong bài" }, plan::day_name(d), if bad { r##"<a class="btn line" href="#/lich">Dời lịch</a>"##.to_string() } else { review }) }
+                Some(d) => { let (text, bad) = plan::left(d); format!(r##"<h1><span>Bài {}:</span> <span>{step}</span></h1><p>{}. Làm xong bước này để kịp hạn.</p><p class="deadline {}"><b>{text}</b><span>{}: hết {}</span></p><div class="row">{go}{}</div>"##, l.no, l.name, if bad { "bad" } else { "" }, if steps(t.lesson)[t.step].is_homework() { "Hạn nộp bài tập" } else { "Hạn học xong bài" }, plan::day_name(d), plan::delay_button("btn line") + if bad { "" } else { &review }) }
                 None => format!(r##"<h1><span>Học theo sách,</span> <span>mỗi bài thêm</span> <span>một đoạn màu</span></h1><p>Nghe, đọc, ngữ pháp, viết chữ, rồi làm bài tập. Đạt bài tập mới mở bài sau, tranh <em>Thiên Lý Giang Sơn</em> hiện màu tới đó.</p><div class="row"><a class="btn gold" href="#/lich">Đặt lịch học{}</a>{go2}</div>"##, icon("next"), go2 = go.replace("btn gold", "btn line")),
             }
         }
@@ -137,6 +150,11 @@ fn cell(w: &Word) -> String {
 pub fn cells<'a>(words: impl Iterator<Item = &'a Word>) -> String {
     words.map(cell).collect()
 }
+/// Kết quả tra: mỗi từ một dòng, có đoạn giải thích ngay bên dưới.
+fn entry(w: &Word) -> String {
+    format!(r#"<button class="cell entry" data-act="pick" data-arg="{0}" data-level="{1}" aria-pressed="false">{2}<span class="gloss"><b>{3}</b> <span class="py">{4}</span></span><span class="note">{5}</span></button>"#,
+        w.zh, state::progress(|p| p.level(w.zh)), zh(w.zh), w.vi, w.py, mixed(w.note))
+}
 const SHEET: &str = r#"<aside class="sheet" id="sheet" aria-live="polite"></aside>"#;
 
 /// Mở phần chi tiết của một từ.
@@ -150,10 +168,10 @@ pub fn pick(word: &str) {
     let level = state::progress(|p| p.0.get(w.zh).map(|r| r.level));
     let memory = match level { None => "Chưa học".into(), Some(0) => "Cần học lại".into(), Some(l) => format!("Mức nhớ {l}/{TOP}") };
     html("#sheet", &format!(r##"<button class="btn icon shut" data-act="shut" aria-label="Đóng">{}</button>
-      <div class="glyphs n{}">{glyphs}</div><h2>{}</h2><p class="read"><span>{}</span> {}</p>
+      <div class="glyphs n{}">{glyphs}</div><h2>{}</h2><p class="read"><span>{}</span> {}</p><p class="note">{}</p>
       <div class="row"><button class="btn main" data-act="say" data-arg="A{}">{}Nghe</button><a class="btn" href="#/bai/{}/viet/{}">{}Tập viết</a></div>
       <div class="eg"><p>{}<button class="btn icon" data-act="say" data-arg="A{}" aria-label="Nghe câu ví dụ">{}</button></p><p>{}</p><p>{}</p></div><p class="memory" data-level="{}">{memory}</p>"##,
-        icon("close"), chars.len(), w.vi, w.py, w.hv, w.zh, icon("sound"), w.lesson, encode(w.zh), icon("brush"),
+        icon("close"), chars.len(), w.vi, w.py, w.hv, mixed(w.note), w.zh, icon("sound"), w.lesson, encode(w.zh), icon("brush"),
         zh(w.ex), w.ex, icon("sound"), w.ex_py, w.ex_vi, level.unwrap_or(0)));
     class("#sheet", "open", true);
     pad::play_glyphs(".glyphs svg");
@@ -194,5 +212,8 @@ pub fn filter() {
     });
     head.append(&mut rest);
     text("#found", &if head.is_empty() { "Không có từ này trong HSK 1 tới 3. Thử gõ ngắn hơn.".into() } else { format!("{} từ", head.len()) });
-    html("#hits", &cells(head.into_iter().take(120)));
+    // Chưa gõ gì thì bày các từ như kệ sách; gõ rồi thì hiện kèm giải thích.
+    class("#hits", "list", !value.is_empty());
+    let shown = head.into_iter().take(if value.is_empty() { 120 } else { 40 });
+    html("#hits", &if value.is_empty() { cells(shown) } else { shown.map(entry).collect() });
 }
