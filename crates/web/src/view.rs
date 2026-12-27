@@ -36,7 +36,7 @@ pub fn wide() -> bool {
 
 pub fn header() {
     let r = route::current();
-    let here = match r { Route::Home => "home", Route::Lessons | Route::Lesson(_) | Route::Step(..) | Route::Mock(_) => "lessons", Route::Plan => "plan", Route::Books => "books", Route::Review => "review", Route::Search => "search", _ => "" };
+    let here = match r { Route::Home => "home", Route::Lessons | Route::Lesson(_) | Route::Step(..) | Route::Mock(_) => "lessons", Route::Plan => "plan", Route::Books => "books", Route::Admin => "admin", Route::Review => "review", Route::Search => "search", _ => "" };
     each("[data-nav]", |_, el| {
         let _ = if el.get_attribute("data-nav").as_deref() == Some(here) { el.set_attribute("aria-current", "page") } else { el.remove_attribute("aria-current") };
     });

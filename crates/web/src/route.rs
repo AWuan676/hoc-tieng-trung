@@ -1,5 +1,5 @@
 //! Địa chỉ trang và việc chuyển cảnh.
-use crate::{dom::*, home, learn, pack, pad, plan, study, view};
+use crate::{admin, dom::*, home, learn, pack, pad, plan, study, view};
 use hoc_core::words::book;
 use std::cell::RefCell;
 use wasm_bindgen::prelude::*;
@@ -16,6 +16,7 @@ pub enum Route {
     Mock(usize),
     Plan,
     Books,
+    Admin,
     Review,
     Search,
 }
@@ -38,6 +39,7 @@ fn read() -> Route {
         ("thi", Some(v), _) if v <= 3 => Route::Mock(v),
         ("lich", _, _) => Route::Plan,
         ("sach", _, _) => Route::Books,
+        ("quan-ly", _, _) => Route::Admin,
         ("bai", Some(n), _) => Route::Lesson(n),
         ("bai", None, _) => Route::Lessons,
         ("on-tap", _, _) if at(1) == "the" => Route::Cards(None),
@@ -88,6 +90,7 @@ fn show(from_study: bool) {
         Route::Search => "Tra từ".into(),
         Route::Plan => "Lịch học".into(),
         Route::Books => "Sách của tôi".into(),
+        Route::Admin => "Quản lý".into(),
         Route::Mock(v) => format!("Thi thử HSK {v}"),
         Route::Lesson(n) | Route::Cards(Some(n)) | Route::Write(n, _) | Route::Quiz(n) | Route::Step(n, _) => { let l = b.lesson(*n); format!("HSK {} bài {}: {}", l.book, l.no, l.name) }
     };
@@ -100,6 +103,7 @@ fn show(from_study: bool) {
         Route::Mock(v) => { html("#app", &learn::mock(*v)); learn::mounted(); }
         Route::Plan => html("#app", &plan::page()),
         Route::Books => html("#app", &view::books()),
+        Route::Admin => html("#app", &admin::page()),
         Route::Review => html("#app", &view::review()),
         Route::Search => { html("#app", &view::search()); view::filter(); }
         Route::Cards(n) => study::cards(*n),

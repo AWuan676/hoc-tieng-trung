@@ -1,4 +1,5 @@
 //! Trang học tiếng Trung HSK 1, chạy bằng WebAssembly.
+mod admin;
 mod cloud;
 mod config;
 mod dom;
@@ -59,6 +60,7 @@ fn start() {
     for name in ["play", "pause", "timeupdate", "ended"] { on(&d, name, true, move |e: Event| if inside(&e, "#voice") { learn::heard(name) }); }
     on(&d, "scroll", true, |e: Event| if inside(&e, "#strip") { home::scrolled() });
     on(&d, "keydown", false, |e: KeyboardEvent| {
+        if e.key() == "Enter" && inside(&e, "#invite") { return admin::invite(); }
         if e.ctrl_key() || e.meta_key() || e.alt_key() || inside(&e, "input,select") { return; }
         let k = e.key();
         if k == "Escape" { if let Some(m) = q("#account details[open]") { let _ = m.remove_attribute("open"); } class("#sheet", "open", false); }
@@ -117,6 +119,8 @@ fn act(name: &str, arg: &str) {
         "advance" => learn::go_on(),
         "leave" => learn::leave(),
         "upload" => pack::upload(),
+        "invite" => admin::invite(),
+        "kick" => admin::kick(arg),
         "detach" => { pack::detach(arg.parse().unwrap_or(1)); route::redraw(); }
         "plan" => plan::save_plan(),
         "ics" => plan::calendar(),

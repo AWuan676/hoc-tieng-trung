@@ -232,6 +232,7 @@ footer { padding:22px clamp(16px,3vw,36px); background:var(--blue-deep); color:v
 .dates { margin-top:44px; } .dates li { display:grid; grid-template-columns:5em 1.3fr 1.1fr 1.2fr auto; gap:14px; align-items:center; padding:13px 12px; border-bottom:1px solid var(--silk-line); } .dates .now { background:var(--silk-hi); border-radius:8px; }
 .mybooks { margin:30px 0; } .mybooks li { display:flex; align-items:center; gap:20px; min-height:72px; border-bottom:1px solid var(--silk-line); } .mybooks b { font:800 1.4rem var(--display); font-variant-numeric:lining-nums; } .mybooks span { flex:1; color:var(--ink-2); } .mybooks + .row + .hint { margin-top:18px; max-width:62ch; }
 
+.top nav .hidden { display:none; } .invite { margin:10px 0; } #invite { flex:1 1 260px; max-width:420px; min-height:48px; padding:8px 16px; font:inherit; color:var(--ink); background:var(--silk-hi); border:1px solid var(--silk-line); border-radius:6px; } #invite::placeholder { color:var(--ink-2); opacity:1; } .mybooks b { overflow-wrap:anywhere; } .stock { display:grid; gap:14px; justify-items:start; margin-top:48px; }
 ::view-transition-group(root) { animation-duration:.42s; } ::view-transition-old(root) { animation:leave .2s ease-in both; } ::view-transition-new(root) { animation:enter .42s var(--out) both; }
 @keyframes leave { to { opacity:0; } } @keyframes enter { from { opacity:0; transform:translateY(14px); } }
 

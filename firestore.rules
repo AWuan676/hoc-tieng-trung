@@ -2,7 +2,7 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     // Nhóm được mở kho sách: tài liệu config/members có `owner` (chủ kho) và `emails` (mọi người, gồm cả chủ).
-    // Sửa trong bảng điều khiển Firebase; không ai đọc hay ghi được từ trang web.
+    // Chủ kho thêm bớt người ở trang Quản lý; không đổi được chủ, tối đa 5 người.
     function group() {
       return get(/databases/$(database)/documents/config/members).data;
     }
@@ -16,6 +16,16 @@ service cloud.firestore {
       allow write: if request.auth != null && request.auth.uid == uid
         && request.resource.data.keys().hasOnly(['words'])
         && request.resource.data.words.size() <= 4000;
+    }
+
+    match /config/members {
+      allow get: if signedIn() && request.auth.token.email == resource.data.owner;
+      allow update: if signedIn() && request.auth.token.email == resource.data.owner
+        && request.resource.data.keys().hasOnly(['owner', 'emails'])
+        && request.resource.data.owner == resource.data.owner
+        && request.resource.data.emails is list
+        && request.resource.data.emails.size() <= 5
+        && resource.data.owner in request.resource.data.emails;
     }
 
     // Kho sách riêng: người trong nhóm mở được từng trang, chỉ chủ kho ghi được.

@@ -167,11 +167,13 @@ pub fn open_library() {
             }
         }
         if matches!(route::current(), Route::Step(..) | Route::Mock(_) | Route::Books) { route::redraw(); }
+        crate::admin::check();
     });
 }
 /// Đăng xuất thì đóng kho và xóa phần đã tải về từ kho.
 pub fn leave_library() {
     MEMBER.set(false);
+    crate::admin::forget();
     SHELVES.with_borrow_mut(|a| *a = [None, None, None]);
     spawn_local(async move {
         let _ = async {

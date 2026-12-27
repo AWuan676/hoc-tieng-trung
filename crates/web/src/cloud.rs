@@ -173,6 +173,22 @@ pub async fn library_get(id: &str) -> Result<JsValue, u16> {
     let token = bearer(&user).await.map_err(|e| e.0)?;
     request("GET", &format!("https://firestore.googleapis.com/v1/{}/library/{id}", documents()), "", None, Some(&token)).await.map_err(|e| e.0)
 }
+/// Danh sách người được mở kho. Chỉ chủ kho đọc và ghi được; người khác nhận 403.
+pub async fn members() -> Result<(String, Vec<String>), u16> {
+    let user = state::user().ok_or(401u16)?;
+    let token = bearer(&user).await.map_err(|e| e.0)?;
+    let d = request("GET", &format!("https://firestore.googleapis.com/v1/{}/config/members", documents()), "", None, Some(&token)).await.map_err(|e| e.0)?;
+    let list = get(&d, "fields/emails/arrayValue/values").map(|v| v.unchecked_into::<js_sys::Array>().iter().filter_map(|e| get_str(&e, "stringValue")).collect()).unwrap_or_default();
+    Ok((get_str(&d, "fields/owner/stringValue").unwrap_or_default(), list))
+}
+pub async fn set_members(emails: &[String]) -> Result<(), u16> {
+    let user = state::user().ok_or(401u16)?;
+    let token = bearer(&user).await.map_err(|e| e.0)?;
+    let values: Vec<String> = emails.iter().map(|e| format!(r#"{{"stringValue":{}}}"#, quote(e))).collect();
+    let body = format!(r#"{{"writes":[{{"update":{{"name":{},"fields":{{"emails":{{"arrayValue":{{"values":[{}]}}}}}}}},"updateMask":{{"fieldPaths":["emails"]}}}}]}}"#, quote(&format!("{}/config/members", documents())), values.join(","));
+    request("POST", &format!("https://firestore.googleapis.com/v1/{}:commit", documents()), "application/json", Some(&body), Some(&token)).await.map(|_| ()).map_err(|e| { web_sys_warn(&format!("thành viên {} {}", e.0, e.1)); e.0 })
+}
+
 /// Ghi nhiều tài liệu vào kho; mỗi mục là (tên, các trường dạng JSON của Firestore).
 pub async fn library_put(items: &[(String, String)]) -> Result<(), u16> {
     let user = state::user().ok_or(401u16)?;
