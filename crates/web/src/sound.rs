@@ -6,20 +6,9 @@ use wasm_bindgen::{JsCast, JsValue};
 use wasm_bindgen_futures::{JsFuture, spawn_local};
 use web_sys::{AudioBuffer, AudioContext, HtmlMediaElement, Response};
 
-/// Tên tiếng và độ to; các file gốc to nhỏ rất khác nhau.
-const FX: [(&str, f32); 9] = [("bam", 0.9), ("nhe", 0.35), ("lat", 0.45), ("dung", 0.2), ("sai", 0.22), ("xong", 0.7), ("tin", 0.4), ("kiem", 0.1), ("gian", 0.16)];
+/// Tên tiếng và độ to. Chỉ dùng tiếng cạch, click khô; người học không thích tiếng chuông ngân.
+const FX: [(&str, f32); 9] = [("bam", 0.5), ("nhe", 0.4), ("lat", 0.4), ("dung", 0.5), ("sai", 0.6), ("xong", 0.5), ("tin", 0.5), ("kiem", 0.08), ("gian", 0.7)];
 const TUNES: [(&str, &str); 5] = [("nhac1", "Khúc cổ truyền"), ("nhac2", "Tương tri"), ("nhac3", "Gợn sóng"), ("nhac4", "Sáo trúc và đàn tranh"), ("nhac5", "Trong rừng trúc")];
-/// Video do chính kênh của ca sĩ, hãng đĩa hay đài đăng; phát bằng trình phát của YouTube.
-const HOT: [(&str, &str, &str); 13] = [
-    ("OanYq6hfzJ8", "一眼万年", "Lâm Tuấn Kiệt"), ("MISqtaNt1vg", "愿与愁", "Lâm Tuấn Kiệt"), ("nnKQvDRAQ7c", "慢性病", "Châu Thâm, Tiết Chi Khiêm"), ("ML_WXeWqoLM", "One Last Run", "Mã Gia Kỳ"),
-    ("YacpC7sUXMM", "甲乙丙丁", "Lý Giai Vi"), ("MmYc8MOq1Lg", "天龙八部之宿敌", "Hứa Tung"), ("6XZ6ap8zrsg", "模特", "Lý Vinh Hạo"), ("U80QtTTLxRQ", "白日梦醒", "Trần Tiểu Xuân"), ("0MdNbLmuGsU", "谢谢一辈子", "Thành Long"),
-    ("XaN3kUz4KSw", "演员", "Tiết Chi Khiêm"), ("goeaas36-Vw", "失心", "Trương Chân Nguyên"), ("2eqgpUM4OSQ", "百年好合", "Từ Giai Oánh"), ("DYptgVvkVLQ", "晴天", "Châu Kiệt Luân"),
-];
-const HOT_FROM: &str = "Có mặt trên bảng xếp hạng QQ Music và KKBOX ngày 27 và 28/12/2026.";
-const CLASSIC: [(&str, &str, &str); 6] = [
-    ("bu7nU9Mhpyo", "告白气球", "Châu Kiệt Luân"), ("Z8Mqw0b9ADs", "青花瓷", "Châu Kiệt Luân"), ("T4SimnaiktU", "光年之外", "Đặng Tử Kỳ"),
-    ("2StwV7gdWpc", "在这座城市遗失了你", "Accusefive"), ("xoH29SM3e8I", "知否知否", "Úc Khả Duy, Hồ Hạ"), ("mz40F_p-2k8", "陈情令", "Nhạc phim Trần Tình Lệnh"),
-];
 #[derive(Clone)]
 struct Taste { fx: bool, volume: f64, /** Rỗng là tắt; `nhac1`…, `rieng`, hoặc `yt:<mã video>`. */ tune: String }
 thread_local! {
@@ -51,7 +40,7 @@ pub fn unlock() {
         let ctx = ctx.clone();
         spawn_local(async move {
             let _ = async {
-                let r: Response = JsFuture::from(win().fetch_with_str(&format!("sound/{name}.mp3"))).await?.unchecked_into();
+                let r: Response = JsFuture::from(win().fetch_with_str(&format!("sound/{name}.mp3?v=2"))).await?.unchecked_into();
                 let data: js_sys::ArrayBuffer = JsFuture::from(r.array_buffer()?).await?.unchecked_into();
                 let b: AudioBuffer = JsFuture::from(ctx.decode_audio_data(&data)?).await?.unchecked_into();
                 BANK.with_borrow_mut(|m| m.insert(name, b));
@@ -129,7 +118,7 @@ pub fn tune(name: &str) {
     bar();
     draw();
     if let Some(id) = name.strip_prefix("yt:") {
-        let list = id.starts_with("PL") || id.starts_with("OL") || id.starts_with("RD");
+        let list = is_list(id);
         html("#yt", &format!(r#"<iframe src="https://www.youtube-nocookie.com/embed/{}autoplay=1&enablejsapi=1&playsinline=1&rel=0" title="Nhạc trên YouTube" allow="autoplay; encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe><button class="btn icon" data-act="tune" data-arg="" aria-label="Tắt nhạc">{}</button>"#, if list { format!("videoseries?list={id}&") } else { format!("{id}?") }, icon("close")));
         class("#yt", "on", true);
         // Xin YouTube báo khi hết bài hay khi video không phát được.
@@ -149,16 +138,14 @@ fn start(src: &str) {
     if let Ok(p) = a.play() { spawn_local(async move { let _ = JsFuture::from(p).await; }); }
     watch();
 }
-/// Hết bài thì sang bài kế.
+/// Hết bài nhạc nền thì sang bài kế.
 pub fn ended() { skip(1); }
-/// Chuyển bài trong danh sách đang nghe; file riêng hay đường dẫn tự dán thì chuyển sang danh sách đang nổi.
+fn is_list(id: &str) -> bool { id.starts_with("PL") || id.starts_with("OL") }
+/// Chuyển bài: nhạc nền thì theo vòng, danh sách phát YouTube thì nhờ YouTube chuyển.
 pub fn skip(by: isize) {
     let now = taste().tune;
-    let go = |i: usize, n: usize| (i as isize + by).rem_euclid(n as isize) as usize;
-    if let Some(i) = TUNES.iter().position(|t| t.0 == now) { return tune(TUNES[go(i, TUNES.len())].0); }
-    let id = now.strip_prefix("yt:").unwrap_or("");
-    for list in [&HOT[..], &CLASSIC[..]] { if let Some(i) = list.iter().position(|h| h.0 == id) { return tune(&format!("yt:{}", list[go(i, list.len())].0)); } }
-    tune(&format!("yt:{}", HOT[0].0));
+    if let Some(i) = TUNES.iter().position(|t| t.0 == now) { return tune(TUNES[(i as isize + by).rem_euclid(TUNES.len() as isize) as usize].0); }
+    if now.starts_with("yt:") { youtube(if by > 0 { "nextVideo" } else { "previousVideo" }); }
 }
 pub fn pause() {
     let on = !PAUSED.get();
@@ -172,18 +159,21 @@ pub fn told(e: &web_sys::Event) {
     if get_str(e, "origin").is_none_or(|o| !o.starts_with("https://www.youtube")) { return; }
     let Some(v) = get_str(e, "data").and_then(|d| js_sys::JSON::parse(&d).ok()) else { return };
     let kind = get_str(&v, "event").unwrap_or_default();
-    if kind == "infoDelivery" && get(&v, "info/playerState").and_then(|x| x.as_f64()) == Some(0.0) { skip(1); }
-    if kind == "onError" { toast("YouTube không cho phát bài này ở đây, chuyển bài khác."); skip(1); }
+    if kind == "infoDelivery" && get(&v, "info/playerState").and_then(|x| x.as_f64()) == Some(0.0) && taste().tune.strip_prefix("yt:").is_some_and(|id| !is_list(id)) { youtube("playVideo"); }
+    if kind == "onError" { toast("YouTube không cho phát video này ngoài trang của họ. Dán link khác nhé."); tune(""); }
 }
 /// Thanh nhỏ trên đầu trang khi có nhạc: tên bài, lùi, dừng, chuyển, tắt.
 fn bar() {
     let t = taste().tune;
     let name = if let Some(x) = TUNES.iter().find(|x| x.0 == t) { x.1.to_string() } else if t == "rieng" { "Nhạc của bạn".into() }
-        else if let Some(id) = t.strip_prefix("yt:") { HOT.iter().chain(&CLASSIC).find(|h| h.0 == id).map_or("Nhạc từ YouTube".into(), |h| format!("{}<small>{}</small>", mixed(h.1), h.2)) } else { String::new() };
+        else if t.starts_with("yt:") { "Nhạc từ YouTube".into() } else { String::new() };
     let on = !name.is_empty() && (player().is_some_and(|a| get_str(&a, "src").is_some_and(|s| !s.is_empty())) || t.starts_with("yt:") || WATCH.get());
     if on {
         let b = |act: &str, arg: &str, i: &str, label: &str| format!(r#"<button class="btn icon" data-act="{act}" data-arg="{arg}" aria-label="{label}">{}</button>"#, icon(i));
-        html("#thanh-nhac", &format!(r#"<p role="status">{name}</p>{}{}{}<button class="btn" data-act="tune" data-arg="">Tắt nhạc</button>"#, b("skip", "-1", "prev", "Bài trước"), if PAUSED.get() { b("hold", "", "play", "Phát tiếp") } else { b("hold", "", "pause", "Tạm dừng") }, b("skip", "1", "skip", "Bài sau")));
+        // Một video lẻ thì không có bài trước, bài sau.
+        let many = TUNES.iter().any(|x| x.0 == t) || t.strip_prefix("yt:").is_some_and(is_list);
+        let (back, next) = if many { (b("skip", "-1", "prev", "Bài trước"), b("skip", "1", "skip", "Bài sau")) } else { Default::default() };
+        html("#thanh-nhac", &format!(r#"<p role="status">{name}</p>{back}{}{next}<button class="btn" data-act="tune" data-arg="">Tắt nhạc</button>"#, if PAUSED.get() { b("hold", "", "play", "Phát tiếp") } else { b("hold", "", "pause", "Tạm dừng") }));
     } else { html("#thanh-nhac", ""); }
     if let Some(d) = doc().body() { let had = d.class_list().contains("co-nhac"); let _ = d.class_list().toggle_with_force("co-nhac", on); if had != on { crate::desk::resized(); } }
 }
@@ -199,7 +189,7 @@ pub fn paste() {
     let clean = |t: &str| t.chars().take_while(|c| c.is_ascii_alphanumeric() || matches!(c, '-' | '_')).collect::<String>();
     let video = ["v=", "youtu.be/", "/shorts/", "/embed/", "/live/"].iter().find_map(|k| s.split_once(k).map(|x| clean(x.1))).filter(|v| v.len() == 11);
     let list = s.split_once("list=").map(|x| clean(x.1)).filter(|v| v.len() > 11 && (v.starts_with("PL") || v.starts_with("OL")));
-    match video.or(list) { Some(id) => tune(&format!("yt:{id}")), None => toast("Đường dẫn này không phải của YouTube. Chép đường dẫn của video rồi dán lại nhé.") }
+    match list.or(video) { Some(id) => tune(&format!("yt:{id}")), None => toast("Đường dẫn này không phải của YouTube. Chép đường dẫn của video rồi dán lại nhé.") }
 }
 
 // ---------- Bảng chọn ----------
@@ -212,12 +202,11 @@ fn draw() {
     let t = taste();
     let pick = |id: &str, label: &str| format!(r#"<button class="btn" data-act="tune" data-arg="{id}" aria-pressed="{}">{label}</button>"#, t.tune == id);
     let tunes: String = TUNES.iter().map(|x| pick(x.0, &mixed(x.1))).collect();
-    let hits = |list: &[(&str, &str, &str)]| -> String { list.iter().map(|h| format!(r#"<li><button data-act="tune" data-arg="yt:{}" aria-pressed="{}">{}<small>{}</small></button></li>"#, h.0, t.tune.strip_prefix("yt:") == Some(h.0), mixed(h.1), h.2)).collect() };
     html("#am-thanh", &format!(r##"<div class="am-dau"><h2>Âm thanh</h2><button class="btn icon" data-act="music" aria-label="Đóng">{}</button></div>
         <button class="gat" data-act="fx" role="switch" aria-checked="{}"><span>Tiếng khi bấm, đúng sai, lật trang</span><i></i></button>
         <label class="am-to">Độ to của nhạc<input type="range" id="am-luong" min="0" max="100" value="{:.0}"></label>
         <h3>Nhạc nền</h3><div class="am-bai">{}{tunes}{}<label class="btn">Chọn file của bạn<input type="file" id="am-file" accept="audio/*"></label></div>
-        <h3>Đang nổi nhất</h3><p class="hint">{HOT_FROM}</p><ul class="am-hit">{}</ul><h3>Nghe mãi không chán</h3><ul class="am-hit">{}</ul>
-        <div class="am-dan"><input id="yt-link" placeholder="Dán đường dẫn YouTube" aria-label="Đường dẫn YouTube" autocomplete="off"><button class="btn main" data-act="yt">Phát</button></div>
-        <p class="hint">Nhạc tự im khi bạn nghe bài hoặc thu giọng.</p>"##, icon("close"), t.fx, t.volume * 100.0, pick("", "Tắt nhạc"), if MINE.with_borrow(|m| m.is_some()) || t.tune == "rieng" { pick("rieng", "Nhạc của bạn") } else { String::new() }, hits(&HOT), hits(&CLASSIC)));
+        <h3>Nhạc từ YouTube</h3>
+        <div class="am-dan"><input id="yt-link" placeholder="Dán link video hoặc playlist" aria-label="Đường dẫn YouTube" autocomplete="off"><button class="btn main" data-act="yt">Phát</button></div>
+        <p class="hint">Nhạc tự im khi bạn nghe bài hoặc thu giọng.</p>"##, icon("close"), t.fx, t.volume * 100.0, pick("", "Tắt nhạc"), if MINE.with_borrow(|m| m.is_some()) || t.tune == "rieng" { pick("rieng", "Nhạc của bạn") } else { String::new() }));
 }
