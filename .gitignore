@@ -4,3 +4,7 @@ target/
 *.pdf
 *.hskbook
 *.zip
+crates/teacher/.dev.vars
+crates/teacher/.wrangler/
+crates/teacher/build/
+crates/teacher/wrangler.thu.toml

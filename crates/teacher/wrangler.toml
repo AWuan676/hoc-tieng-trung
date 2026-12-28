@@ -1,0 +1,22 @@
+name = "lao-su"
+main = "build/worker/shim.mjs"
+compatibility_date = "2026-12-01"
+
+[build]
+command = "worker-build --release"
+
+# Mỗi giờ thức dậy một lần, xem ai cần nhắc.
+[triggers]
+crons = ["0 * * * *"]
+
+[vars]
+SITE = "https://awuan676.github.io"
+PROJECT = "hoc-tieng-trung-9ea09"
+API_KEY = "AIzaSyAixefXYIFp0AY7lxykxH2JjkTZ30IJHUk"
+# Thử lần lượt; model đầu hết lượt thì sang model sau.
+MODELS = "gemini-3.5-flash-lite,gemini-3.1-flash-lite,gemini-3.8-flash"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "lao-su"
+database_id = "00000000-0000-0000-0000-000000000000"

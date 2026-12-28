@@ -48,3 +48,9 @@ Cấu hình nằm ở `crates/web/src/config.rs` (được phép công khai), qu
 - Nét chữ: [Hanzi Writer](https://hanziwriter.org) (MIT) là nguồn của cách chấm nét; dữ liệu từ Make Me a Hanzi (Arphic Public License, xem `web/strokes/ARPHICPL.txt`).
 - Phông: Alegreya, Alegreya Sans, LXGW WenKai (SIL OFL, xem `web/fonts/`).
 - Danh sách từ, tên điểm ngữ pháp và số trang theo bộ New HSK Course 1, 2, 3.
+
+## Lão sư
+
+`crates/teacher` là máy chủ nhỏ viết bằng Rust, chạy trên Cloudflare Workers (gói miễn phí). Mỗi giờ nó xem tiến trình của từng người, nhắn qua Zalo Bot khi tới giờ học hoặc trễ hạn, giao bài theo từ hay sai, và trả lời câu hỏi bằng Gemini. Hết lượt AI thì dùng lời nhắn soạn sẵn trong `crates/core/src/teacher.rs`.
+
+Chỉ người mở được kho sách mới dùng được. Tên và email không được lưu ở đây và không gửi cho AI. Ba khóa `ZALO_TOKEN`, `ZALO_SECRET`, `GEMINI_KEY` nằm trong phần bí mật của Cloudflare, không có trong repo.

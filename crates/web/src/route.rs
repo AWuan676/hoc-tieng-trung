@@ -1,5 +1,5 @@
 //! Địa chỉ trang và việc chuyển cảnh.
-use crate::{admin, dom::*, home, learn, pack, pad, plan, study, view};
+use crate::{admin, dom::*, home, learn, pack, pad, plan, study, teacher, view};
 use hoc_core::words::book;
 use std::cell::RefCell;
 use wasm_bindgen::prelude::*;
@@ -17,6 +17,7 @@ pub enum Route {
     Plan,
     Books,
     Admin,
+    Teacher,
     Review,
     Search,
 }
@@ -40,6 +41,7 @@ fn read() -> Route {
         ("lich", _, _) => Route::Plan,
         ("sach", _, _) => Route::Books,
         ("quan-ly", _, _) => Route::Admin,
+        ("lao-su", _, _) => Route::Teacher,
         ("bai", Some(n), _) => Route::Lesson(n),
         ("bai", None, _) => Route::Lessons,
         ("on-tap", _, _) if at(1) == "the" => Route::Cards(None),
@@ -86,7 +88,7 @@ fn show(from_study: bool) {
     let mode = match r { Route::Home => "home", Route::Cards(_) | Route::Quiz(_) => "focus", Route::Write(..) => "desk", Route::Step(..) | Route::Mock(_) => "learn", Route::Lesson(n) if pack::has(book().lesson(n).book) => "learn", _ => "page" };
     if let Some(b) = doc().body() { let _ = b.set_attribute("data-mode", mode);
         // Mỗi trang một sắc; trang của bài thì theo sắc của bài.
-        let pig = match r { Route::Lesson(n) | Route::Step(n, _) | Route::Write(n, _) | Route::Quiz(n) | Route::Cards(Some(n)) => view::pigment(n), Route::Lessons => 0, Route::Plan | Route::Mock(_) => 2, Route::Review | Route::Cards(None) => 3, Route::Books => 4, _ => 1 };
+        let pig = match r { Route::Lesson(n) | Route::Step(n, _) | Route::Write(n, _) | Route::Quiz(n) | Route::Cards(Some(n)) => view::pigment(n), Route::Lessons => 0, Route::Plan | Route::Mock(_) => 2, Route::Review | Route::Cards(None) => 3, Route::Books | Route::Teacher => 4, _ => 1 };
         let _ = b.set_attribute("data-pig", &pig.to_string());
     }
     let b = book();
@@ -98,6 +100,7 @@ fn show(from_study: bool) {
         Route::Plan => "Lịch học".into(),
         Route::Books => "Sách của tôi".into(),
         Route::Admin => "Quản lý".into(),
+        Route::Teacher => "Lão sư".into(),
         Route::Mock(v) => format!("Thi thử HSK {v}"),
         Route::Lesson(n) | Route::Cards(Some(n)) | Route::Write(n, _) | Route::Quiz(n) | Route::Step(n, _) => { let l = b.lesson(*n); format!("HSK {} bài {}: {}", l.book, l.no, l.name) }
     };
@@ -111,6 +114,7 @@ fn show(from_study: bool) {
         Route::Plan => html("#app", &plan::page()),
         Route::Books => html("#app", &view::books()),
         Route::Admin => html("#app", &admin::page()),
+        Route::Teacher => { html("#app", &teacher::page()); teacher::mounted(); }
         Route::Review => html("#app", &view::review()),
         Route::Search => { html("#app", &view::search()); view::filter(); }
         Route::Cards(n) => study::cards(*n),

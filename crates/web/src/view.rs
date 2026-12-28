@@ -63,7 +63,7 @@ pub fn wide() -> bool {
 
 pub fn header() {
     let r = route::current();
-    let here = match r { Route::Home => "home", Route::Lessons | Route::Lesson(_) | Route::Step(..) | Route::Mock(_) => "lessons", Route::Plan => "plan", Route::Books => "books", Route::Admin => "admin", Route::Review => "review", Route::Search => "search", _ => "" };
+    let here = match r { Route::Home => "home", Route::Lessons | Route::Lesson(_) | Route::Step(..) | Route::Mock(_) => "lessons", Route::Plan => "plan", Route::Books => "books", Route::Admin => "admin", Route::Teacher => "teacher", Route::Review => "review", Route::Search => "search", _ => "" };
     each("[data-nav]", |_, el| {
         let _ = if el.get_attribute("data-nav").as_deref() == Some(here) { el.set_attribute("aria-current", "page") } else { el.remove_attribute("aria-current") };
     });
@@ -125,10 +125,11 @@ pub fn home() -> String {
         let lazy = if i > 1 { r#"loading="lazy""# } else { "" };
         format!(r#"<div class="tile"><img class="ink" src="assets/ink-{i:02}.webp" alt="" draggable="false" {lazy}><img class="colour" src="{}" alt="" draggable="false" {lazy}><span class="mist"></span>{h}</div>"#, tile(i))
     }).collect();
+    let word = crate::teacher::latest().map(|t| { let short: String = t.chars().take(150).collect(); format!(r##"<a class="sifu-says" href="#/lao-su"><b>Lão sư nhắn</b><span>{}{}</span></a>"##, mixed(&escape(&short.replace("**", ""))), if t.chars().count() > 150 { "…" } else { "" }) }).unwrap_or_default();
     let map: String = vol.map(|n| { let l = b.lesson(n); format!(r#"<button data-act="jump" data-arg="{}" style="--i:{};--n:{count}" aria-label="Đến bài {}: {}"><span>{} {}</span></button>"#, l.no, l.no - 1, l.no, l.name, l.no, l.name) }).collect();
     format!(r##"<section class="home">
       <div class="strip" id="strip" tabindex="0" aria-label="Tranh cuộn {count} bài học HSK {v}">
-        <div class="intro"><div class="volumes" role="group" aria-label="Chọn quyển">{}</div>{intro}<p class="tally"><b>{done}</b> / {count} bài đã xong, <b>{}</b> từ đã nhớ</p></div>{tiles}
+        <div class="intro"><div class="volumes" role="group" aria-label="Chọn quyển">{}</div>{intro}{word}<p class="tally"><b>{done}</b> / {count} bài đã xong, <b>{}</b> từ đã nhớ</p></div>{tiles}
       </div>
       <nav class="map" aria-label="Bản đồ các bài">{map}<span id="lens"></span></nav></section>"##, volumes(v), state::total())
 }

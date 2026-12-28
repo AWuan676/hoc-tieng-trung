@@ -13,6 +13,7 @@ mod plan;
 mod route;
 mod state;
 mod study;
+mod teacher;
 mod view;
 
 use dom::*;
@@ -63,7 +64,8 @@ fn start() {
     on(&d, "scroll", true, |e: Event| if inside(&e, "#strip") { home::scrolled() });
     on(&d, "keydown", false, |e: KeyboardEvent| {
         if e.key() == "Enter" && inside(&e, "#invite") { return admin::invite(); }
-        if e.ctrl_key() || e.meta_key() || e.alt_key() || inside(&e, "input,select") { return; }
+        if e.key() == "Enter" && !e.shift_key() && !e.is_composing() && inside(&e, "#ask-sifu") { e.prevent_default(); return teacher::tell(); }
+        if e.ctrl_key() || e.meta_key() || e.alt_key() || inside(&e, "input,select,textarea") { return; }
         let k = e.key();
         if desk::key(&k) { return e.prevent_default(); }
         if k == "Escape" { if let Some(m) = q("#account details[open]") { let _ = m.remove_attribute("open"); } class("#sheet", "open", false); }
@@ -151,6 +153,8 @@ fn act(name: &str, arg: &str) {
         "advance" => learn::go_on(),
         "leave" => learn::leave(),
         "upload" => pack::upload(),
+        "tell" => teacher::tell(),
+        "do-task" => teacher::do_task(arg),
         "invite" => admin::invite(),
         "kick" => admin::kick(arg),
         "detach" => { pack::detach(arg.parse().unwrap_or(1)); route::redraw(); }

@@ -1,5 +1,5 @@
 //! Đăng nhập Google và đồng bộ tiến trình, gọi thẳng REST của Firebase (không tải SDK).
-use crate::{config::*, dom::*, state};
+use crate::{config::*, dom::*, state, teacher};
 use hoc_core::progress::Progress;
 use js_sys::{JSON, Object, Reflect, Uint8Array};
 use std::cell::{Cell, RefCell};
@@ -62,7 +62,7 @@ async fn request(method: &str, url: &str, kind: &str, body: Option<&str>, bearer
     if res.ok() { Ok(data) } else { Err(Fail(res.status(), get_str(&data, "error/message").unwrap_or_default())) }
 }
 
-fn quote(s: &str) -> String {
+pub fn quote(s: &str) -> String {
     JSON::stringify(&s.into()).map(String::from).unwrap_or_else(|_| "\"\"".into())
 }
 fn home_url() -> String {
@@ -189,6 +189,12 @@ pub async fn set_members(emails: &[String]) -> Result<(), u16> {
     request("POST", &format!("https://firestore.googleapis.com/v1/{}:commit", documents()), "application/json", Some(&body), Some(&token)).await.map(|_| ()).map_err(|e| { web_sys_warn(&format!("thành viên {} {}", e.0, e.1)); e.0 })
 }
 
+/// Gọi máy chủ của lão sư bằng phiên đăng nhập hiện tại.
+pub async fn teacher(base: &str, path: &str, body: &str) -> Result<JsValue, u16> {
+    let user = state::user().ok_or(401u16)?;
+    let token = bearer(&user).await.map_err(|e| e.0)?;
+    request("POST", &format!("{base}/{path}"), "application/json", Some(body), Some(&token)).await.map_err(|e| { web_sys_warn(&format!("lão sư {} {}", e.0, e.1)); e.0 })
+}
 /// Ghi nhiều tài liệu vào kho; mỗi mục là (tên, các trường dạng JSON của Firestore).
 pub async fn library_put(items: &[(String, String)]) -> Result<(), u16> {
     let user = state::user().ok_or(401u16)?;
@@ -238,6 +244,7 @@ pub fn sync() {
         if state::user().is_none_or(|u| u.uid != user.uid) { AGAIN.set(false); return sync(); }
         state::set_sync(match &result { Ok(()) => Sync::Saved, Err(Fail(401, _)) => Sync::Expired, Err(_) => Sync::Offline });
         if let Err(Fail(code, m)) = &result { web_sys_warn(&format!("đồng bộ {code} {m}")); }
+        if result.is_ok() { teacher::push(); }
         if AGAIN.replace(false) && result.is_ok() { sync(); }
     });
 }

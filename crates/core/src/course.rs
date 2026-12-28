@@ -131,7 +131,7 @@ impl Plan {
 pub enum Kind { HearWord, HearSentence, Meaning, Blank, Order, Reply }
 
 /// Một câu hỏi: `prompt` để đọc, `sound` để nghe, `answer` là vị trí đúng trong `options`.
-pub struct Task { pub kind: Kind, pub prompt: String, pub note: String, pub sound: Option<(char, String)>, pub options: Vec<String>, pub answer: usize }
+pub struct Task { pub kind: Kind, pub prompt: String, pub note: String, pub sound: Option<(char, String)>, pub options: Vec<String>, pub answer: usize, /** Từ mà câu này kiểm tra. */ pub word: &'static str }
 
 use crate::words::{Word, book, shuffle};
 
@@ -147,37 +147,42 @@ fn options(right: &str, pool: &mut Vec<&str>, n: usize, rand: &mut impl FnMut() 
     (out, at)
 }
 
-fn hear_word(w: &Word, all: &[&Word], r: &mut impl FnMut() -> f64) -> Task {
+fn hear_word(w: &'static Word, all: &[&Word], r: &mut impl FnMut() -> f64) -> Task {
     let mut pool: Vec<&str> = all.iter().map(|x| x.vi).collect();
     let (options, answer) = options(w.vi, &mut pool, 3, r);
-    Task { kind: Kind::HearWord, prompt: String::new(), note: format!("{} ({})", w.zh, w.py), sound: Some(('A', w.zh.into())), options, answer }
+    Task { kind: Kind::HearWord, prompt: String::new(), note: format!("{} ({})", w.zh, w.py), sound: Some(('A', w.zh.into())), options, answer, word: w.zh }
 }
-fn hear_sentence(w: &Word, all: &[&Word], r: &mut impl FnMut() -> f64) -> Task {
+fn hear_sentence(w: &'static Word, all: &[&Word], r: &mut impl FnMut() -> f64) -> Task {
     let mut pool: Vec<&str> = all.iter().map(|x| x.ex_vi).collect();
     let (options, answer) = options(w.ex_vi, &mut pool, 3, r);
-    Task { kind: Kind::HearSentence, prompt: String::new(), note: format!("{} {}", w.ex, w.ex_py), sound: Some(('A', w.ex.into())), options, answer }
+    Task { kind: Kind::HearSentence, prompt: String::new(), note: format!("{} {}", w.ex, w.ex_py), sound: Some(('A', w.ex.into())), options, answer, word: w.zh }
 }
-fn meaning(w: &Word, all: &[&Word], r: &mut impl FnMut() -> f64) -> Task {
+fn meaning(w: &'static Word, all: &[&Word], r: &mut impl FnMut() -> f64) -> Task {
     let mut pool: Vec<&str> = all.iter().map(|x| x.zh).filter(|z| all.iter().all(|x| x.zh != *z || x.vi != w.vi)).collect();
     let (options, answer) = options(w.zh, &mut pool, 4, r);
-    Task { kind: Kind::Meaning, prompt: w.vi.into(), note: format!("{} ({})", w.zh, w.py), sound: None, options, answer }
+    Task { kind: Kind::Meaning, prompt: w.vi.into(), note: format!("{} ({})", w.zh, w.py), sound: None, options, answer, word: w.zh }
 }
-fn blank(w: &Word, all: &[&Word], r: &mut impl FnMut() -> f64) -> Option<Task> {
+fn blank(w: &'static Word, all: &[&Word], r: &mut impl FnMut() -> f64) -> Option<Task> {
     let cut = w.ex.find(w.zh)?;
     let prompt = format!("{}____{}", &w.ex[..cut], &w.ex[cut + w.zh.len()..]);
     // Không cho đáp án nhiễu nằm sẵn trong câu, hoặc chứa nhau với đáp án đúng.
     let mut pool: Vec<&str> = all.iter().map(|x| x.zh).filter(|z| !w.ex.contains(z) && !z.contains(w.zh)).collect();
     let (options, answer) = options(w.zh, &mut pool, 4, r);
-    Some(Task { kind: Kind::Blank, prompt, note: w.ex_vi.into(), sound: None, options, answer })
+    Some(Task { kind: Kind::Blank, prompt, note: w.ex_vi.into(), sound: None, options, answer, word: w.zh })
 }
 
 /// Bài sắp xếp câu: các mảnh theo thứ tự đúng nằm trong `options`; người học phải xếp lại.
+pub fn order_of(l: &Line) -> Option<Task> { order(l) }
+/// Một câu hỏi cho đúng từ `w`; `all` là các từ làm đáp án nhiễu.
+pub fn single(kind: Kind, w: &'static Word, all: &[&Word], r: &mut impl FnMut() -> f64) -> Option<Task> {
+    match kind { Kind::HearWord => Some(hear_word(w, all, r)), Kind::HearSentence => Some(hear_sentence(w, all, r)), Kind::Meaning => Some(meaning(w, all, r)), Kind::Blank => blank(w, all, r), _ => None }
+}
 fn order(l: &Line) -> Option<Task> {
     let mut parts = pieces(l.zh, l.py)?;
     if !(3..=8).contains(&parts.len()) { return None; }
     let tail = l.zh.chars().last().filter(|c| "。！？".contains(*c)).map(String::from).unwrap_or_default();
     parts.retain(|p| !p.is_empty());
-    Some(Task { kind: Kind::Order, prompt: tail, note: l.vi.into(), sound: Some((l.who, l.zh.into())), options: parts, answer: 0 })
+    Some(Task { kind: Kind::Order, prompt: tail, note: l.vi.into(), sound: Some((l.who, l.zh.into())), options: parts, answer: 0, word: "" })
 }
 
 /// Cắt câu chữ Hán theo ranh giới từ của phiên âm. `None` nếu câu có dấu ngắt giữa hoặc số âm tiết không khớp.
@@ -232,7 +237,7 @@ pub fn homework(n: usize, mut rand: impl FnMut() -> f64) -> Vec<Task> {
 }
 
 fn build(lessons: &[usize], mix: &[(Kind, usize)], size: usize, r: &mut impl FnMut() -> f64) -> Vec<Task> {
-    let all: Vec<&Word> = lessons.iter().flat_map(|n| book().of(*n)).collect();
+    let all: Vec<&'static Word> = lessons.iter().flat_map(|n| book().of(*n)).collect();
     let lines: Vec<&Line> = lessons.iter().flat_map(|n| &units()[n - 1].texts).flat_map(|t| &t.lines).collect();
     let mut deck = all.clone();
     shuffle(&mut deck, &mut *r);
@@ -255,7 +260,7 @@ fn build(lessons: &[usize], mix: &[(Kind, usize)], size: usize, r: &mut impl FnM
                     let mut pool: Vec<&str> = lines.iter().map(|l| l.zh).filter(|z| !z.ends_with('？') && *z != q.zh).collect();
                     pool.retain(|z| !pairs.iter().any(|(q2, a2)| q2.zh == q.zh && a2.zh == *z));
                     let (options, answer) = options(a.zh, &mut pool, 3, r);
-                    made.push(Task { kind: Kind::Reply, prompt: q.zh.into(), note: format!("{} {}", q.vi, a.vi), sound: Some((q.who, q.zh.into())), options, answer });
+                    made.push(Task { kind: Kind::Reply, prompt: q.zh.into(), note: format!("{} {}", q.vi, a.vi), sound: Some((q.who, q.zh.into())), options, answer, word: "" });
                 }
             }
             _ => for _ in 0..deck.len() * 2 {

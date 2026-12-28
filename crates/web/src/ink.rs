@@ -1,7 +1,7 @@
 //! Lớp chữ nằm trên ảnh trang sách: bấm một từ thì ra thẻ, tô một đoạn thì hỏi được.
 //! Dữ liệu là tài liệu `y{s|b}{trang}` trong kho sách. Dòng chữ: `y0 y1|x0 x1 x2 …|chữ` (phần vạn bề ngang, bề cao);
 //! `@bài x0 y0 x1 y1` là chỗ có biểu tượng loa; `>bài giây giây x0 y0 x1 y1` là một dòng và khoảng được đọc trong băng.
-use crate::{desk, dom::*, learn, pack, state, view::{self, icon, mixed, toned, zh}};
+use crate::{desk, dom::*, learn, pack, state, teacher, view::{self, icon, mixed, toned, zh}};
 use hoc_core::words::{Word, book};
 use std::{cell::{Cell, RefCell}, collections::HashMap};
 use wasm_bindgen::JsCast;
@@ -232,15 +232,20 @@ fn explain() {
     let known = book().words.iter().find(|w| whole.chars().count() > 2 && bare(w.ex) == whole).map(|w| format!(r#"<p class="py">{}</p><p>{}</p>"#, w.ex_py, w.ex_vi)).unwrap_or_default();
     panel(&format!(r#"<p class="passage">{}<button class="btn icon" data-act="aloud" aria-label="Đọc đoạn này">{}</button></p>{known}<ul class="gist">{rows}</ul>{}
         <div class="question-box"><label for="wonder">Bạn chưa hiểu chỗ nào?</label><input id="wonder" autocomplete="off" placeholder="Để trống thì hỏi nghĩa và ngữ pháp cả đoạn"></div>
-        <div class="row"><button class="btn main" data-act="ask-ai" data-arg="claude">Hỏi Claude</button><button class="btn" data-act="ask-ai" data-arg="chatgpt">Hỏi ChatGPT</button><button class="btn" data-act="ask-ai" data-arg="copy">Chép câu hỏi</button></div>"#,
+        <div class="row" id="ask-row">{}<button class="btn" data-act="ask-ai" data-arg="claude">Hỏi Claude</button><button class="btn" data-act="ask-ai" data-arg="chatgpt">Hỏi ChatGPT</button><button class="btn" data-act="ask-ai" data-arg="copy">Chép câu hỏi</button></div>"#,
         if chars.is_empty() { escape(&t) } else { zh(&escape(&t)) }, icon("sound"),
-        if unknown.is_empty() { String::new() } else { format!(r#"<p class="hint">Chưa có trong từ vựng HSK 1 tới 3: {}</p>"#, zh(&unknown.chars().map(String::from).collect::<Vec<_>>().join(" "))) }));
+        if unknown.is_empty() { String::new() } else { format!(r#"<p class="hint">Chưa có trong từ vựng HSK 1 tới 3: {}</p>"#, zh(&unknown.chars().map(String::from).collect::<Vec<_>>().join(" "))) },
+        if teacher::here() { r#"<button class="btn main" data-act="ask-ai" data-arg="teacher">Hỏi lão sư</button>"# } else { "" }));
 }
 pub fn aloud() { crate::speak_aloud(&PICKED.with_borrow(|t| t.clone())); }
 /// Mở trợ lý ở tab mới với câu hỏi soạn sẵn; người học tự bấm gửi.
 pub fn ask(who: &str) {
     let t = PICKED.with_borrow(|t| t.trim().to_string());
     let more = q("#wonder").and_then(|e| get_str(&e, "value")).map(|s| s.trim().to_string()).unwrap_or_default();
+    if who == "teacher" {
+        html("#ask-row", r#"<p class="hint" role="status">Thầy đang nghĩ</p>"#);
+        return teacher::ask(format!("Trong sách có đoạn: 「{t}」\n{}", if more.is_empty() { "Thầy dịch và giải thích ngữ pháp giúp em." } else { &more }), |r| html("#ask-row", &r.map_or(r#"<p class="hint">Chưa hỏi được thầy. Kiểm tra mạng rồi thử lại.</p>"#.into(), |r| teacher::answer_html(&r))));
+    }
     let mut said = format!("Mình là người Việt đang học tiếng Trung HSK {}. Trong sách có đoạn này:\n\n「{t}」\n\n", state::volume());
     said += if more.is_empty() { "Hãy dịch sang tiếng Việt, ghi pinyin, giải thích từng từ và ngữ pháp thật dễ hiểu, rồi cho mình 2 câu ví dụ tương tự." } else { &more };
     let base = match who { "claude" => "https://claude.ai/new?q=", "chatgpt" => "https://chatgpt.com/?q=", _ => {

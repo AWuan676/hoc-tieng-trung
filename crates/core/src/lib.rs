@@ -2,4 +2,5 @@
 pub mod course;
 pub mod progress;
 pub mod stroke;
+pub mod teacher;
 pub mod words;

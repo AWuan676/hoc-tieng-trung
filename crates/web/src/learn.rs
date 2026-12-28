@@ -544,7 +544,7 @@ pub fn mock(v: usize) -> String {
 
 // ---------- Bài luyện và bài chấm điểm ----------
 #[derive(Default)]
-struct Run { lesson: usize, graded: bool, tasks: Vec<Task>, at: usize, wrong: Vec<usize>, picked: Vec<usize>, shown: Vec<usize>, answered: bool }
+struct Run { task: Option<String>, lesson: usize, graded: bool, tasks: Vec<Task>, at: usize, wrong: Vec<usize>, picked: Vec<usize>, shown: Vec<usize>, answered: bool }
 thread_local!(static R: RefCell<Run> = RefCell::default());
 
 fn drill(n: usize) -> String {
@@ -557,13 +557,22 @@ fn homework_intro(n: usize) -> String {
     format!(r#"<h1>Bài tập chấm điểm</h1><p class="lead">{count} câu theo dạng đề HSK: nghe chọn nghĩa, nghe câu, điền từ, chọn câu đáp, xếp câu.{}</p><p>Đúng từ {} câu trở lên là đạt và mở bài tiếp theo. Chưa đạt thì làm lại, mỗi lần đề khác nhau.</p>{best}<div class="row"><button class="btn gold" data-act="run" data-arg="{n}.1">{}Làm bài</button></div>"#,
         if course::is_review(n) { " Bài này tổng kết cả ba bài vừa học." } else { "" }, (count as f64 * course::PASS).ceil(), icon("quiz"))
 }
+/// Bài lão sư giao.
+pub fn start_task(id: &str, words: &[&'static Word]) {
+    stop();
+    R.with_borrow_mut(|r| *r = Run { task: Some(id.into()), tasks: hoc_core::teacher::exercise(words, random), ..Default::default() });
+    open_run(None);
+}
 pub fn start(arg: &str) {
     let Some((n, graded)) = arg.split_once('.').and_then(|(a, b)| Some((a.parse::<usize>().ok()?, b == "1"))) else { return };
     stop();
     let tasks = if graded { homework(n, random) } else { practice(n, random) };
     R.with_borrow_mut(|r| *r = Run { lesson: n, graded, tasks, ..Default::default() });
+    open_run(Some(n));
+}
+fn open_run(n: Option<usize>) {
     if let Some(b) = doc().body() { let _ = b.set_attribute("data-mode", "focus"); }
-    html("#app", &study::frame_html(Some(n), ""));
+    html("#app", &study::frame_html(n, ""));
     // Nút thoát quay về đúng bước đang làm.
     if let Some(a) = q(".focus .bar a") { let _ = a.set_attribute("data-act", "leave"); let _ = a.remove_attribute("href"); let _ = a.set_attribute("role", "button"); let _ = a.set_attribute("tabindex", "0"); }
     ask();
@@ -628,6 +637,8 @@ pub fn mark(pick: Option<usize>) {
         };
         let out = (ok, right, t.note.clone(), t.sound.clone(), t.kind);
         r.answered = true;
+        let word = t.word;
+        after(0, move || state::answered(word, ok));
         if !ok { let at = r.at; r.wrong.push(at); }
         Some(out)
     }) else { return };
@@ -647,6 +658,7 @@ pub fn next() {
     if R.with_borrow_mut(|r| { if r.answered { r.at += 1; } r.answered }) { ask(); }
 }
 fn result() {
+    if let Some(id) = R.with_borrow(|r| r.task.clone()) { return handed_in(&id); }
     let (n, graded, size, good, wrong) = R.with_borrow(|r| {
         let w: String = r.wrong.iter().map(|i| { let t = &r.tasks[*i]; let right = if t.kind == Kind::Order { t.options.concat() + &t.prompt } else { t.options[t.answer].clone() }; let han = !matches!(t.kind, Kind::HearWord | Kind::HearSentence); format!("<li><div>{}<small>{}</small></div></li>", if han { zh(&right) } else { right }, t.note) }).collect();
         (r.lesson, r.graded, r.tasks.len(), r.tasks.len() - r.wrong.len(), w)
@@ -664,6 +676,17 @@ fn result() {
     html("#stage", &format!(r#"<div class="end"><h1>{title}</h1><p>{line}</p>{}<div class="row">{}{again}</div></div>"#,
         if wrong.is_empty() { String::new() } else { format!(r#"<ul class="missed wide">{wrong}</ul>"#) }, if pass { format!(r#"<button class="btn gold" data-act="advance">Tiếp tục{}</button>"#, icon("next")) } else { String::new() }));
 }
+fn handed_in(id: &str) {
+    let (size, wrong) = R.with_borrow(|r| (r.tasks.len(), r.wrong.iter().map(|i| r.tasks[*i].word.to_string()).collect::<Vec<_>>()));
+    let good = size - wrong.len();
+    let mut missed = wrong;
+    missed.sort();
+    missed.dedup();
+    crate::teacher::hand_in(id, good, size, &missed);
+    let list: String = missed.iter().filter_map(|w| book().find(w)).map(|w| format!("<li><div>{}<small>{} {}</small></div></li>", zh(w.zh), w.py, w.vi)).collect();
+    html("#stage", &format!(r##"<div class="end"><h1>Đúng {good} trên {size} câu</h1><p>{}</p>{}<div class="row"><a class="btn gold" href="#/lao-su" data-act="leave">Về chỗ lão sư{}</a></div></div>"##,
+        if missed.is_empty() { "Không sai câu nào. Đã nộp cho thầy." } else { "Đã nộp cho thầy. Những từ cần xem lại:" }, if list.is_empty() { String::new() } else { format!(r#"<ul class="missed wide">{list}</ul>"#) }, icon("next")));
+}
 /// Rời bài đang làm, về trang của bước.
 pub fn leave() { route::redraw(); }
 pub fn go_on() {
@@ -673,7 +696,7 @@ pub fn go_on() {
     if win().location().hash().unwrap_or_default() == before { route::redraw(); }
 }
 pub fn key(k: &str) -> bool {
-    if q(".ask-box").is_none() || !matches!(route::current(), Route::Step(..)) { return false; }
+    if q(".ask-box").is_none() || !matches!(route::current(), Route::Step(..) | Route::Teacher) { return false; }
     match k.parse::<usize>() { Ok(i) if i >= 1 && R.with_borrow(|r| r.tasks.get(r.at).is_some_and(|t| t.kind != Kind::Order && i <= t.options.len())) => { mark(Some(i - 1)); true } _ => false }
 }
 
