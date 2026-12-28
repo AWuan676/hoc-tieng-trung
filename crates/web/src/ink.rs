@@ -159,6 +159,7 @@ pub fn know(arg: &str) {
     let mut c = arg.chars();
     let yes = c.next() == Some('1');
     state::mark(c.as_str(), yes);
+    crate::sound::fx(if yes { "dung" } else { "lat" });
     toast(if yes { "Đã ghi là nhớ. Từ này sẽ quay lại đúng lúc sắp quên." } else { "Đã đưa vào mục Ôn tập." });
     view::header();
     close();

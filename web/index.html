@@ -13,6 +13,7 @@
 <link rel="stylesheet" href="style.css?v=__V__">
 </head>
 <body data-mode="home" data-pig="1">
+<div id="thanh-nhac" aria-label="Nhạc đang phát"></div>
 <header class="top">
   <a class="brand" href="#/"><span class="seal" lang="zh-CN" aria-hidden="true">学</span><span>Học tiếng Tung Quổ Rẩn</span></a>
   <nav aria-label="Chính">
@@ -24,11 +25,13 @@
     <a href="#/sach" data-nav="books">Sách</a>
     <a href="#/quan-ly" data-nav="admin" class="hidden">Quản lý</a>
   </nav>
+  <button class="btn line icon nut-nhac" data-act="music" aria-label="Âm thanh và nhạc nền"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l10-2v11.500M9 18a2.500 2.500 0 1 1-5 0 2.500 2.500 0 0 1 5 0zM19 15.500a2.500 2.500 0 1 1-5 0 2.500 2.500 0 0 1 5 0z"/></svg></button>
   <div id="account"></div>
 </header>
 <main id="app" tabindex="-1"><p class="boot" role="status">Đang mở tranh</p></main>
 <footer><p>Tranh: Thiên Lý Giang Sơn đồ, Vương Hy Mạnh, năm 1113, Bảo tàng Cố Cung Bắc Kinh.</p></footer>
-<audio id="voice" preload="metadata"></audio><audio id="clip" preload="none"></audio>
+<audio id="voice" preload="metadata"></audio><audio id="clip" preload="none"></audio><audio id="nhac" preload="none"></audio>
+<div id="yt"></div><aside id="am-thanh" aria-label="Âm thanh và nhạc nền"></aside>
 <section id="khung" aria-label="Trò chuyện với Lão Gà Khô"></section>
 <div id="lao" class="hidden"><button id="lao-loi" data-act="lao" aria-live="polite"></button><button id="lao-nguoi" data-act="lao" aria-label="Lão Gà Khô, mở khung chat"><span id="lao-hinh"></span><b id="lao-so"></b></button></div>
 <aside id="nghe" aria-label="Chấm phát âm"></aside>

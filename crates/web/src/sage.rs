@@ -15,6 +15,7 @@ thread_local! {
     /// Lần đi, lần nói gần nhất; việc hẹn giờ của lần cũ thì bỏ.
     static TRIP: Cell<u32> = const { Cell::new(0) };
     static WORD: Cell<u32> = const { Cell::new(0) };
+    static WHOOSH: Cell<f64> = const { Cell::new(0.0) };
     static QUIP: Cell<f64> = const { Cell::new(0.0) };
     static MOOD: RefCell<String> = const { RefCell::new(String::new()) };
 }
@@ -34,7 +35,7 @@ fn home_spot() -> (f64, f64) {
     let (w, _) = screen();
     if teacher::is_open() { return if small() { (w - size() - 12.0, qh("#khung").map_or(0.0, |e| e.offset_height() as f64) - 6.0) } else { (w - 24.0 - 372.0 - size(), 8.0) }; }
     // Trong sách, góc dưới bên trái là chỗ ít chữ nhất.
-    if studying() { return (if small() { -size() * 0.3 } else { 10.0 }, floor()); }
+    if studying() { return (if small() { -size() * 0.3 } else if q("#yt.on").is_some() { 270.0 } else { 10.0 }, floor()); }
     (w - size() - 28.0, floor())
 }
 
@@ -68,6 +69,7 @@ pub fn fly(x: f64, y: f64) {
     let speed = if MOOD.with_borrow(|m| m == "angry") { 330.0 } else { 170.0 };
     let time = if calm() { 0.0 } else { (far / speed).clamp(0.7, if teacher::is_open() { 0.9 } else { 5.5 }) };
     let _ = el.style().set_property("--time", &format!("{time:.2}s"));
+    if far > 260.0 && !calm() && now() - WHOOSH.get() > 8000.0 { WHOOSH.set(now()); crate::sound::fx("kiem"); }
     class("#lao", "left", x < a);
     class("#lao", "fly", true);
     put(x, y);

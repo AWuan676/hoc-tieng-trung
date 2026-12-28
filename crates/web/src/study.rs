@@ -19,8 +19,8 @@ thread_local! {
 
 pub fn frame_html(lesson: Option<usize>, inner: &str) -> String {
     let back = lesson.map_or("#/on-tap".into(), |n| format!("#/bai/{n}"));
-    format!(r##"<section class="focus"><img class="focus-bg" src="{}" alt=""><div class="bar"><a class="btn icon" href="{back}" aria-label="Thoát">{}</a><div class="track"><i id="fill"></i></div><span id="count"></span></div><div id="stage">{inner}</div></section>"##,
-        tile(lesson.map_or(5, view::tile_of)), icon("close"))
+    format!(r##"<section class="focus"><img class="focus-bg" src="{}" alt=""><div class="bar"><a class="btn icon" href="{back}" aria-label="Thoát">{}</a><div class="track"><i id="fill"></i></div><span id="count"></span>{}</div><div id="stage">{inner}</div></section>"##,
+        tile(lesson.map_or(5, view::tile_of)), icon("close"), crate::sound::button())
 }
 pub fn meter(done: usize, size: usize) {
     if let Some(el) = qh("#fill") { var(&el, "--f", if size == 0 { 1.0 } else { done as f64 / size as f64 }); }
@@ -83,6 +83,7 @@ pub fn answer(ok: bool) {
     });
     let Some(w) = w else { return };
     state::mark(w.zh, ok);
+    crate::sound::fx(if ok { "dung" } else { "lat" });
     class("#card", if ok { "gone-right" } else { "gone-left" }, true);
     after(if calm() { 0 } else { 260 }, || if matches!(route::current(), Route::Cards(_)) && q("#card").is_some() { class(".focus", "is-back", false); card(); });
 }
@@ -151,6 +152,7 @@ pub fn choose(pick: &str) {
         Some((w, e.at + 1 == e.words.len()))
     }) else { return };
     let ok = w.zh == pick;
+    crate::sound::fx(if ok { "dung" } else { "sai" });
     each(".opt", |_, el| {
         let arg = el.get_attribute("data-arg").unwrap_or_default();
         let c = if arg == w.zh { "opt right" } else if arg == pick { "opt wrong" } else { "opt dim" };

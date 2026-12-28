@@ -20,6 +20,7 @@ fn listen(lang: &str, live: impl Fn(&str) + 'static, done: impl FnOnce(Result<Ve
     let Ok(rec) = js_sys::Reflect::construct(&make, &js_sys::Array::new()) else { return done(Err("Chưa mở được micro.".into())) };
     // Tắt loa trước, kẻo micro nghe luôn giọng mẫu.
     learn::silence();
+    crate::sound::mic(true);
     let set = |k: &str, v: JsValue| { let _ = js_sys::Reflect::set(&rec, &k.into(), &v); };
     set("lang", lang.into());
     set("interimResults", true.into());
@@ -57,6 +58,7 @@ fn listen(lang: &str, live: impl Fn(&str) + 'static, done: impl FnOnce(Result<Ve
         let _alive = keep.take();
         if TURN.get() != id { return; }
         LIVE.take();
+        crate::sound::mic(false);
         let Some(done) = end.take() else { return };
         let heard = got.take();
         done(if heard.iter().any(|h| !h.trim().is_empty()) { Ok(heard) } else { Err(bad.take().unwrap_or_else(|| "Chưa nghe thấy gì. Lại gần micro và đọc to hơn nhé.".into())) });
@@ -72,7 +74,7 @@ pub fn finish() { LIVE.with_borrow(|l| if let Some(r) = l { if let Some(f) = met
 /// Bỏ hẳn lần nghe này.
 pub fn stop() {
     TURN.with(|t| t.set(t.get() + 1));
-    if let Some(r) = LIVE.take() { if let Some(f) = method(&r, "abort") { let _ = f.call0(&r); } }
+    if let Some(r) = LIVE.take() { crate::sound::mic(false); if let Some(f) = method(&r, "abort") { let _ = f.call0(&r); } }
 }
 pub fn close() { stop(); class("#nghe", "open", false); dictating(false); }
 
@@ -102,6 +104,7 @@ pub fn read(text: &str) {
         show(&format!(r#"<div class="nghe-head"><b class="nghe-diem {}">{}</b><div><h2>{word}</h2><p>Máy nghe thành: {}</p></div></div><div class="nghe-cau">{}</div>{sound}<ul class="nghe-notes">{notes}</ul>
             <div class="row"><button class="btn main" data-act="read" data-arg="{t}">{}Đọc lại</button><button class="btn" data-act="say" data-arg="A{t}">{}Nghe mẫu</button></div>"#,
             if r.score >= 75 { "ok" } else if r.score >= 50 { "tone" } else { "off" }, r.score, zh(&escape(&r.heard)), zh(&chars), icon("mic"), icon("sound")));
+        crate::sound::fx(if r.score >= 75 { "dung" } else { "sai" });
         sage::play(if r.score >= 75 { "glad" } else { "nod" }, 1600);
     });
     if LIVE.with_borrow(|l| l.is_some()) { waiting(&zh(&escape(&text)), "Đọc to câu trên. Máy đang nghe tiếng Trung."); }
@@ -114,6 +117,7 @@ pub fn meaning(word: &str) {
         let ok = speech::meaning(w.vi, &heard);
         show(&format!(r#"<div class="nghe-head"><b class="nghe-diem {}">{}</b><div><h2>{}</h2><p>Máy nghe: {}</p></div></div><p class="nghe-nghia">{} <b>{}</b></p><div class="row"><button class="btn main" data-act="mean" data-arg="{}">{}Nói lại</button></div>"#,
             if ok { "ok" } else { "tone" }, icon(if ok { "check" } else { "again" }), if ok { "Đúng nghĩa" } else { "Chưa khớp nghĩa trong sách" }, escape(&heard[0]), zh(w.zh), w.vi, w.zh, icon("mic")));
+        crate::sound::fx(if ok { "dung" } else { "sai" });
         sage::play(if ok { "glad" } else { "nod" }, 1600);
     });
     if LIVE.with_borrow(|l| l.is_some()) { waiting(&zh(w.zh), "Nói nghĩa bằng tiếng Việt."); }

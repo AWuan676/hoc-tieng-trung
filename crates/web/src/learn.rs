@@ -1,5 +1,5 @@
 //! Học một bài theo đúng trình tự trong sách, rồi làm sách bài tập và bài chấm điểm.
-use crate::{desk::{self, Aim}, dom::*, hear, ink, pack, plan, route::{self, Route}, state, study, view::{self, cells, icon, tile_of, zh}};
+use crate::{desk::{self, Aim}, dom::*, hear, ink, pack, sound, plan, route::{self, Route}, state, study, view::{self, cells, icon, tile_of, zh}};
 use hoc_core::{course::{self, Kind, Step, Task, characters, homework, next_step, place, practice, share, sheet, steps, units, voice}, words::{Word, book}};
 use js_sys::Math::random;
 use std::cell::{Cell, RefCell};
@@ -130,6 +130,7 @@ pub fn turn(by: &str) {
     let page = book_side(n, step);
     html(".book", &page);
     if let Some(aim) = AIM.take() { desk::mounted(aim); }
+    class("#desk", if by.starts_with('-') { "lat-lui" } else { "lat-toi" }, true);
     class("#deck", "hidden", audio().is_none_or(|a| a.paused()));
 }
 /// Có thể bấm nghe thẳng trên trang này không.
@@ -320,7 +321,7 @@ pub fn step(n: usize, i: usize) -> String {
 }
 /// Khung chung của bàn học: thanh mảnh trên cùng, mặt bàn, và mảnh giấy ghi việc phải làm (gập lại được).
 fn shell(back: &str, title: &str, small: &str, extra: &str, left: &str, right: &str) -> String {
-    let bar = format!(r#"<div class="learn-bar"><a class="btn icon" href="{back}" aria-label="Quay lại">{}</a><div><b>{title}</b><small>{small}</small></div>{extra}</div>"#, icon("back"));
+    let bar = format!(r#"<div class="learn-bar"><a class="btn icon" href="{back}" aria-label="Quay lại">{}</a><div><b>{title}</b><small>{small}</small></div>{extra}{}</div>"#, icon("back"), sound::button());
     if left.is_empty() { return format!(r#"<section class="learn"><div class="learn-bar-wrap">{bar}</div><div class="learn-main one"><div class="side">{right}</div></div></section>"#); }
     format!(r#"<section class="learn table {}" id="table">{bar}<div class="book">{left}</div><div class="side" id="side"><button class="tuck" data-act="tuck" aria-expanded="true"><span></span>Việc phải làm</button>{right}</div></section>"#, if load("hoc:gap").as_deref() == Some("1") { "solo" } else { "" })
 }
@@ -346,7 +347,7 @@ fn advance(n: usize) {
     // Hết buổi thì về trang bài để nghỉ hoặc sang buổi sau; còn trong buổi thì đi tiếp.
     let (was, to) = (course::session_of(n, AT.get().1), next.map(|i| course::session_of(n, i)));
     let hash = match next { Some(i) if to == Some(was) => format!("#/bai/{n}/buoc/{}", i + 1), _ => format!("#/bai/{n}") };
-    if let Some(to) = to.filter(|t| *t != was) { toast(&format!("Xong buổi {}. Nghỉ được rồi, hoặc học tiếp buổi {}.", was + 1, to + 1)); }
+    if let Some(to) = to.filter(|t| *t != was) { sound::fx("xong"); toast(&format!("Xong buổi {}. Nghỉ được rồi, hoặc học tiếp buổi {}.", was + 1, to + 1)); }
     if next_step(n, state::done(n)).is_none() { toast("Xong cả bài! Bức tranh vừa thêm một đoạn màu."); }
     let _ = win().location().set_hash(&hash);
 }
@@ -369,8 +370,8 @@ pub fn pair(arg: &str) {
     let mark = |w: &str, c: &str| each(".tilelet", |_, el| if el.get_attribute("data-arg").is_some_and(|a| a[1..] == *w) { el.set_class_name(&format!("tilelet {c}")); if c == "ok" { let _ = el.set_attribute("disabled", ""); } });
     match first {
         None => each(".tilelet", |_, el| if el.get_attribute("data-arg").as_deref() == Some(arg) { el.set_class_name("tilelet on") }),
-        Some(w) if w == word => { mark(&word, "ok"); H.with_borrow_mut(|h| h.matched += 1); if han { say('A', &word) } else { say('A', &w) } ready(); }
-        Some(w) => { let (a, b) = if han { (format!("z{word}"), format!("v{w}")) } else { (format!("z{w}"), format!("v{word}")) }; each(".tilelet", |_, el| if el.get_attribute("data-arg").is_some_and(|x| x == a || x == b) { el.set_class_name("tilelet miss") }); }
+        Some(w) if w == word => { sound::fx("dung"); mark(&word, "ok"); H.with_borrow_mut(|h| h.matched += 1); if han { say('A', &word) } else { say('A', &w) } ready(); }
+        Some(w) => { sound::fx("sai"); let (a, b) = if han { (format!("z{word}"), format!("v{w}")) } else { (format!("z{w}"), format!("v{word}")) }; each(".tilelet", |_, el| if el.get_attribute("data-arg").is_some_and(|x| x == a || x == b) { el.set_class_name("tilelet miss") }); }
     }
 }
 
@@ -406,6 +407,7 @@ fn text_step(n: usize, k: usize) -> String {
 }
 pub fn reply(arg: &str) {
     let ok = arg.starts_with('1');
+    sound::fx(if ok { "dung" } else { "sai" });
     each("#replies .btn", |_, el| { let a = el.get_attribute("data-arg").unwrap_or_default(); if a == arg || (ok && a.starts_with('1')) { el.set_class_name(if a.starts_with('1') { "btn yes" } else { "btn nope" }); } });
     if ok { H.with_borrow_mut(|h| h.answered = true); class("#talk", "hidden", false); ready(); } else { toast("Chưa đúng, nghe lại một lần nữa nhé."); }
 }
@@ -665,6 +667,7 @@ pub fn mark(pick: Option<usize>) {
         if !ok { let at = r.at; r.wrong.push(at); }
         Some(out)
     }) else { return };
+    sound::fx(if ok { "dung" } else { "sai" });
     let answer = R.with_borrow(|r| r.tasks[r.at].answer);
     each(".opt", |i, el| { el.set_class_name(if i == answer { "opt right" } else if Some(i) == pick { "opt wrong" } else { "opt dim" }); let _ = el.set_attribute("disabled", ""); });
     if kind == Kind::Order { class("#tray", if ok { "good" } else { "poor" }, true); if let (true, Some((w, s))) = (ok, sound.clone()) { say(w, &s); } }
@@ -693,6 +696,7 @@ fn result() {
         if good as f64 / size as f64 > best { state::set_note(&key, &format!("{good}/{size}")); }
     }
     if pass { let at = steps(n).iter().position(|s| *s == if graded { Step::Homework } else { Step::Drill }).unwrap_or(0); state::finish(n, at); }
+    sound::fx(if pass { "xong" } else { "gian" });
     let title = if !graded { format!("Đúng {good} trên {size} câu") } else if pass { format!("Đạt! {good} trên {size} câu") } else { format!("Chưa đạt: {good} trên {size} câu") };
     let line = if graded && !pass { format!("Cần đúng ít nhất {} câu. Xem lại những câu sai rồi làm lại nhé.", (size as f64 * course::PASS).ceil()) } else if graded { "Bài tiếp theo đã mở.".into() } else { "Sang bước kế tiếp được rồi.".into() };
     let again = format!(r#"<button class="btn {}" data-act="run" data-arg="{n}.{}">{}Làm lại</button>"#, if pass { "line" } else { "gold" }, graded as u8, icon("again"));
@@ -705,6 +709,7 @@ fn handed_in(id: &str) {
     let mut missed = wrong;
     missed.sort();
     missed.dedup();
+    sound::fx("xong");
     crate::teacher::hand_in(id, good, size, &missed);
     let list: String = missed.iter().filter_map(|w| book().find(w)).map(|w| format!("<li><div>{}<small>{} {}</small></div></li>", zh(w.zh), w.py, w.vi)).collect();
     html("#stage", &format!(r##"<div class="end"><h1>Đúng {good} trên {size} câu</h1><p>{}</p>{}<div class="row"><a class="btn gold" href="#/lao-ga-kho" data-act="leave">Về chỗ Lão Gà Khô{}</a></div></div>"##,

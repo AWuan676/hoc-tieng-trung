@@ -79,7 +79,7 @@ pub fn open(lesson: usize, pick: &str) {
     let mut chars: Vec<char> = vec![];
     for c in w.zh.chars() { if !chars.contains(&c) { chars.push(c); } }
     let tabs: String = if chars.len() > 1 { chars.iter().map(|c| format!(r#"<button class="btn" data-act="char" data-arg="{c}">{}</button>"#, zh(&c.to_string()))).collect() } else { String::new() };
-    html("#app", &format!(r##"<section class="desk"><div class="bar"><a class="btn icon" href="#/bai/{lesson}" aria-label="Về bài học">{}</a><span>Tập viết</span></div>
+    html("#app", &format!(r##"<section class="desk"><div class="bar"><a class="btn icon" href="#/bai/{lesson}" aria-label="Về bài học">{}</a><span>Tập viết</span><button class="btn icon nut-nhac" data-act="music" aria-label="Âm thanh và nhạc nền"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l10-2v11.500M9 18a2.500 2.500 0 1 1-5 0 2.500 2.500 0 0 1 5 0zM19 15.500a2.500 2.500 0 1 1-5 0 2.500 2.500 0 0 1 5 0z"/></svg></button></div>
       <div class="desk-main"><div class="desk-info"><h1>{}</h1><p class="read"><span>{}</span> {}</p><div class="row chars">{tabs}</div><p id="hint" role="status"></p>
         <div class="row"><button class="btn" data-act="pad" data-arg="demo">{}Xem nét</button><button class="btn" data-act="pad" data-arg="trace">{}Tô theo</button><button class="btn" data-act="pad" data-arg="recall">Tự nhớ</button><button class="btn icon" data-act="say" data-arg="A{}" aria-label="Nghe">{}</button></div></div>
         <svg id="pad" viewBox="0 0 1024 1024" aria-label="Ô tập viết"><path class="grid" d="M512 0V1024M0 512H1024M0 0 1024 1024M1024 0 0 1024"/><g id="under"></g><g id="done"></g><g id="over"></g><path id="wet"/></svg></div>

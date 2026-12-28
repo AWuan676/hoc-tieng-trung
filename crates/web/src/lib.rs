@@ -13,6 +13,7 @@ mod pad;
 mod plan;
 mod route;
 mod sage;
+mod sound;
 mod state;
 mod study;
 mod teacher;
@@ -45,6 +46,9 @@ fn start() {
 
     on(&d, "click", true, |e: MouseEvent| {
         if DRAGGED.replace(false) && inside(&e, "#strip,#desk,#lao") { e.prevent_default(); return e.stop_propagation(); }
+        sound::unlock();
+        if !inside(&e, "#am-thanh,.nut-nhac,#yt,#thanh-nhac") { sound::close(); }
+        if let Some(b) = target(&e).and_then(|t| t.closest("button,a,summary,label.btn").ok().flatten()) { sound::tap(&b); }
         if !inside(&e, "#account") { if let Some(m) = q("#account details[open]") { let _ = m.remove_attribute("open"); } }
         let Some(el) = target(&e).and_then(|t| t.closest("[data-act]").ok().flatten()) else { return };
         act(&el.get_attribute("data-act").unwrap_or_default(), &el.get_attribute("data-arg").unwrap_or_default());
@@ -52,21 +56,26 @@ fn start() {
     on(&d, "input", false, |e: Event| {
         if inside(&e, "#q") { return view::filter(); }
         let Some(t) = target(&e) else { return };
+        if inside(&e, "#am-luong") { if let Some(v) = get_str(&t, "value").and_then(|v| v.parse().ok()) { sound::volume(v); } return; }
         if inside(&e, ".seek") { if let Some(v) = get_str(&t, "value").and_then(|v| v.parse().ok()) { learn::seek(v); } }
     });
     on(&d, "change", false, |e: Event| {
         let Some(t) = target(&e) else { return };
         if inside(&e, ".write") { return learn::typed(&t); }
+        if inside(&e, "#am-file") { if let Some(f) = get(&t, "files/0").and_then(|f| f.dyn_into().ok()) { sound::own(f); } return; }
         if inside(&e, ".pick-pack") {
             let Some(list) = get(&t, "files").and_then(|f| f.dyn_into::<web_sys::FileList>().ok()) else { return };
             pack::attach((0..list.length()).filter_map(|i| list.get(i)).collect(), route::redraw);
         }
     });
     for name in ["play", "pause", "timeupdate", "ended"] { on(&d, name, true, move |e: Event| if inside(&e, "#voice") { learn::heard(name) }); }
+    on(&d, "ended", true, |e: Event| if inside(&e, "#nhac") { sound::ended() });
     on(&d, "scroll", true, |e: Event| if inside(&e, "#strip") { home::scrolled() });
     on(&d, "keydown", false, |e: KeyboardEvent| {
         if e.key() == "Enter" && inside(&e, "#invite") { return admin::invite(); }
         if e.key() == "Enter" && !e.shift_key() && !e.is_composing() && inside(&e, "#ask-sifu") { e.prevent_default(); return teacher::tell(); }
+        if e.key() == "Enter" && inside(&e, "#yt-link") { return sound::paste(); }
+        if e.key() == "Escape" && q("#am-thanh.open").is_some() { return sound::close(); }
         if e.key() == "Escape" && (q("#nghe.open").is_some() || teacher::is_open()) { if q("#nghe.open").is_some() { hear::close() } else { teacher::toggle() } return e.prevent_default(); }
         if e.ctrl_key() || e.meta_key() || e.alt_key() || inside(&e, "input,select,textarea") { return; }
         let k = e.key();
@@ -105,6 +114,7 @@ fn start() {
     on(&w, "hashchange", false, |_: Event| route::go());
     on(&w, "resize", false, |_: Event| { home::scrolled(); desk::resized(); sage::settle(); });
     on(&d, "load", true, |e: Event| if inside(&e, "#world") { desk::loaded(&e) });
+    on(&w, "message", false, |e: Event| sound::told(&e));
     on(&w, "online", false, |_: Event| cloud::sync());
     on(&w, "storage", false, |_: Event| { state::reload(); route::refresh(); });
 
@@ -159,6 +169,12 @@ fn act(name: &str, arg: &str) {
         "upload" => pack::upload(),
         "tell" => teacher::tell(),
         "lao" => teacher::toggle(),
+        "music" => sound::toggle(),
+        "fx" => sound::flip(),
+        "tune" => sound::tune(arg),
+        "yt" => sound::paste(),
+        "skip" => sound::skip(arg.parse().unwrap_or(1)),
+        "hold" => sound::pause(),
         "read" => hear::read(arg),
         "mean" => hear::meaning(arg),
         "dictate" => hear::dictate(arg),

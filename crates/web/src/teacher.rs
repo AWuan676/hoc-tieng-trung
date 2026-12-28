@@ -53,6 +53,7 @@ fn keep(room: Room) {
     let (old, new) = (before.as_ref().map(last), ROOM.with_borrow(|r| r.as_ref().map_or(0.0, last)));
     sage::wake();
     sage::look();
+    if old.is_some_and(|t| new > t) { crate::sound::fx(if overdue() { "gian" } else { "tin" }); }
     if OPEN.get() { seen(); paint(); }
     // Tin mới thì lão tự nói ra, khỏi phải mở khung chat.
     else if unread() > 0 && old.is_none_or(|t| new > t) { if let Some(t) = latest() { sage::play("nod", 1500); sage::say(&t, 20_000); } }

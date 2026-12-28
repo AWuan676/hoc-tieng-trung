@@ -96,6 +96,13 @@ pub fn detach(n: usize) {
         }.await;
     });
 }
+/// Cất một file khác của người học, như bài nhạc, theo tên.
+pub async fn keep(name: &str, file: &Blob) -> bool {
+    async { let store = database().await?.transaction_with_str_and_mode(STORE, IdbTransactionMode::Readwrite)?.object_store(STORE)?; wait(&store.put_with_key(file, &name.into())?).await }.await.is_ok()
+}
+pub async fn kept(name: &str) -> Option<Blob> {
+    async { let store = database().await?.transaction_with_str(STORE)?.object_store(STORE)?; wait(&store.get(&name.into())?).await }.await.ok()?.dyn_into().ok()
+}
 pub fn is_local(n: usize) -> bool { PACKS.with_borrow(|a| a[n - 1].is_some()) }
 pub fn in_library(n: usize) -> bool { SHELVES.with_borrow(|a| a[n - 1].is_some()) }
 pub fn is_member() -> bool { MEMBER.get() }
