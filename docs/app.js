@@ -315,6 +315,10 @@ function __wbg_get_imports() {
             const ret = arg0[arg1 >>> 0];
             return ret;
         },
+        __wbg_hasAttribute_3d764ffaa0893482: function(arg0, arg1, arg2) {
+            const ret = arg0.hasAttribute(getStringFromWasm0(arg1, arg2));
+            return ret;
+        },
         __wbg_hash_f4361326eb0c66bf: function() { return handleError(function (arg0, arg1) {
             const ret = arg1.hash;
             const ptr1 = passStringToWasm0(ret, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
@@ -470,6 +474,9 @@ function __wbg_get_imports() {
         __wbg_length_f910e4387e9c59ad: function(arg0) {
             const ret = arg0.length;
             return ret;
+        },
+        __wbg_load_44263abc9de291dc: function(arg0) {
+            arg0.load();
         },
         __wbg_localService_e7398e02b1c4abd1: function(arg0) {
             const ret = arg0.localService;

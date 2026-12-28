@@ -14,6 +14,8 @@ fn say_button(who: char, text: &str) -> String {
 // ---------- Trang bài: các bước theo thứ tự ----------
 pub fn lesson(n: usize) -> String {
     let b = book();
+    // Sang bài khác thì băng của bài trước không được ở lại trong máy nghe.
+    if AT.get().0 != n { stop(); H.take(); AT.set((n, usize::MAX)); }
     let l = b.lesson(n);
     let done = state::done(n);
     let all = steps(n);
@@ -143,7 +145,7 @@ pub fn listen(track: &str) { desk::point(track); ear(track); }
 /// Biểu tượng loa: phát cả bài, bấm lại thì dừng.
 pub fn ear(track: &str) {
     let Some(a) = audio() else { return };
-    let same = P.with_borrow(|p| p.track == track);
+    let same = loaded(track);
     if same && PART.take().is_some() { a.set_current_time(0.0); let _ = a.play(); return; }
     PART.set(None);
     play(track);
@@ -151,12 +153,12 @@ pub fn ear(track: &str) {
 /// Nghe riêng một dòng trong băng.
 pub fn play_part(track: &str, from: f64, to: f64) {
     let Some(a) = audio() else { return };
-    let same = P.with_borrow(|p| p.track == track);
+    let same = loaded(track);
     PART.set(Some((from, to)));
     if same { a.set_current_time(from); let _ = a.play(); } else { START.set(from); play(track); }
 }
 pub fn toggle_play() {
-    let Some(a) = audio() else { return };
+    let Some(a) = audio().filter(|a| a.has_attribute("src")) else { return };
     if !a.paused() { let _ = a.pause(); return; }
     if let Some((from, to)) = PART.get() { if a.current_time() >= to - 0.05 { a.set_current_time(from); } }
     let _ = a.play();
@@ -191,18 +193,27 @@ fn player(book: usize, track: &str, label: &str, twice: bool) -> String {
         icon("play"), if twice { "Sách yêu cầu nghe hai lần" } else { "Bấm để nghe" })
 }
 pub fn audio() -> Option<HtmlMediaElement> { q("#voice")?.dyn_into().ok() }
+/// Quyển của bài đang mở. Ba quyển đặt tên băng giống nhau, nên phải so cả quyển.
+fn volume_here() -> usize { book().lessons.get(AT.get().0.wrapping_sub(1)).map_or(state::volume(), |l| l.book) }
+fn loaded(track: &str) -> bool { let b = volume_here(); P.with_borrow(|p| p.track == track && p.book == b) && audio().is_some_and(|a| a.has_attribute("src")) }
+/// Gỡ băng khỏi máy nghe, để không nút nào phát lại được băng cũ.
+fn eject(a: &HtmlMediaElement) {
+    let _ = a.pause();
+    if a.has_attribute("src") { let _ = a.remove_attribute("src"); a.load(); }
+}
 pub fn play(track: &str) {
     let Some(a) = audio() else { return };
-    let b = book().lessons.get(AT.get().0.wrapping_sub(1)).map_or(state::volume(), |l| l.book);
+    let b = volume_here();
     let same = P.with_borrow(|p| p.track == track && p.book == b);
-    if same { if a.paused() { let _ = a.play(); } else { let _ = a.pause(); } return; }
-    let _ = a.pause();
+    if same { if !a.has_attribute("src") { return; } if a.paused() { let _ = a.play(); } else { let _ = a.pause(); } return; }
+    eject(&a);
+    ink::quiet();
     P.with_borrow_mut(|p| { p.book = b; p.track = track.into(); });
-    if let Some(d) = q("#deck") { let _ = d.set_attribute("data-track", track); class("#deck", "hidden", false); }
+    if let Some(d) = q("#deck") { let _ = d.set_attribute("data-track", track); class("#deck", "hidden", false); text("#deck .clock", "Đang tải"); }
     let track = track.to_string();
     pack::with_url(b, &track.clone(), move |u| {
-        if P.with_borrow(|p| p.track != track) { return; }
-        let (Some(u), Some(a)) = (u, audio()) else { P.with_borrow_mut(|p| p.track.clear()); return toast("Chưa tải được bài nghe. Kiểm tra mạng rồi bấm lại.") };
+        if P.with_borrow(|p| p.track != track || p.book != b) { return; }
+        let (Some(u), Some(a)) = (u, audio()) else { P.with_borrow_mut(|p| p.track.clear()); class("#deck", "hidden", true); return toast("Chưa tải được bài nghe. Kiểm tra mạng rồi bấm lại.") };
         let rate = a.playback_rate();
         a.set_src(&u);
         a.set_playback_rate(rate);
@@ -221,9 +232,12 @@ pub fn seek(value: f64) {
     if let Some(a) = audio() { if a.duration().is_finite() { a.set_current_time(value / 1000.0 * a.duration()); } }
 }
 pub fn stop() {
-    if let Some(a) = audio() { let _ = a.pause(); }
+    if let Some(a) = audio() { eject(&a); }
     P.take();
     PART.set(None);
+    START.set(0.0);
+    class("#deck", "hidden", true);
+    ink::quiet();
     LOOP.set(false);
 }
 /// Cập nhật máy nghe theo sự kiện của thẻ audio.
