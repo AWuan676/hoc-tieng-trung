@@ -83,6 +83,10 @@ function __wbg_get_imports() {
         __wbg_cancel_289958cee841ac41: function(arg0) {
             arg0.cancel();
         },
+        __wbg_childElementCount_538546f6799e5f36: function(arg0) {
+            const ret = arg0.childElementCount;
+            return ret;
+        },
         __wbg_classList_4e31674024a30406: function(arg0) {
             const ret = arg0.classList;
             return ret;

@@ -74,6 +74,11 @@ pub fn flag(row: usize, index: u16, slot: usize, class: &str, href: Option<Strin
     match href { Some(h) => format!(r#"<a class="flag {class}" style="{style}" href="{h}">{label}</a>"#), None => format!(r#"<span class="flag {class}" style="{style}">{label}</span>"#) }
 }
 
+/// Kho mở xong sau khi sách đã trải: thêm lớp chữ, nút nghe cho những trang còn thiếu.
+fn refill() {
+    let (book, asked) = D.with_borrow(|d| (d.book, d.panels.iter().filter(|p| p.asked).map(|p| p.name.clone()).collect::<Vec<_>>()));
+    for name in asked { if q(&format!("#p-{name} .ink")).is_some_and(|i| i.child_element_count() == 0) { ink::lay(book, &name); } }
+}
 pub fn is_open() -> bool { q("#desk").is_some() }
 fn room() -> (f64, f64) { q("#desk").map_or((1.0, 1.0), |d| (d.client_width().max(1) as f64, (d.client_height() as f64 - 72.0).max(1.0))) }
 fn extent() -> (f64, f64) {
@@ -150,7 +155,7 @@ fn see() {
             let y = top(p.row);
             if p.x + PAGE < l.at[0] - rx || p.x > l.at[0] + rx || y + p.h < l.at[1] - ry || y > l.at[1] + ry { continue; }
             if !p.asked { p.asked = true; todo.push((p.name.clone(), false)); }
-            if dense && !p.sharp { p.sharp = true; todo.push((p.name.clone(), true)); }
+            if dense && !p.sharp && pack::contains(d.book, &format!("h{}", p.name)) { p.sharp = true; todo.push((p.name.clone(), true)); }
         }
         d.book
     });
@@ -170,7 +175,6 @@ fn load(book: usize, name: String) {
     });
 }
 fn sharpen(book: usize, name: String) {
-    if !pack::contains(book, &format!("h{name}")) { return; }
     pack::with_url(book, &format!("h{name}"), move |u| if let (Some(u), Some(img)) = (u, q(&format!("#p-{name} img"))) { let _ = img.set_attribute("src", &u); });
 }
 /// Ảnh vừa tải xong: lấy chiều cao thật của trang.
@@ -199,6 +203,7 @@ pub fn mounted(aim: Aim) {
         ink::close();
         ink::quiet();
         class("#deck", "hidden", true);
+        refill();
     }
     let fresh = L.get().pull < 0.0;
     let (x, y) = extent();
