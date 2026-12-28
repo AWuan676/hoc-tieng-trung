@@ -1,5 +1,5 @@
 //! Lão Gà Khô: đọc tiến trình, tìm chỗ yếu, chọn bài giao, soạn lời nhắn. Không cần AI, nên luôn đúng và dùng được cả khi hết lượt hỏi.
-use crate::{course::{DAY, Kind, Line, Plan, Task, next_step, order_of, single, steps}, habit::{self, Fire, Settings}, place, progress::Progress, words::{Word, book, shuffle}};
+use crate::{course::{DAY, Plan, Task, next_step, steps}, habit::{self, Fire, Settings}, place, progress::Progress, words::{Word, book, shuffle}};
 
 /// Lỗi gần đây, lưu ở ghi chú `@loi`: `từ:số lần:lúc sai`, cách nhau bằng dấu cách, mới nhất đứng đầu.
 pub const MISTAKES: &str = "@loi";
@@ -155,25 +155,7 @@ pub fn scolding(level: Nag, task: &str, due: &str, roll: f64) -> String {
 }
 
 /// Đề của bài giao: mỗi từ hai câu, khác dạng nhau; câu dạng nghe đi trước như đề thật.
-pub fn exercise(words: &[&'static Word], style: &str, mut rand: impl FnMut() -> f64) -> Vec<Task> {
-    let b = book();
-    let mut pool: Vec<&'static Word> = words.to_vec();
-    for w in words { for x in b.of(w.lesson) { if !pool.iter().any(|y| y.zh == x.zh) { pool.push(x); } } }
-    let (mut hear, mut read) = (vec![], vec![]);
-    for (i, w) in words.iter().enumerate() {
-        let (mut turn, mut kinds) = (i % 2 == 0, [Kind::Blank, Kind::HearSentence]);
-        match style { "nghe" => { turn = true; kinds = [Kind::HearSentence, Kind::HearSentence]; } "nghia" => { turn = false; kinds = [Kind::HearWord, Kind::Blank]; } "cau" => { turn = false; } _ => {} }
-        let first = if turn { Kind::HearWord } else { Kind::Meaning };
-        if let Some(t) = single(first, w, &pool, &mut rand) { if first == Kind::HearWord { hear.push(t) } else { read.push(t) } }
-        let sentence = Line { who: 'A', zh: w.ex, py: w.ex_py, vi: w.ex_vi };
-        let second = if style == "cau" || (style.is_empty() && i % 3 == 1) { order_of(&sentence) } else { None };
-        if let Some(mut t) = second.or_else(|| single(kinds[0], w, &pool, &mut rand)).or_else(|| single(kinds[1], w, &pool, &mut rand)) { t.word = w.zh; read.push(t); }
-    }
-    shuffle(&mut hear, &mut rand);
-    shuffle(&mut read, &mut rand);
-    hear.extend(read);
-    hear
-}
+pub fn exercise(words: &[&'static Word], style: &str, mut rand: impl FnMut() -> f64) -> Vec<Task> { crate::exam::drill(words, style, &mut rand) }
 
 fn lesson_name(n: usize) -> String { let l = book().lesson(n); format!("HSK {} bài {} ({})", l.book, l.no, l.name) }
 fn list(words: &[&Word]) -> String { words.iter().map(|w| format!("{} ({}, {})", w.zh, w.py, w.vi)).collect::<Vec<_>>().join("; ") }
@@ -365,7 +347,7 @@ mod tests {
             let words: Vec<_> = book().of(n).iter().take(8).collect();
             let t = exercise(&words, "", &mut rand);
             assert!(t.len() >= words.len(), "bài {n}: {}", t.len());
-            for t in t { if t.kind != Kind::Order { assert!(t.options.len() >= 2 && t.answer < t.options.len()); let r = &t.options[t.answer]; assert_eq!(t.options.iter().filter(|o| *o == r).count(), 1); } }
+            for t in t { assert!(t.is_sound(), "{:?} {}", t.kind, t.note); }
         }
     }
     #[test]
@@ -407,7 +389,7 @@ mod tests {
         let r = report(&Progress::default(), at(9.0), ZONE);
         let set = pool(&Progress::default(), &r, at(9.0), 14, &mut rand);
         assert!(set.len() >= 4 && set.iter().all(|w| w.lesson == 1));
-        for (kind, _) in STYLES { let t = exercise(&set[..4], kind, &mut rand); assert!(t.len() >= 6, "{kind}: {}", t.len()); assert!(kind != "nghe" || t.iter().all(|t| matches!(t.kind, Kind::HearWord | Kind::HearSentence))); }
+        for (kind, _) in STYLES { let t = exercise(&set[..4], kind, &mut rand); assert!(t.len() >= 6, "{kind}: {}", t.len()); assert!(kind != "nghe" || t.iter().all(|t| t.sound.is_some() && t.kind != crate::course::Kind::Sound)); }
     }
 
     #[test]

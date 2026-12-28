@@ -109,7 +109,7 @@ pub fn suggest(text: &str) {
 }
 fn hints() -> String {
     let place = state::here_name();
-    [("Trắc nghiệm", format!("Tạo 100 câu trắc nghiệm {place}")), ("Đúng sai", format!("Tạo 50 câu đúng sai {place}")), ("Flashcard", format!("Tạo flashcard {place}")), ("Ngữ pháp", format!("Tạo 30 câu trắc nghiệm ngữ pháp {place}")), ("Từ hay sai", "Tạo 20 câu đủ dạng từ tôi hay sai".into()), ("Theo chủ đề", "Tạo 30 câu trắc nghiệm về đồ ăn".into()), ("Dời hạn", "Dời hạn bài tới tối mai".into())].iter().map(|(n, t)| format!(r#"<button data-act="goi" data-arg="{t}">{n}</button>"#)).collect()
+    [("Trắc nghiệm", format!("Tạo 100 câu trắc nghiệm {place}")), ("Nghe đoán từ", format!("Tạo 30 câu nghe tiếng đoán từ {place}")), ("Đúng sai", format!("Tạo 50 câu đúng sai {place}")), ("Flashcard", format!("Tạo flashcard {place}")), ("Ngữ pháp", format!("Tạo 30 câu trắc nghiệm ngữ pháp {place}")), ("Từ hay sai", "Tạo 20 câu đủ dạng từ tôi hay sai".into()), ("Theo chủ đề", "Tạo 30 câu trắc nghiệm về đồ ăn".into()), ("Dời hạn", "Dời hạn bài tới tối mai".into())].iter().map(|(n, t)| format!(r#"<button data-act="goi" data-arg="{t}">{n}</button>"#)).collect()
 }
 fn stamp(t: f64) -> String { let d = js_sys::Date::new(&t.into()); format!("{:02}:{:02}, {}/{}", d.get_hours(), d.get_minutes(), d.get_date(), d.get_month() + 1) }
 

@@ -5,8 +5,8 @@ use crate::{course::{self, Kind, Line, Point, Task, units}, words::{Word, book, 
 pub const MOST: usize = 200;
 
 #[derive(Clone, Copy, PartialEq, Debug)]
-pub enum Form { Choice, TrueFalse, Cards, Blank, Order, Listen, Mix }
-const FORMS: [(Form, char, &str); 7] = [(Form::Choice, 'c', "trắc nghiệm"), (Form::TrueFalse, 't', "đúng sai"), (Form::Cards, 'f', "flashcard"), (Form::Blank, 'b', "điền từ"), (Form::Order, 'o', "xếp câu"), (Form::Listen, 'l', "nghe"), (Form::Mix, 'm', "đủ dạng")];
+pub enum Form { Choice, TrueFalse, Cards, Blank, Order, Listen, Mix, Type, Pair }
+const FORMS: [(Form, char, &str); 9] = [(Form::Choice, 'c', "trắc nghiệm"), (Form::TrueFalse, 't', "đúng sai"), (Form::Cards, 'f', "flashcard"), (Form::Blank, 'b', "điền từ"), (Form::Order, 'o', "xếp câu"), (Form::Listen, 'l', "nghe"), (Form::Mix, 'm', "đủ dạng"), (Form::Type, 'd', "nghe rồi gõ phiên âm"), (Form::Pair, 'p', "ghép cặp")];
 #[derive(Clone, Copy, PartialEq, Debug)]
 pub enum Part { All, Words, Grammar, Text, Sound }
 const PARTS: [(Part, char, &str); 5] = [(Part::All, 'a', ""), (Part::Words, 'w', "từ vựng"), (Part::Grammar, 'g', "ngữ pháp"), (Part::Text, 't', "câu và hội thoại"), (Part::Sound, 's', "phiên âm")];
@@ -109,6 +109,45 @@ impl Exam {
         }
     }
 }
+/// Bài tập và bài luyện theo sách: phần nghe trước, phần đọc sau, mỗi phần lần lượt đủ dạng.
+pub fn paper(lessons: &[usize], heard: usize, read: usize, r: &mut impl FnMut() -> f64) -> Vec<Task> {
+    let e = Exam { forms: vec![Form::Mix], count: heard, scope: Scope::Lessons(lessons.to_vec()), part: Part::All, seed: (r() * 1e6) as u32 };
+    let stuff = Stuff::of(&e);
+    let (mut out, mut seen) = (vec![], Default::default());
+    let mut ears = gens_of(Form::Listen, Part::All);
+    let mut eyes = vec![Gen::Blank, Gen::Order, Gen::Meaning, Gen::Reply, Gen::LineGloss, Gen::Token, Gen::TfLine, Gen::Order, Gen::Sound, Gen::LinePick, Gen::Blank, Gen::Read];
+    shuffle(&mut ears, &mut *r);
+    shuffle(&mut eyes, &mut *r);
+    for round in 0..6 { e.draw(&stuff, &ears, &mut out, &mut seen, round > 3, r); }
+    let e = Exam { count: heard + read, ..e };
+    for round in 0..6 { e.draw(&stuff, &eyes, &mut out, &mut seen, round > 3, r); }
+    out
+}
+/// Bài lão giao: mỗi từ hai câu khác dạng, câu nghe đi trước như đề thật.
+pub fn drill(words: &[&'static Word], style: &str, r: &mut impl FnMut() -> f64) -> Vec<Task> {
+    let e = Exam { forms: vec![Form::Mix], count: words.len() * 2, scope: Scope::Words(places(words)), part: Part::Words, seed: 1 };
+    let stuff = Stuff::of(&e);
+    use Gen::*;
+    let (one, two): (Vec<Gen>, Vec<Gen>) = match style {
+        "nghe" => (vec![HearHan, PickSound, HearSound, Type, HearWord], vec![HearBlank, HearLine, HearOrder, HearTf]),
+        "nghia" => (vec![Meaning, Gloss, TfWord, HearWord], vec![LineGloss, TfLine, Blank]),
+        "cau" => (vec![Blank, HearBlank], vec![Order, HearOrder, LinePick]),
+        _ => (vec![HearHan, Meaning, PickSound, Gloss, HearSound, Type, Sound], vec![Blank, Order, HearBlank, LineGloss, HearOrder, HearTf]),
+    };
+    let (mut hear, mut read) = (vec![], vec![]);
+    let turn = pick(12, r);
+    for i in 0..stuff.words.len() {
+        for set in [&one, &two] {
+            // Dạng tới lượt mà từ này không hợp thì thử dạng kế.
+            let t = (0..set.len()).find_map(|k| { let g = set[(turn + i + k) % set.len()]; let at = if stuff.size(g) == stuff.words.len() && !matches!(g, LineGloss | HearLine | LinePick | TfLine | HearTf | Order | HearOrder) { Some(i) } else { stuff.rows.iter().position(|x| x.word == stuff.words[i].zh) }; stuff.make(g, at?, r) });
+            if let Some(t) = t { if t.sound.is_some() && (t.kind.is_heard() || matches!(t.kind, Kind::PickSound | Kind::TrueFalse)) { hear.push(t) } else { read.push(t) } }
+        }
+    }
+    shuffle(&mut hear, &mut *r);
+    shuffle(&mut read, &mut *r);
+    hear.extend(read);
+    hear
+}
 fn dice(seed: u32) -> impl FnMut() -> f64 {
     let mut x = seed.wrapping_mul(2_654_435_761) ^ 0x9e37_79b9;
     if x == 0 { x = 1; }
@@ -131,26 +170,29 @@ pub fn lessons_name(v: &[usize]) -> String {
 
 // ---------- Kho câu của một phạm vi ----------
 #[derive(Clone, Copy, PartialEq, Debug)]
-enum Gen { Meaning, Gloss, HearWord, Sound, Blank, HearLine, LineGloss, LinePick, Order, Reply, Read, Body, Title, Token, TfWord, TfSound, TfLine, TfHear, TfTitle }
+enum Gen { Meaning, Gloss, HearWord, Sound, Blank, HearLine, LineGloss, LinePick, Order, Reply, Read, Body, Title, Token, TfWord, TfSound, TfLine, TfHear, TfTitle, HearHan, HearSound, HearBlank, HearOrder, HearReply, HearTf, PickSound, Type, Pair }
 fn gens_of(f: Form, p: Part) -> Vec<Gen> {
     use Gen::*;
     match (f, p) {
-        (Form::Choice, Part::All) => vec![Gloss, Meaning, Blank, LineGloss, HearWord, Token, Sound, LinePick, Reply, HearLine, Title, Body],
-        (Form::Choice, Part::Words) => vec![Gloss, Meaning, Sound, HearWord, Blank, LineGloss],
+        (Form::Choice, Part::All) => vec![Gloss, HearHan, Meaning, Blank, HearBlank, LineGloss, PickSound, HearWord, Token, Sound, HearLine, LinePick, HearSound, Reply, HearReply, Title, Body],
+        (Form::Choice, Part::Words) => vec![Gloss, HearHan, Meaning, Sound, HearWord, Blank, PickSound, HearSound, HearBlank, LineGloss],
         (Form::Choice, Part::Grammar) => vec![Token, Title, LineGloss, Body, LinePick],
-        (Form::Choice, Part::Text) => vec![Read, LineGloss, Reply, LinePick, HearLine],
-        (Form::Choice, Part::Sound) => vec![Sound],
-        (Form::TrueFalse, Part::All) => vec![TfWord, TfLine, TfSound, TfHear, TfTitle],
-        (Form::TrueFalse, Part::Words) => vec![TfWord, TfSound, TfHear, TfLine],
-        (Form::TrueFalse, Part::Grammar) => vec![TfLine, TfTitle],
-        (Form::TrueFalse, Part::Text) => vec![TfLine],
+        (Form::Choice, Part::Text) => vec![Read, LineGloss, HearReply, LinePick, HearLine, Reply],
+        (Form::Choice, Part::Sound) => vec![Sound, HearSound, PickSound, HearHan],
+        (Form::TrueFalse, Part::All) => vec![TfWord, TfHear, TfLine, TfSound, HearTf, TfTitle],
+        (Form::TrueFalse, Part::Words) => vec![TfWord, TfHear, TfSound, HearTf, TfLine],
+        (Form::TrueFalse, Part::Grammar) => vec![TfLine, TfTitle, HearTf],
+        (Form::TrueFalse, Part::Text) => vec![TfLine, HearTf],
         (Form::TrueFalse, Part::Sound) => vec![TfSound],
         (Form::Blank, Part::Grammar) => vec![Token],
         (Form::Blank, _) => vec![Blank, Token],
         (Form::Order, _) => vec![Order],
-        (Form::Listen, Part::Text | Part::Grammar) => vec![HearLine],
-        (Form::Listen, _) => vec![HearWord, HearLine, TfHear],
-        (Form::Mix | Form::Cards, p) => { let mut v = gens_of(Form::Choice, p); v.insert(2.min(v.len()), Order); let at = 5.min(v.len()); v.splice(at..at, gens_of(Form::TrueFalse, p)); if p == Part::Sound { v.retain(|g| *g != Order); } v }
+        (Form::Listen, Part::Text | Part::Grammar) => vec![HearLine, HearOrder, HearReply, HearTf],
+        (Form::Listen, Part::Sound) => vec![HearSound, Type, PickSound, HearHan],
+        (Form::Listen, _) => vec![HearHan, HearLine, PickSound, HearBlank, HearSound, HearTf, Pair, HearWord, HearOrder, Type, HearReply, TfHear],
+        (Form::Type, _) => vec![Type],
+        (Form::Pair, _) => vec![Pair],
+        (Form::Mix | Form::Cards, p) => { let mut v = gens_of(Form::Choice, p); v.insert(2.min(v.len()), Order); if matches!(p, Part::All | Part::Words | Part::Sound) { v.extend([Type, Pair]); } if p != Part::Sound { v.insert(5.min(v.len()), HearOrder); } let at = 5.min(v.len()); v.splice(at..at, gens_of(Form::TrueFalse, p)); if p == Part::Sound { v.retain(|g| *g != Order); } v }
     }
 }
 #[derive(Clone, Copy)]
@@ -172,6 +214,19 @@ fn alike(a: &Word, b: &Word) -> bool {
     if a.zh == b.zh || a.vi == b.vi { return true; }
     let (x, y) = (senses(a.vi), senses(b.vi));
     x.is_empty() || y.is_empty() || x.iter().any(|p| y.iter().any(|q| p == q || (p.chars().count() > 3 && q.contains(p.as_str())) || (q.chars().count() > 3 && p.contains(q.as_str()))))
+}
+/// Phiên âm bỏ thanh, bỏ dấu cách: để so âm, và để chấm phần gõ. `ü` gõ thành `u` hay `v` đều được.
+pub fn bare(py: &str) -> String {
+    py.to_lowercase().chars().filter_map(|c| Some(match c { 'ā' | 'á' | 'ǎ' | 'à' => 'a', 'ē' | 'é' | 'ě' | 'è' => 'e', 'ī' | 'í' | 'ǐ' | 'ì' => 'i', 'ō' | 'ó' | 'ǒ' | 'ò' => 'o', 'ū' | 'ú' | 'ǔ' | 'ù' | 'ü' | 'ǖ' | 'ǘ' | 'ǚ' | 'ǜ' | 'v' => 'u', c if c.is_ascii_alphabetic() || han(c) => c, _ => return None })).collect()
+}
+/// Gõ đúng chưa: phiên âm có dấu hay không đều nhận, gõ thẳng chữ Hán cũng nhận.
+pub fn typed_right(t: &Task, typed: &str) -> bool { let x = bare(typed); !x.is_empty() && (x == bare(&t.options[0]) || x == t.word) }
+/// Số chỗ phải sửa để chuỗi này thành chuỗi kia.
+fn far_apart(a: &str, b: &str) -> usize {
+    let b: Vec<char> = b.chars().collect();
+    let mut row: Vec<usize> = (0..=b.len()).collect();
+    for (i, x) in a.chars().enumerate() { let mut last = row[0]; row[0] = i + 1; for j in 0..b.len() { let keep = row[j + 1]; row[j + 1] = (last + (x != b[j]) as usize).min(row[j] + 1).min(keep + 1); last = keep; } }
+    row[b.len()]
 }
 /// Đổi thanh của một âm trong phiên âm: đọc sai kiểu người Việt hay sai nhất.
 fn wrong_tone(py: &str, r: &mut impl FnMut() -> f64) -> Option<String> {
@@ -239,10 +294,17 @@ impl Stuff {
     }
     fn size(&self, g: Gen) -> usize {
         match g {
-            Gen::Meaning | Gen::Gloss | Gen::HearWord | Gen::Sound | Gen::Blank | Gen::TfWord | Gen::TfSound | Gen::TfHear => self.words.len(),
-            Gen::Reply => self.replies.len(), Gen::Read => self.texts.len(), Gen::Body => self.points.len(),
+            Gen::Meaning | Gen::Gloss | Gen::HearWord | Gen::Sound | Gen::Blank | Gen::TfWord | Gen::TfSound | Gen::TfHear | Gen::HearHan | Gen::HearSound | Gen::HearBlank | Gen::PickSound | Gen::Type | Gen::Pair => self.words.len(),
+            Gen::Reply | Gen::HearReply => self.replies.len(), Gen::Read => self.texts.len(), Gen::Body => self.points.len(),
             _ => self.rows.len(),
         }
+    }
+    /// Những từ nghe na ná từ này nhất, khác âm hẳn hoi; lấy trong các bài gần đó.
+    fn echoes(&self, w: &Word) -> Vec<&'static Word> {
+        let me = bare(w.py);
+        let mut v: Vec<(usize, &'static Word)> = self.wide.iter().copied().filter(|x| x.py.to_lowercase() != w.py.to_lowercase() && x.zh != w.zh).map(|x| (far_apart(&me, &bare(x.py)) * 2 + x.zh.chars().count().abs_diff(w.zh.chars().count()) * 3, x)).collect();
+        v.sort_by_key(|x| x.0);
+        v.into_iter().take(7).map(|x| x.1).collect()
     }
     /// Đáp án đúng cùng vài đáp án nhiễu, đã xáo. Thiếu nhiễu thì thôi câu đó.
     fn opts(right: String, mut pool: Vec<String>, n: usize, r: &mut impl FnMut() -> f64) -> Option<(Vec<String>, usize)> {
@@ -260,7 +322,42 @@ impl Stuff {
     fn make(&self, g: Gen, i: usize, r: &mut impl FnMut() -> f64) -> Option<Task> {
         let fact = |w: &Word| format!("{} ({}): {}", w.zh, w.py, w.vi);
         match g {
-            Gen::Blank => { let w = self.words[i]; course::single(Kind::Blank, w, &self.wide, r).filter(|t| t.options.len() > 2) }
+            Gen::Blank | Gen::HearBlank => {
+                let w = self.words[i];
+                let hear = g == Gen::HearBlank;
+                let cut = w.ex.find(w.zh)?;
+                if w.ex.chars().count() < w.zh.chars().count() + 2 { return None; }
+                // Không cho đáp án nhiễu nằm sẵn trong câu, hoặc chứa nhau với đáp án đúng. Câu nghe thì nhiễu là từ nghe na ná.
+                let fits = |x: &&&Word| !w.ex.contains(x.zh) && !x.zh.contains(w.zh) && x.py != w.py;
+                let pool: Vec<String> = if hear { self.echoes(w).iter().filter(fits).map(|x| x.zh.into()).collect() } else { self.wide.iter().filter(fits).map(|x| x.zh.into()).collect() };
+                let (options, answer) = Self::opts(w.zh.into(), pool, 4, r)?;
+                Some(Task { kind: if hear { Kind::HearBlank } else { Kind::Blank }, prompt: format!("{}____{}", &w.ex[..cut], &w.ex[cut + w.zh.len()..]), note: w.ex_vi.into(), sound: hear.then(|| ('A', w.ex.into())), options, answer, word: w.zh })
+            }
+            Gen::HearHan | Gen::HearSound | Gen::PickSound | Gen::Type => {
+                let w = self.words[i];
+                let near = self.echoes(w);
+                let sound = Some(('A', w.zh.to_string()));
+                match g {
+                    Gen::HearHan => { let (options, answer) = Self::opts(w.zh.into(), near.iter().map(|x| x.zh.into()).collect(), 4, r)?; Some(Task { kind: Kind::HearHan, prompt: String::new(), note: fact(w), sound, options, answer, word: w.zh }) }
+                    Gen::HearSound => {
+                        // Nửa sai thanh, nửa là âm của từ khác nghe na ná.
+                        let mut pool: Vec<String> = (0..4).filter_map(|_| wrong_tone(w.py, r)).filter(|p| p != w.py).take(2).collect();
+                        pool.extend(near.iter().take(3).map(|x| x.py.to_string()));
+                        let (options, answer) = Self::opts(w.py.into(), pool, 4, r)?;
+                        Some(Task { kind: Kind::HearSound, prompt: String::new(), note: fact(w), sound, options, answer, word: w.zh })
+                    }
+                    Gen::PickSound => { let (options, answer) = Self::opts(w.zh.into(), near.iter().filter(|x| !alike(x, w)).map(|x| x.zh.into()).collect(), 3, r)?; Some(Task { kind: Kind::PickSound, prompt: w.vi.into(), note: fact(w), sound, options, answer, word: w.zh }) }
+                    _ => Some(Task { kind: Kind::Type, prompt: String::new(), note: fact(w), sound, options: vec![w.py.into()], answer: 0, word: w.zh }),
+                }
+            }
+            Gen::Pair => {
+                let w = self.words[i];
+                let mut pool: Vec<&Word> = self.words.iter().chain(&self.wide).copied().filter(|x| x.zh != w.zh).take(40).collect();
+                shuffle(&mut pool, &mut *r);
+                let mut set = vec![w];
+                for x in pool { if set.len() < 4 && set.iter().all(|y| !alike(x, y) && bare(x.py) != bare(y.py)) { set.push(x); } }
+                (set.len() == 4).then(|| Task { kind: Kind::Pair, prompt: String::new(), note: set.iter().map(|x| fact(x)).collect::<Vec<_>>().join("; "), sound: None, options: set.iter().map(|x| x.zh.to_string()).collect(), answer: 0, word: w.zh })
+            }
             Gen::Meaning | Gen::Gloss | Gen::HearWord | Gen::Sound | Gen::TfWord | Gen::TfSound | Gen::TfHear => {
                 let w = self.words[i];
                 let others: Vec<&Word> = self.wide.iter().copied().filter(|x| !alike(x, w)).collect();
@@ -284,11 +381,11 @@ impl Stuff {
                     }
                 }
             }
-            Gen::Reply => {
+            Gen::Reply | Gen::HearReply => {
                 let (q, a) = self.replies[i];
                 let pool = self.texts.iter().flat_map(|t| &t.lines).map(|l| l.zh).filter(|z| !z.ends_with('？') && *z != q.zh && !self.replies.iter().any(|(q2, a2)| q2.zh == q.zh && a2.zh == *z)).map(String::from).collect();
                 let (options, answer) = Self::opts(a.zh.into(), pool, 4, r)?;
-                Some(Task { kind: Kind::Reply, prompt: q.zh.into(), note: format!("{} {}", q.vi, a.vi), sound: Some((q.who, q.zh.into())), options, answer, word: "" })
+                Some(Task { kind: if g == Gen::Reply { Kind::Reply } else { Kind::HearReply }, prompt: q.zh.into(), note: format!("{} {}", q.vi, a.vi), sound: Some((q.who, q.zh.into())), options, answer, word: "" })
             }
             Gen::Read => {
                 let t = self.texts[i];
@@ -315,7 +412,7 @@ impl Stuff {
                         Some(Task { kind: if g == Gen::HearLine { Kind::HearSentence } else { Kind::Gloss }, prompt: if g == Gen::HearLine { String::new() } else { l.zh.into() }, note: format!("{} {}", l.zh, l.py), sound: Some((l.who, l.zh.into())), options, answer, word: l.word })
                     }
                     Gen::LinePick => { let (options, answer) = Self::opts(l.zh.into(), near().iter().map(|x| x.zh.into()).collect(), 4, r)?; Some(Task { kind: Kind::Meaning, prompt: l.vi.into(), note: l.py.into(), sound: None, options, answer, word: l.word }) }
-                    Gen::Order => { let mut t = course::order_of(&Line { who: l.who, zh: l.zh, py: l.py, vi: l.vi })?; t.word = l.word; Some(t) }
+                    Gen::Order | Gen::HearOrder => { let mut t = course::order_of(&Line { who: l.who, zh: l.zh, py: l.py, vi: l.vi })?; t.word = l.word; if g == Gen::HearOrder { t.kind = Kind::HearOrder; } Some(t) }
                     Gen::Token => {
                         let t = self.tokens.iter().filter(|t| l.zh.matches(t.as_str()).count() == 1).max_by_key(|t| t.len())?;
                         let common = ["了", "的", "吗", "吧", "呢", "过", "着", "得", "就", "才", "还", "都"];
@@ -336,7 +433,7 @@ impl Stuff {
                         let (options, answer) = Self::opts(p.title.into(), not.iter().map(|x| x.to_string()).collect(), 4, r)?;
                         Some(Task { kind: Kind::Point, prompt: l.zh.into(), note: l.vi.into(), sound: None, options, answer, word: "" })
                     }
-                    _ => { let said = if truth { l.vi } else { let o = near(); o.get(pick(o.len(), r))?.vi }; Self::judge(format!("{}\nnghĩa là “{said}”", l.zh), whole(), None, truth, l.word) }
+                    _ => { let said = if truth { l.vi } else { let o = near(); o.get(pick(o.len(), r))?.vi }; let hear = g == Gen::HearTf; Self::judge(format!("{}\nnghĩa là “{said}”", if hear { "" } else { l.zh }), whole(), hear.then(|| (l.who, l.zh.into())), truth, l.word) }
                 }
             }
         }
@@ -382,8 +479,10 @@ pub fn wants(text: &str) -> Option<Want> {
     if said(&["đừng", "khỏi", "thôi đừng", "không cần", "không muốn", "ngừng", "sao lão"]) || has(&["dung co tao", "dung giao", "khong can", "khong muon", "cho hoi", "cho em hoi", "cho toi hoi", "cho minh hoi", "cho tao hoi"]) { return None; }
 
     let mut w = Want::default();
-    for (f, keys) in [(Form::TrueFalse, &["dung sai", "dung hay sai", "dung hoac sai", "dung va sai", "true false"][..]), (Form::Choice, &["trac nghiem", "chon dap an", "abcd", "a b c d", "quiz", "multiple choice"]), (Form::Cards, &["flashcard", "flashcards", "flash card", "flash cards", "flash", "the ghi nho", "the tu", "the hoc", "the nho"]), (Form::Blank, &["dien tu", "dien vao", "dien cho trong", "dien khuyet"]), (Form::Order, &["xep cau", "sap xep", "ghep cau", "xep chu"]), (Form::Listen, &["cau nghe", "bai nghe", "luyen nghe", "de nghe", "nghe hieu", "phan nghe"]), (Form::Mix, &["du dang", "tron", "tong hop", "du loai"])] { if has(keys) { w.forms.push(f); } }
+    for (f, keys) in [(Form::TrueFalse, &["dung sai", "dung hay sai", "dung hoac sai", "dung va sai", "true false"][..]), (Form::Choice, &["trac nghiem", "chon dap an", "abcd", "a b c d", "quiz", "multiple choice"]), (Form::Cards, &["flashcard", "flashcards", "flash card", "flash cards", "flash", "the ghi nho", "the tu", "the hoc", "the nho"]), (Form::Blank, &["dien tu", "dien vao", "dien cho trong", "dien khuyet"]), (Form::Order, &["xep cau", "sap xep", "ghep cau", "xep chu"]), (Form::Listen, &["cau nghe", "bai nghe", "luyen nghe", "de nghe", "nghe hieu", "phan nghe", "nghe tieng", "nghe doan", "nghe tu", "doan tu", "nghe roi"]), (Form::Type, &["nghe viet", "nghe chep", "chinh ta", "go pinyin", "go phien am", "nghe go", "nghe roi go"]), (Form::Pair, &["ghep cap", "noi tu", "ghep tu", "noi cap"]), (Form::Mix, &["du dang", "tron", "tong hop", "du loai"])] { if has(keys) { w.forms.push(f); } }
     if said(&["thẻ"]) && !w.forms.contains(&Form::Cards) { w.forms.push(Form::Cards); }
+    // “Nghe rồi gõ” là một dạng, đừng tính thêm dạng nghe chung.
+    if w.forms.contains(&Form::Type) { w.forms.retain(|f| *f != Form::Listen); }
     // Flashcard là một màn riêng, không trộn chung với câu hỏi.
     if w.forms.contains(&Form::Cards) { w.forms = vec![Form::Cards]; }
 
@@ -496,8 +595,7 @@ mod tests {
         assert_eq!(t.len(), x.count, "{} thiếu câu", x.encode());
         let mut keys = std::collections::HashSet::new();
         for q in &t {
-            assert!(q.answer < q.options.len(), "{q:?}", q = q.prompt);
-            if q.kind != Kind::Order { let mut o = q.options.clone(); o.sort(); o.dedup(); assert_eq!(o.len(), q.options.len(), "đáp án trùng: {}", q.prompt); assert!(o.iter().all(|x| !x.is_empty())); assert!(q.kind == Kind::TrueFalse || q.options.len() >= 3); }
+            assert!(q.is_sound(), "{:?} {} {:?}", q.kind, q.prompt, q.options);
             if q.kind == Kind::TrueFalse { assert_eq!(q.prompt.lines().count(), 2, "{}", q.prompt); }
             keys.insert(format!("{:?}{}{}{:?}", q.kind, q.prompt, q.options[q.answer], q.sound));
         }
@@ -583,5 +681,25 @@ mod tests {
         assert_eq!(go("tạo 999 câu trắc nghiệm bài 5", None).unwrap(), "c.200.L20.a.5");
         let w = wants("tạo 100 câu trắc nghiệm bài 5").unwrap();
         for r in [0.0, 0.3, 0.6, 0.99] { assert!(handing(&w, &settle(&w, &now(None)).unwrap(), r).contains("100 câu trắc nghiệm HSK 2 bài 5")); }
+    }
+    #[test]
+    fn listening_is_varied_and_fair() {
+        let kinds = |t: &[Task]| t.iter().map(|t| format!("{:?}", t.kind)).collect::<std::collections::HashSet<_>>().len();
+        for n in [1, 5, 20, 40] {
+            let t = e(Form::Listen, 100, Scope::Lessons(vec![n]), Part::All, 2).build();
+            assert!(kinds(&t) >= 8, "bài {n}: {}", kinds(&t));
+            for q in &t { if q.kind == Kind::HearHan { let py = |z: &str| book().find(z).unwrap().py.to_lowercase(); assert_eq!(q.options.iter().filter(|o| py(o) == py(q.word)).count(), 1, "{:?}", q.options); } }
+            let mut r = dice(n as u32);
+            assert!(kinds(&course::homework(n, &mut r)) >= 9, "bài {n}");
+            let w: Vec<_> = book().of(n).iter().take(8).collect();
+            for s in ["", "nghe", "nghia", "cau"] { let t = drill(&w, s, &mut r); assert_eq!(t.len(), 16, "bài {n} {s}"); assert!(t.iter().all(Task::is_sound)); for x in &w { assert!(t.iter().any(|t| t.word == x.zh), "{s}: thiếu {}", x.zh); } }
+        }
+        let t = Task { kind: Kind::Type, prompt: String::new(), note: String::new(), sound: None, options: vec!["nǚ'ér".into()], answer: 0, word: "女儿" };
+        for ok in ["nǚ'ér", "nv er", "nuer", "NU ER", "nu3 er2", "女儿"] { assert!(typed_right(&t, ok), "{ok}"); }
+        for no in ["", "nan er", " ", "儿"] { assert!(!typed_right(&t, no), "{no}"); }
+        assert_eq!((far_apart("mai", "mai"), far_apart("mai", "nai"), far_apart("", "abc")), (0, 1, 3));
+        assert_eq!(wants("tạo 20 câu nghe tiếng đoán từ bài 5").unwrap().forms, [Form::Listen]);
+        assert_eq!(wants("cho 20 câu nghe rồi gõ pinyin bài 5").unwrap().forms, [Form::Type]);
+        assert_eq!(wants("tạo 10 câu ghép cặp bài 2").unwrap().forms, [Form::Pair]);
     }
 }

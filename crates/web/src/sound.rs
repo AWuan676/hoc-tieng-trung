@@ -75,7 +75,7 @@ pub fn fx(name: &str) {
 pub fn tap(el: &web_sys::Element) {
     let act = el.get_attribute("data-act").unwrap_or_default();
     match act.as_str() {
-        "say" | "listen" | "ear" | "line" | "toggle-play" | "read" | "mean" | "dictate" | "play" | "talk" | "again" | "aloud" | "word" | "mark" | "choose" | "check" | "pair" | "reply" | "run" | "yes" | "no" | "know" | "hear-done" => {}
+        "again-slow" | "hear-opt" | "pair-ear" | "pair-han" | "dont-know" | "say" | "listen" | "ear" | "line" | "toggle-play" | "read" | "mean" | "dictate" | "play" | "talk" | "again" | "aloud" | "word" | "mark" | "choose" | "check" | "pair" | "reply" | "run" | "yes" | "no" | "know" | "hear-done" => {}
         "part" | "flip" | "reveal" => fx("lat"),
         _ if el.tag_name() == "A" => fx("nhe"),
         _ => fx("bam"),

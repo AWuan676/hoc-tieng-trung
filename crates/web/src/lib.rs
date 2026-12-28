@@ -76,6 +76,7 @@ fn start() {
     on(&d, "ended", true, |e: Event| if inside(&e, "#nhac") { sound::ended() });
     on(&d, "scroll", true, |e: Event| if inside(&e, "#strip") { home::scrolled() });
     on(&d, "keydown", false, |e: KeyboardEvent| {
+        if e.key() == "Enter" && !e.is_composing() && inside(&e, "#go-am") { e.prevent_default(); return learn::check_now(); }
         if e.key() == "Enter" && inside(&e, "#invite") { return admin::invite(); }
         if e.key() == "Enter" && !e.shift_key() && !e.is_composing() && inside(&e, "#ask-sifu") { e.prevent_default(); return teacher::tell(); }
         if e.key() == "Escape" && hanzii::is_open() { hanzii::close(); return e.prevent_default(); }
@@ -166,7 +167,12 @@ fn act(name: &str, arg: &str) {
         "again" => learn::again(),
         "chip" => learn::chip(arg),
         "mark" => learn::mark(arg.parse().ok()),
-        "check" => learn::mark(None),
+        "check" => learn::check_now(),
+        "dont-know" => learn::skip(),
+        "again-slow" => learn::again_slow(),
+        "hear-opt" => learn::hear_opt(arg),
+        "pair-ear" => learn::pair_ear(arg),
+        "pair-han" => learn::pair_han(arg),
         "onward" => learn::next(),
         "advance" => learn::go_on(),
         "leave" => learn::leave(),
