@@ -1,16 +1,24 @@
 //! Lớp chữ nằm trên ảnh trang sách: bấm một từ thì ra thẻ, tô một đoạn thì hỏi được.
-//! Dữ liệu là tài liệu `x{s|b}{trang}` trong kho sách, mỗi dòng: `y0 y1|chữ|x0 x1 x2 …` (phần vạn bề ngang, bề cao).
-use crate::{dom::*, learn, pack, state, view::{self, icon, mixed, toned, zh}};
+//! Dữ liệu là tài liệu `y{s|b}{trang}` trong kho sách. Dòng chữ: `y0 y1|x0 x1 x2 …|chữ` (phần vạn bề ngang, bề cao);
+//! `@bài x0 y0 x1 y1` là chỗ có biểu tượng loa; `>bài giây giây x0 y0 x1 y1` là một dòng và khoảng được đọc trong băng.
+use crate::{desk, dom::*, learn, pack, state, view::{self, icon, mixed, toned, zh}};
 use hoc_core::words::{Word, book};
-use std::cell::{Cell, RefCell};
+use std::{cell::{Cell, RefCell}, collections::HashMap};
+use wasm_bindgen::JsCast;
 use web_sys::PointerEvent;
 
 #[derive(Clone, Copy)]
 struct Glyph { c: char, x0: f64, x1: f64, y0: f64, y1: f64, line: usize }
+struct Say { track: String, from: f64, to: f64, page: String, x0: f64, y0: f64, x1: f64, y1: f64 }
 thread_local! {
-    static PAGE: RefCell<Vec<Glyph>> = const { RefCell::new(vec![]) };
-    /// Trang của lớp chữ đang hiện.
-    static SHOWN: RefCell<String> = const { RefCell::new(String::new()) };
+    static PAGES: RefCell<HashMap<String, Vec<Glyph>>> = RefCell::default();
+    static SAYS: RefCell<Vec<Say>> = const { RefCell::new(vec![]) };
+    /// Bài nghe → (trang, bề cao) của biểu tượng loa.
+    static SPOTS: RefCell<HashMap<String, (String, f64)>> = RefCell::default();
+    /// Dòng đang được đọc.
+    static NOW: Cell<Option<usize>> = const { Cell::new(None) };
+    /// Trang đang tô.
+    static ON: RefCell<String> = const { RefCell::new(String::new()) };
     static MARKING: Cell<bool> = const { Cell::new(false) };
     static FROM: Cell<Option<usize>> = const { Cell::new(None) };
     static PICKED: RefCell<String> = const { RefCell::new(String::new()) };
@@ -43,24 +51,26 @@ fn segment(chars: &[char]) -> Vec<(usize, usize, Option<&'static Word>)> {
     out
 }
 
-/// Bỏ lớp chữ của trang cũ khi lật trang.
+/// Bỏ lớp chữ khi trải một dải khác.
 pub fn clear() {
-    PAGE.take();
-    SHOWN.take();
-    html("#ink", "");
-    close();
+    PAGES.take();
+    SAYS.take();
+    SPOTS.take();
+    NOW.set(None);
+    MARKING.set(false);
 }
+/// Có lớp chữ và âm thanh cho trang này không.
+pub fn ready(n: usize, side: char, no: u16) -> bool { pack::contains(n, &format!("y{side}{no}")) }
+pub fn spot(track: &str) -> Option<(String, f64)> { SPOTS.with_borrow(|s| s.get(track).cloned()) }
 /// Tải lớp chữ của trang `name` rồi đặt lên ảnh.
 pub fn lay(n: usize, name: &str) {
-    let key = format!("x{name}");
-    let ready = pack::contains(n, &key);
-    class("#mark", "hidden", !ready);
-    if !ready { return; }
-    let id = format!("{n}-{key}");
-    SHOWN.replace(id.clone());
+    let key = format!("y{name}");
+    if !pack::contains(n, &key) { return; }
+    class("#mark", "hidden", false);
+    let name = name.to_string();
     pack::with_text(n, &key, move |t| {
-        if SHOWN.with_borrow(|s| *s != id) { return; }
-        let Some(t) = t else { return };
+        let sel = format!("#p-{name} .ink");
+        let (Some(t), Some(_)) = (t, q(&sel)) else { return };
         let page = parse(&t);
         let chars: Vec<char> = page.iter().map(|g| g.c).collect();
         let mut out = String::new();
@@ -69,11 +79,63 @@ pub fn lay(n: usize, name: &str) {
             let (a, b) = (page[at], page[at + len - 1]);
             // Từ bị ngắt xuống dòng thì bỏ qua.
             if a.line != b.line { continue; }
-            out += &format!(r#"<button class="hit" data-act="word" data-arg="{0}" aria-label="{0}: {1}" style="left:{2:.2}%;top:{3:.2}%;width:{4:.2}%;height:{5:.2}%"></button>"#, w.zh, w.vi, a.x0 / 100.0, a.y0 / 100.0, (b.x1 - a.x0) / 100.0, (a.y1 - a.y0) / 100.0);
+            out += &format!(r#"<button class="hit" data-act="word" data-arg="{0}" aria-label="{0}: {1}" style="{2}"></button>"#, w.zh, w.vi, frame_of(a.x0, a.y0, b.x1, a.y1));
         }
-        PAGE.replace(page);
-        html("#ink", &(out + r#"<div id="wash"></div>"#));
+        let nums = |s: &str| s.split(' ').skip(1).filter_map(|x| x.parse::<f64>().ok()).collect::<Vec<_>>();
+        for l in t.lines() {
+            let v = nums(l);
+            let track = || l[1..].split(' ').next().unwrap_or("").to_string();
+            if l.starts_with('>') && v.len() == 6 {
+                let i = SAYS.with_borrow_mut(|a| { a.push(Say { track: track(), from: v[0], to: v[1], page: name.clone(), x0: v[2], y0: v[3], x1: v[4], y1: v[5] }); a.len() - 1 });
+                out += &format!(r#"<button class="say" id="say-{i}" data-act="line" data-arg="{i}" aria-label="Nghe dòng này" style="{}"></button>"#, frame_of(v[2] - 70.0, v[3] - 25.0, v[4] + 70.0, v[5] + 25.0));
+            } else if l.starts_with('@') && v.len() == 4 {
+                SPOTS.with_borrow_mut(|s| s.insert(track(), (name.clone(), v[1])));
+                out += &format!(r#"<button class="ear" data-act="ear" data-arg="{}" aria-label="Phát bài nghe này" style="left:{:.2}%;top:{:.2}%">{}</button>"#, track(), (v[0] + v[2]) / 200.0, (v[1] + v[3]) / 200.0, icon("sound"));
+            }
+        }
+        PAGES.with_borrow_mut(|p| p.insert(name.clone(), page));
+        html(&sel, &(out + r#"<div class="wash"></div>"#));
+        learn::heard("laid");
+        desk::laid();
     });
+}
+fn frame_of(x0: f64, y0: f64, x1: f64, y1: f64) -> String {
+    format!("left:{:.2}%;top:{:.2}%;width:{:.2}%;height:{:.2}%", x0 / 100.0, y0 / 100.0, (x1 - x0) / 100.0, (y1 - y0) / 100.0)
+}
+
+// ---------- Nghe đúng dòng ----------
+/// Chạm vào dòng nào thì băng gốc đọc đúng dòng đó.
+pub fn line(i: usize) {
+    let Some((track, a, b)) = SAYS.with_borrow(|s| s.get(i).map(|s| (s.track.clone(), s.from, s.to))) else { return };
+    show_line(Some(i));
+    learn::play_part(&track, a, b);
+}
+/// Băng đang ở giây `t`: sáng dòng tương ứng.
+pub fn reading(track: &str, t: f64) {
+    let i = SAYS.with_borrow(|s| s.iter().position(|s| s.track == track && t >= s.from && t < s.to));
+    if i.is_some() && i != NOW.get() {
+        show_line(i);
+        if let Some((p, y)) = i.and_then(|i| SAYS.with_borrow(|s| s.get(i).map(|s| (s.page.clone(), (s.y0 + s.y1) / 2.0)))) { desk::follow(&p, y); }
+    }
+}
+/// Khoảng của dòng đang sáng, để lặp lại.
+pub fn current(track: &str) -> Option<(f64, f64)> { let i = NOW.get()?; SAYS.with_borrow(|s| s.get(i).filter(|s| s.track == track).map(|s| (s.from, s.to))) }
+pub fn quiet() { show_line(None); }
+fn show_line(i: Option<usize>) {
+    if let Some(old) = NOW.replace(i) { class(&format!("#say-{old}"), "now", false); }
+    let Some(i) = i else { return html("#caption", "") };
+    class(&format!("#say-{i}"), "now", true);
+    // Phụ đề: từng từ của dòng, bấm vào là ra thẻ.
+    let words = SAYS.with_borrow(|s| {
+        let s = &s[i];
+        PAGES.with_borrow(|p| p.get(&s.page).map(|p| p.iter().filter(|g| g.y0 < (s.y0 + s.y1) / 2.0 && g.y1 > (s.y0 + s.y1) / 2.0 && g.x0 >= s.x0 - 40.0 && g.x1 <= s.x1 + 40.0).map(|g| g.c).collect::<Vec<char>>())).unwrap_or_default()
+    });
+    let words: Vec<char> = words.into_iter().filter(|c| ('\u{3400}'..='\u{9fff}').contains(c)).collect();
+    let chips: String = segment(&words).into_iter().map(|(at, _, w)| match w {
+        Some(w) => format!(r#"<button data-act="word" data-arg="{}">{}<small>{}</small></button>"#, w.zh, toned(w), w.vi.split([',', ';']).next().unwrap_or(w.vi)),
+        None => format!("<span>{}</span>", zh(&words[at].to_string())),
+    }).collect();
+    html("#caption", &chips);
 }
 
 // ---------- Bấm một từ: thẻ ghi nhớ ngay trên trang ----------
@@ -105,18 +167,21 @@ pub fn marking() -> bool { MARKING.get() }
 pub fn toggle() { set_marking(!MARKING.get()); if MARKING.get() { toast("Kéo ngang qua đoạn chưa hiểu, như tô bút dạ quang."); } }
 fn set_marking(on: bool) {
     MARKING.set(on);
-    class("#folio", "marking", on);
+    class("#desk", "marking", on);
     if let Some(b) = q("#mark") { let _ = b.set_attribute("aria-pressed", if on { "true" } else { "false" }); }
 }
-/// Chữ gần điểm chạm nhất; lệch dòng bị phạt nặng hơn lệch ngang.
+/// Chữ gần điểm chạm nhất trên trang đang tô; lệch dòng bị phạt nặng hơn lệch ngang.
 fn nearest(e: &PointerEvent) -> Option<usize> {
-    let r = q("#ink")?.get_bounding_client_rect();
+    let name = ON.with_borrow(|n| n.clone());
+    let r = q(&format!("#p-{name}"))?.get_bounding_client_rect();
     let (x, y) = ((e.client_x() as f64 - r.left()) / r.width() * 1e4, (e.client_y() as f64 - r.top()) / r.height() * 1e4);
     let gap = |a: f64, b: f64, v: f64| if v < a { a - v } else if v > b { v - b } else { 0.0 };
-    PAGE.with_borrow(|p| p.iter().enumerate().map(|(i, g)| (i, gap(g.x0, g.x1, x) + 4.0 * gap(g.y0, g.y1, y))).min_by(|a, b| a.1.total_cmp(&b.1)).map(|x| x.0))
+    PAGES.with_borrow(|p| p.get(&name)?.iter().enumerate().map(|(i, g)| (i, gap(g.x0, g.x1, x) + 4.0 * gap(g.y0, g.y1, y))).min_by(|a, b| a.1.total_cmp(&b.1)).map(|x| x.0))
 }
 pub fn down(e: &PointerEvent) {
     if e.button() != 0 { return; }
+    let Some(name) = e.target().and_then(|t| t.dyn_into::<web_sys::Element>().ok()).and_then(|t| t.closest(".panel").ok().flatten()).and_then(|p| p.get_attribute("data-arg")) else { return };
+    ON.replace(name);
     let at = nearest(e);
     FROM.set(at);
     if let Some(i) = at { paint(i, i); }
@@ -127,7 +192,9 @@ pub fn moved(e: &PointerEvent) {
 }
 fn paint(a: usize, b: usize) {
     let (mut out, mut text) = (String::new(), String::new());
-    PAGE.with_borrow(|p| {
+    let name = ON.with_borrow(|n| n.clone());
+    PAGES.with_borrow(|p| {
+        let Some(p) = p.get(&name) else { return };
         let mut i = a;
         while i <= b.min(p.len().saturating_sub(1)) {
             let mut j = i;
@@ -138,7 +205,7 @@ fn paint(a: usize, b: usize) {
         }
     });
     PICKED.replace(text);
-    html("#wash", &out);
+    html(&format!("#p-{name} .wash"), &out);
 }
 pub fn up() {
     if FROM.take().is_none() { return; }
@@ -189,6 +256,6 @@ fn panel(inner: &str) {
 }
 pub fn close() {
     class("#ask", "open", false);
-    html("#wash", "");
+    each(".wash", |_, el| el.set_inner_html(""));
 }
 pub fn is_open() -> bool { q("#ask.open").is_some() }

@@ -72,7 +72,7 @@ pub fn attach(files: Vec<File>, then: impl FnOnce() + 'static) {
         let (mut added, mut kept) = (vec![], true);
         for f in files {
             let blob: Blob = f.unchecked_into();
-            if add_text(&blob).await { continue; }
+            if add_more(&blob).await { continue; }
             let Some((n, p)) = open(blob.clone()).await else { toast("File này không phải sách .hskbook. Hãy chọn file trong thư mục HSK web."); continue };
             PACKS.with_borrow_mut(|a| a[n - 1] = Some(p));
             added.push(n.to_string());
@@ -104,7 +104,7 @@ pub fn contains(n: usize, name: &str) -> bool {
     PACKS.with_borrow(|a| a[n - 1].as_ref().is_some_and(|p| p.index.contains_key(name))) || SHELVES.with_borrow(|a| a[n - 1].as_ref().is_some_and(|s| s.contains_key(name)))
 }
 
-fn kind(name: &str) -> &'static str { if name.starts_with(['s', 'b']) { "image/webp" } else { "audio/mpeg" } }
+fn kind(name: &str) -> &'static str { if name.starts_with(['s', 'b', 'h']) { "image/webp" } else { "audio/mpeg" } }
 fn local_blob(n: usize, name: &str) -> Option<Blob> {
     PACKS.with_borrow(|a| {
         let p = a[n - 1].as_ref()?;
@@ -138,12 +138,29 @@ async fn library_blob(n: usize, name: &str) -> Option<Blob> {
     Some(blob)
 }
 
+/// Bỏ thẻ ID3 (có ảnh bìa) ở đầu băng, vì trình duyệt tính nó vào độ dài nên tua sai chỗ.
+async fn bare(b: Blob) -> Blob {
+    let head = async { Some(js_sys::Uint8Array::new(&JsFuture::from(b.slice_with_f64_and_f64(0.0, 2e6).ok()?.array_buffer()).await.ok()?).to_vec()) }.await.unwrap_or_default();
+    match audio_start(&head) { 0 => b, at => b.slice_with_f64_and_f64_and_content_type(at as f64, b.size(), "audio/mpeg").unwrap_or(b) }
+}
+/// Độ dài ghi ở đầu thẻ có khi bằng 0, nên đi qua từng mục rồi tìm khung âm thanh đầu tiên.
+fn audio_start(x: &[u8]) -> usize {
+    if x.len() < 20 || &x[..3] != b"ID3" { return 0; }
+    let size = |b: &[u8]| b.iter().fold(0usize, |n, v| n << 7 | (*v & 0x7f) as usize);
+    let mut at = 10;
+    while at + 10 < x.len() && x[at..at + 4].iter().all(|c| c.is_ascii_uppercase() || c.is_ascii_digit()) { at += 10 + size(&x[at + 4..at + 8]); }
+    (at..x.len().saturating_sub(1)).find(|i| x[*i] == 0xff && x[*i + 1] & 0xe0 == 0xe0).unwrap_or(0)
+}
 /// Lấy địa chỉ tạm của một trang hay bài nghe, từ file trên máy hoặc từ kho, rồi gọi `then`.
 pub fn with_url(n: usize, name: &str, then: impl FnOnce(Option<String>) + 'static) {
     let link = |b: Blob| { let u = Url::create_object_url_with_blob(&b).ok()?; URLS.with_borrow_mut(|v| v.push(u.clone())); Some(u) };
-    if let Some(b) = local_blob(n, name) { return then(link(b)); }
-    let name = name.to_string();
-    spawn_local(async move { then(library_blob(n, &name).await.and_then(link)); });
+    let (blob, name) = (local_blob(n, name), name.to_string());
+    let sound = kind(&name) == "audio/mpeg";
+    if !sound { if let Some(b) = blob { return then(link(b)); } }
+    spawn_local(async move {
+        let blob = match blob { Some(b) => Some(b), None => library_blob(n, &name).await };
+        then(match blob { Some(b) => link(if sound { bare(b).await } else { b }), None => None });
+    });
 }
 /// Như `with_url`, nhưng trả về nội dung chữ.
 pub fn with_text(n: usize, name: &str, then: impl FnOnce(Option<String>) + 'static) {
@@ -153,12 +170,6 @@ pub fn with_text(n: usize, name: &str, then: impl FnOnce(Option<String>) + 'stat
         let Some(b) = blob else { return then(None) };
         then(JsFuture::from(b.text()).await.ok().and_then(|t| t.as_string()));
     });
-}
-/// Tải trước để lật trang không phải chờ.
-pub fn warm(n: usize, name: &str) {
-    if is_local(n) || !contains(n, name) { return; }
-    let name = name.to_string();
-    spawn_local(async move { let _ = library_blob(n, &name).await; });
 }
 
 /// Sau khi đăng nhập: xem tài khoản có trong nhóm không, và kho đang có quyển nào.
@@ -176,7 +187,7 @@ pub fn open_library() {
                 Err(_) => return,
             }
         }
-        if matches!(route::current(), Route::Step(..) | Route::Mock(_) | Route::Books) { route::redraw(); }
+        if matches!(route::current(), Route::Step(..) | Route::Mock(_) | Route::Books | Route::Lesson(_)) { route::redraw(); }
         crate::admin::check();
     });
 }
@@ -202,36 +213,52 @@ fn base64(bytes: &[u8]) -> String {
     }
     out
 }
-/// Gói lớp chữ `HSKTEXT1`: thêm vào kho phần chữ cho những quyển đã có, không đụng tới trang và bài nghe.
-/// Trả về `false` nếu file không phải loại này.
-async fn add_text(file: &Blob) -> bool {
+/// Gói bổ sung `HSKADD1` (lớp chữ, ảnh nét): thêm vào kho cho những quyển đã có, không đụng tới phần cũ.
+/// Mục lục mỗi dòng `quyển-tên vị-trí độ-dài`, giống gói sách. Trả về `false` nếu file không phải loại này.
+async fn add_more(file: &Blob) -> bool {
     if file.size() > 2e7 { return false; }
     let Ok(buf) = JsFuture::from(file.array_buffer()).await else { return false };
     let bytes = js_sys::Uint8Array::new(&buf).to_vec();
-    let Some(body) = bytes.strip_prefix(b"HSKTEXT1\n").and_then(|b| std::str::from_utf8(b).ok()) else { return false };
-    if !is_member() { toast("Hãy đăng nhập tài khoản chính chủ trước khi thêm lớp chữ."); return true; }
-    let mut pages: Vec<(usize, String, &str)> = vec![];
-    for part in body.split('\u{1}').filter(|p| !p.is_empty()) {
-        let Some((head, text)) = part.split_once('\n') else { continue };
-        let Some((n, name)) = head.split_once('-') else { continue };
-        if let Ok(n @ 1..=3) = n.parse::<usize>() { if in_library(n) { pages.push((n, name.to_string(), text)); } }
-    }
-    let total = pages.len();
-    for (i, some) in pages.chunks(200).enumerate() {
-        let batch: Vec<_> = some.iter().map(|(n, name, t)| (format!("{n}-{name}-0"), format!(r#"{{"d":{{"bytesValue":"{}"}}}}"#, base64(t.as_bytes())))).collect();
-        if let Err(e) = send(&batch).await { toast(&format!("Chưa thêm được lớp chữ (mã {e}). Hãy thử lại.")); return true; }
-        text("#upload", &format!("Đang thêm lớp chữ: {}/{total} trang.", ((i + 1) * 200).min(total)));
+    let parsed = (|| {
+        let mut l = bytes.splitn(3, |b| *b == b'\n');
+        if l.next()? != b"HSKADD1" { return None; }
+        let len: usize = std::str::from_utf8(l.next()?).ok()?.parse().ok()?;
+        let rest = l.next()?;
+        let (index, data) = (std::str::from_utf8(rest.get(..len)?).ok()?, rest.get(len..)?);
+        Some(index.lines().filter_map(|l| {
+            let mut f = l.split(' ');
+            let (n, name) = f.next()?.split_once('-')?;
+            let (at, size): (usize, usize) = (f.next()?.parse().ok()?, f.next()?.parse().ok()?);
+            Some((n.parse::<usize>().ok().filter(|n| (1..=3).contains(n))?, name.to_string(), data.get(at..at + size)?))
+        }).collect::<Vec<_>>())
+    })();
+    let Some(mut items) = parsed else { return false };
+    if !is_member() { toast("Hãy đăng nhập tài khoản chính chủ trước khi thêm vào kho."); return true; }
+    items.retain(|i| in_library(i.0));
+    let total = items.len();
+    let (mut batch, mut size, mut done) = (vec![], 0, 0);
+    for (k, (n, name, data)) in items.iter().enumerate() {
+        batch.push((format!("{n}-{name}-0"), format!(r#"{{"d":{{"bytesValue":"{}"}}}}"#, base64(data))));
+        size += data.len();
+        done += 1;
+        if size > 4_000_000 || batch.len() >= 200 || k + 1 == total {
+            if let Err(e) = send(&batch).await { toast(&format!("Chưa thêm được vào kho (mã {e}). Hãy thử lại.")); return true; }
+            text("#upload", &format!("Đang thêm vào kho: {done}/{total} trang."));
+            (batch, size) = (vec![], 0);
+        }
     }
     let mut index = vec![];
     for n in 1..=3 {
-        if !pages.iter().any(|p| p.0 == n) { continue; }
+        if !items.iter().any(|p| p.0 == n) { continue; }
         let mut shelf = SHELVES.with_borrow(|a| a[n - 1].clone()).unwrap_or_default();
-        for p in pages.iter().filter(|p| p.0 == n) { shelf.insert(p.1.clone(), 1); }
+        for p in items.iter().filter(|p| p.0 == n) { shelf.insert(p.1.clone(), 1); }
+        // Lớp chữ kiểu cũ không còn dùng.
+        shelf.retain(|k, _| !k.starts_with('x'));
         let list: String = shelf.iter().map(|(k, v)| format!("{k} {v}\\n")).collect();
-        index.push((format!("{n}-index"), format!(r#"{{"d":{{"stringValue":"{list}"}}}}"#)));
+        index.push((n, shelf, format!(r#"{{"d":{{"stringValue":"{list}"}}}}"#)));
     }
-    match send(&index).await {
-        Ok(()) => { text("#upload", &format!("Đã thêm lớp chữ cho {total} trang.")); open_library(); }
+    match send(&index.iter().map(|i| (format!("{}-index", i.0), i.2.clone())).collect::<Vec<_>>()).await {
+        Ok(()) => { SHELVES.with_borrow_mut(|a| for (n, shelf, _) in index { a[n - 1] = Some(shelf); }); text("#upload", &format!("Đã thêm {total} trang vào kho.")); }
         Err(e) => toast(&format!("Chưa ghi được mục lục (mã {e}). Hãy thử lại.")),
     }
     true

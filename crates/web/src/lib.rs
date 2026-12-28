@@ -2,6 +2,7 @@
 mod admin;
 mod cloud;
 mod config;
+mod desk;
 mod dom;
 mod home;
 mod ink;
@@ -40,7 +41,7 @@ fn start() {
     thread_local!(static DRAGGED: Cell<bool> = const { Cell::new(false) });
 
     on(&d, "click", true, |e: MouseEvent| {
-        if DRAGGED.replace(false) && inside(&e, "#strip") { e.prevent_default(); return e.stop_propagation(); }
+        if DRAGGED.replace(false) && inside(&e, "#strip,#desk") { e.prevent_default(); return e.stop_propagation(); }
         if !inside(&e, "#account") { if let Some(m) = q("#account details[open]") { let _ = m.remove_attribute("open"); } }
         let Some(el) = target(&e).and_then(|t| t.closest("[data-act]").ok().flatten()) else { return };
         act(&el.get_attribute("data-act").unwrap_or_default(), &el.get_attribute("data-arg").unwrap_or_default());
@@ -64,7 +65,7 @@ fn start() {
         if e.key() == "Enter" && inside(&e, "#invite") { return admin::invite(); }
         if e.ctrl_key() || e.meta_key() || e.alt_key() || inside(&e, "input,select") { return; }
         let k = e.key();
-        if learn::full_key(&k) { return e.prevent_default(); }
+        if desk::key(&k) { return e.prevent_default(); }
         if k == "Escape" { if let Some(m) = q("#account details[open]") { let _ = m.remove_attribute("open"); } class("#sheet", "open", false); }
         // Phím cách và Enter trên nút để trình duyệt tự xử lý.
         if (k == " " || k == "Enter") && inside(&e, "a,button,summary") { return; }
@@ -77,16 +78,19 @@ fn start() {
     });
     on(&d, "pointerdown", false, |e: PointerEvent| {
         DRAGGED.set(false);
-        if inside(&e, "#pad") { e.prevent_default(); pad::down(&e) } else if inside(&e, "#card") { study::down(&e) } else if inside(&e, "#strip") { home::down(&e) } else if ink::marking() && inside(&e, "#folio") { e.prevent_default(); ink::down(&e) } else if inside(&e, "#viewer.full #pages") { learn::grab(&e) }
+        if inside(&e, "#pad") { e.prevent_default(); pad::down(&e) } else if inside(&e, "#card") { study::down(&e) } else if inside(&e, "#strip") { home::down(&e) } else if ink::marking() && inside(&e, ".panel") { e.prevent_default(); ink::down(&e) } else if inside(&e, "#desk") && !inside(&e, "#ask,.dock,#caption") { desk::down(&e) }
     });
-    on(&d, "pointermove", false, |e: PointerEvent| { pad::draw(&e); study::swipe(&e); home::drag(&e); learn::pull(&e); ink::moved(&e); });
-    on(&d, "pointerup", false, |_: PointerEvent| { pad::up(); study::up(); learn::release(); ink::up(); if home::up() { DRAGGED.set(true); } });
-    on(&d, "pointercancel", false, |_: PointerEvent| { pad::cancel(); study::cancel(); home::up(); learn::release(); });
+    on(&d, "pointermove", false, |e: PointerEvent| { pad::draw(&e); study::swipe(&e); home::drag(&e); desk::moved(&e); ink::moved(&e); });
+    on(&d, "pointerup", false, |e: PointerEvent| { pad::up(); study::up(); ink::up(); if home::up() | desk::up(&e) { DRAGGED.set(true); } });
+    on(&d, "pointercancel", false, |_: PointerEvent| { pad::cancel(); study::cancel(); home::up(); desk::cancel_if(); });
     // Phải chặn được phóng to của trình duyệt nên không nghe kiểu thụ động.
     let wheel = Closure::<dyn FnMut(MouseEvent)>::new(|e: MouseEvent| {
-        if !e.ctrl_key() || !inside(&e, "#pages") { return; }
+        if !inside(&e, "#desk") || inside(&e, "#ask,#caption") { return; }
         e.prevent_default();
-        learn::wheel(get(&e, "deltaY").and_then(|v| v.as_f64()).unwrap_or(0.0), e.client_x() as f64, e.client_y() as f64);
+        // Chuột Firefox báo theo dòng, không theo điểm ảnh.
+        let by = if get(&e, "deltaMode").and_then(|v| v.as_f64()) == Some(1.0) { 28.0 } else { 1.0 };
+        let d = |k: &str| get(&e, k).and_then(|v| v.as_f64()).unwrap_or(0.0) * by;
+        desk::wheel(e.ctrl_key() || e.meta_key(), d("deltaX"), d("deltaY"), e.client_x() as f64, e.client_y() as f64);
     });
     let active = web_sys::AddEventListenerOptions::new();
     active.set_passive(false);
@@ -94,13 +98,14 @@ fn start() {
     wheel.forget();
     on(&d, "visibilitychange", false, |_: Event| if doc().visibility_state() == web_sys::VisibilityState::Visible { cloud::refresh() } else if state::sync_state() != cloud::Sync::Expired { cloud::sync() });
     on(&w, "hashchange", false, |_: Event| route::go());
-    on(&w, "resize", false, |_: Event| home::scrolled());
+    on(&w, "resize", false, |_: Event| { home::scrolled(); desk::resized(); });
+    on(&d, "load", true, |e: Event| if inside(&e, "#world") { desk::loaded(&e) });
     on(&w, "online", false, |_: Event| cloud::sync());
     on(&w, "storage", false, |_: Event| { state::reload(); route::refresh(); });
 
     cloud::finish_login();
     route::go();
-    pack::restore(|| if matches!(route::current(), Route::Step(..) | Route::Mock(_) | Route::Books) { route::redraw() });
+    pack::restore(|| if matches!(route::current(), Route::Step(..) | Route::Mock(_) | Route::Books | Route::Lesson(_)) { route::redraw() });
     pack::open_library();
     plan::watch();
     cloud::sync();
@@ -112,9 +117,14 @@ fn act(name: &str, arg: &str) {
     match name {
         "say" => { let mut c = arg.chars(); if let Some(who) = c.next() { learn::say(who, c.as_str()); } }
         "book" => { state::set_volume(arg.parse().unwrap_or(1)); route::redraw(); }
-        "turn" => learn::turn(arg.parse().unwrap_or(0)),
-        "zoom" => learn::zoom(arg),
-        "full" => learn::full(arg),
+        "cam" => desk::camera(arg),
+        "panel" => desk::panel(arg),
+        "tuck" => learn::tuck(),
+        "ear" => learn::ear(arg),
+        "line" => ink::line(arg.parse().unwrap_or(usize::MAX)),
+        "listen" => learn::listen(arg),
+        "toggle-play" => learn::toggle_play(),
+        "loop" => learn::repeat(),
         "word" => ink::word(arg),
         "reveal" => ink::reveal(arg),
         "know" => ink::know(arg),

@@ -54,7 +54,10 @@ pub fn go() {
     let first = NOW.with_borrow(|r| r.is_none());
     if NOW.with_borrow(|r| r.as_ref() == Some(&next)) { return; }
     let from_study = !matches!(current(), Route::Home) && !first;
-    if !matches!(next, Route::Step(..) | Route::Mock(_)) { learn::stop(); pack::release(); }
+    if !matches!(next, Route::Step(..) | Route::Mock(_) | Route::Lesson(_)) { learn::stop(); pack::release(); }
+    // Trong cùng một bài, sách nằm yên và ống kính bay tới; hai lớp hình chồng nhau chỉ làm rối.
+    let desk = |r: &Route| match r { Route::Lesson(n) | Route::Step(n, _) if pack::has(book().lesson(*n).book) => Some(*n), _ => None };
+    let stays = desk(&next).is_some() && desk(&next) == desk(&current());
     NOW.with_borrow_mut(|r| *r = Some(next));
     let draw = move || {
         show(from_study);
@@ -63,7 +66,7 @@ pub fn go() {
     };
     let d = doc();
     match method(&d, "startViewTransition") {
-        Some(f) if !first && !calm() => { let _ = f.call1(&d, &Closure::once_into_js(draw)); }
+        Some(f) if !first && !stays && !calm() => { let _ = f.call1(&d, &Closure::once_into_js(draw)); }
         _ => draw(),
     }
 }
@@ -80,7 +83,7 @@ fn show(from_study: bool) {
     let r = current();
     // Mở bài của quyển nào thì quyển đó thành quyển đang học.
     if let Route::Lesson(n) | Route::Step(n, _) = r { crate::state::set_volume(book().lesson(n).book); }
-    let mode = match r { Route::Home => "home", Route::Cards(_) | Route::Quiz(_) => "focus", Route::Write(..) => "desk", Route::Step(..) | Route::Mock(_) => "learn", _ => "page" };
+    let mode = match r { Route::Home => "home", Route::Cards(_) | Route::Quiz(_) => "focus", Route::Write(..) => "desk", Route::Step(..) | Route::Mock(_) => "learn", Route::Lesson(n) if pack::has(book().lesson(n).book) => "learn", _ => "page" };
     if let Some(b) = doc().body() { let _ = b.set_attribute("data-mode", mode);
         // Mỗi trang một sắc; trang của bài thì theo sắc của bài.
         let pig = match r { Route::Lesson(n) | Route::Step(n, _) | Route::Write(n, _) | Route::Quiz(n) | Route::Cards(Some(n)) => view::pigment(n), Route::Lessons => 0, Route::Plan | Route::Mock(_) => 2, Route::Review | Route::Cards(None) => 3, Route::Books => 4, _ => 1 };
@@ -102,7 +105,7 @@ fn show(from_study: bool) {
     match &r {
         Route::Home => { html("#app", &view::home()); home::mount(from_study); }
         Route::Lessons => html("#app", &view::lessons()),
-        Route::Lesson(n) => html("#app", &learn::lesson(*n)),
+        Route::Lesson(n) => { html("#app", &learn::lesson(*n)); learn::mounted(); }
         Route::Step(n, i) => { html("#app", &learn::step(*n, *i)); learn::mounted(); }
         Route::Mock(v) => { html("#app", &learn::mock(*v)); learn::mounted(); }
         Route::Plan => html("#app", &plan::page()),

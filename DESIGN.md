@@ -4,8 +4,9 @@ Thế giới hình ảnh: tranh cuộn thanh lục *Thiên Lý Giang Sơn đồ*
 
 - **Trang chủ** chiếm trọn màn hình: tranh cuộn ngang có quán tính, mỗi bài là một bức trướng treo, bản đồ thu nhỏ ở đáy.
 - **Trang bài và tra từ**: lưới ô chữ, chi tiết từ ở cột bên (điện thoại: tấm trượt từ dưới lên).
-- **Bàn học**: trang sách bên trái, việc phải làm bên phải, nút “Xong bước này” luôn ở đáy và nói rõ còn thiếu gì. Trễ hạn dùng màu son.
-- **Trang sách**: bấm từ ra thẻ, bút dạ vàng để tô đoạn cần hỏi, phóng to kín màn hình.
+- **Mặt bàn** (trang bài, từng bước, đề thi): cả bài trải thành dải sách xếp 经折装, sách học hàng trên, sách bài tập hàng dưới. Người học đưa ống kính trên dải: lùi ra thấy cả bài, chúi vào thì đọc. Không có chế độ phóng to riêng, không có nút lật trang bắt buộc. Nhãn bước dán ngay trên trang của nó; đổi bước thì ống kính bay tới. Việc phải làm nằm ở mảnh giấy bên cạnh, gập lại được.
+- **Nghe ngay trên trang**: nút loa nằm đúng biểu tượng loa in trong sách. Chạm một dòng thì băng gốc đọc đúng dòng đó; dòng đang đọc sáng lên, từ của dòng hiện dưới kèm nghĩa.
+- **Bút dạ**: tô đoạn không hiểu để xem nghĩa từng từ hoặc hỏi trợ lý.
 - **Viết vở**: việc làm trên giấy, web giao và đối chiếu; có phiếu ô chữ để in.
 - **Thẻ, quiz**: chế độ tập trung trên nền thạch thanh. Thẻ lật thật, vuốt trái phải để trả lời.
 - Nền là giấy tuyên `#f5f0e4`, thẻ `#fffcf4`. Màu mạnh nằm ở đầu trang, dải bài và nét chữ, không rải vụn.
@@ -14,4 +15,4 @@ Thế giới hình ảnh: tranh cuộn thanh lục *Thiên Lý Giang Sơn đồ*
 - Tranh dùng khúc thật, tăng nhẹ độ tươi, nhuộm sắc của trang từ trái sang.
 - Chữ: Alegreya cho tiêu đề, Alegreya Sans cho nội dung, LXGW WenKai (khải thư) cho chữ Hán.
 - Vạch dưới ô chữ là mức nhớ 1 tới 5, không phải trang trí.
-- Chuyển động: giảm tốc kiểu lũy thừa, tôn trọng `prefers-reduced-motion`.
+- Chuyển động: ống kính là lò xo tới hạn, nhận vận tốc của tay, chụp lại được giữa chừng; kéo quá mép thì nặng dần. Phần còn lại giảm tốc kiểu lũy thừa. Tôn trọng `prefers-reduced-motion`.
