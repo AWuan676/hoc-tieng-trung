@@ -67,7 +67,7 @@ pub fn wide() -> bool {
 
 pub fn header() {
     let r = route::current();
-    let here = match r { Route::Home => "home", Route::Lessons | Route::Lesson(_) | Route::Step(..) | Route::Mock(_) => "lessons", Route::Plan => "plan", Route::Books => "books", Route::Admin => "admin", Route::Review => "review", Route::Search => "search", _ => "" };
+    let here = match r { Route::Home => "home", Route::Roadmap => "roadmap", Route::Lessons | Route::Lesson(_) | Route::Step(..) | Route::Mock(_) => "lessons", Route::Plan => "plan", Route::Books => "books", Route::Admin => "admin", Route::Review => "review", Route::Search => "search", _ => "" };
     each("[data-nav]", |_, el| {
         let _ = if el.get_attribute("data-nav").as_deref() == Some(here) { el.set_attribute("aria-current", "page") } else { el.remove_attribute("aria-current") };
     });
@@ -132,9 +132,9 @@ pub fn home() -> String {
     let map: String = vol.map(|n| { let l = b.lesson(n); format!(r#"<button data-act="jump" data-arg="{}" style="--i:{};--n:{count}" aria-label="Đến bài {}: {}"><span>{} {}</span></button>"#, l.no, l.no - 1, l.no, l.name, l.no, l.name) }).collect();
     format!(r##"<section class="home">
       <div class="strip" id="strip" tabindex="0" aria-label="Tranh cuộn {count} bài học HSK {v}">
-        <div class="intro"><div class="volumes" role="group" aria-label="Chọn quyển">{}</div>{intro}<p class="tally"><b>{done}</b> / {count} bài đã xong, <b>{}</b> từ đã nhớ</p></div>{tiles}
+        <div class="intro"><div class="volumes" role="group" aria-label="Chọn quyển">{}</div>{intro}<p class="tally"><b>{done}</b> / {count} bài đã xong, <b>{}</b> từ đã nhớ. <a href="#/lo-trinh">Xem lộ trình chi tiết</a></p></div>{tiles}
       </div>
-      <nav class="map" aria-label="Bản đồ các bài">{map}<span id="lens"></span></nav></section>{}"##, volumes(v), state::total(), roadmap(v))
+      <nav class="map" aria-label="Bản đồ các bài">{map}<span id="lens"></span></nav></section>"##, volumes(v), state::total())
 }
 
 /// Thời lượng nói gọn: `35 phút`, `2 giờ`, `3,5 giờ`.
@@ -144,7 +144,8 @@ pub fn long(minutes: u32) -> String {
     if half % 2 == 0 { format!("{} giờ", half / 2) } else { format!("{},5 giờ", half / 2) }
 }
 /// Lộ trình chi tiết: mỗi bài gồm mấy buổi, bao lâu, bao nhiêu từ, chép bao nhiêu, làm bao nhiêu câu, test ra sao.
-fn roadmap(v: usize) -> String {
+pub fn roadmap_page() -> String {
+    let v = state::volume();
     let b = book();
     let next = state::next_lesson();
     let loads: Vec<(usize, course::Load)> = b.volume(v).map(|n| (n, course::load(n))).collect();
@@ -175,7 +176,8 @@ fn roadmap(v: usize) -> String {
         Some(p) => format!("Theo lịch của bạn, {} ngày một bài, mỗi ngày học khoảng <b>{}</b>.", p.pace, long(((minutes / loads.len() as u32 / p.pace) as f64 / 5.0).ceil() as u32 * 5)),
         None => r##"Bạn chưa đặt lịch. <a href="#/lich">Đặt lịch học</a> để biết mỗi ngày cần bao lâu."##.into(),
     };
-    format!(r##"<section class="lo-trinh" id="lo-trinh"><div class="wrap"><h2>Lộ trình HSK {v}</h2>
+    let head = banner(9, &format!(r#"<div class="volumes" role="group" aria-label="Chọn quyển">{}</div><h1>Lộ trình HSK {v}</h1>"#, volumes(v)));
+    format!(r##"{head}<section class="lo-trinh"><div class="wrap">
         <p class="lead">Cả quyển có {} bài, chia thành <b>{} buổi</b>, khoảng <b>{}</b>. Bạn sẽ học {} từ mới, chép {} lượt vào vở, làm {} câu bài tập và {} bài test. {pace}</p>
         <p class="chu-giai"><span class="sach">Học theo sách</span><span class="nghi">Ngữ pháp, viết chữ</span><span class="bai">Sách bài tập</span><span class="vo">Viết vở và test</span></p>
         <ol class="cac-chang">{rows}</ol><p class="hint">Số giờ là ước lượng cho người mới học, bạn có thể nhanh hoặc chậm hơn.</p></div></section>"##,

@@ -9,15 +9,16 @@
 <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/alegreya.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/alegreya-sans.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="app_bg.wasm?v=52e5b6ce" as="fetch" type="application/wasm" crossorigin>
-<link rel="stylesheet" href="style.css?v=52e5b6ce">
+<link rel="preload" href="app_bg.wasm?v=5f75c472" as="fetch" type="application/wasm" crossorigin>
+<link rel="stylesheet" href="style.css?v=5f75c472">
 </head>
 <body data-mode="home" data-pig="1">
 <div id="thanh-nhac" aria-label="Nhạc đang phát"></div>
 <header class="top">
   <a class="brand" href="#/"><span class="seal" lang="zh-CN" aria-hidden="true">学</span><span>Học tiếng Tung Quổ Rẩn</span></a>
   <nav aria-label="Chính">
-    <a href="#/" data-nav="home">Lộ trình</a>
+    <a href="#/" data-nav="home">Trang chủ</a>
+    <a href="#/lo-trinh" data-nav="roadmap">Lộ trình</a>
     <a href="#/bai" data-nav="lessons">Bài học</a>
     <a href="#/lich" data-nav="plan">Lịch<span id="late"></span></a>
     <a href="#/on-tap" data-nav="review">Ôn tập<span id="due"></span></a>
@@ -38,8 +39,8 @@
 <p id="toast" role="status"></p>
 <noscript><p class="boot">Trang này cần bật JavaScript để chạy WebAssembly.</p></noscript>
 <script type="module">
-  import init from "./app.js?v=52e5b6ce";
-  init({ module_or_path: "app_bg.wasm?v=52e5b6ce" }).catch(() => {
+  import init from "./app.js?v=5f75c472";
+  init({ module_or_path: "app_bg.wasm?v=5f75c472" }).catch(() => {
     document.querySelector(".boot").textContent = "Chưa mở được trang. Kiểm tra mạng rồi tải lại; nếu vẫn lỗi, hãy cập nhật trình duyệt.";
   });
 </script>

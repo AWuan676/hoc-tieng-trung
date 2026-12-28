@@ -7,6 +7,7 @@ use wasm_bindgen::prelude::*;
 #[derive(Clone, PartialEq, Debug)]
 pub enum Route {
     Home,
+    Roadmap,
     Lessons,
     Lesson(usize),
     Cards(Option<usize>),
@@ -38,6 +39,7 @@ fn read() -> Route {
         ("bai", Some(n), "quiz") => Route::Quiz(n),
         ("bai", Some(n), "buoc") => match at(3).parse::<usize>() { Ok(i) if (1..=hoc_core::course::steps(n).len()).contains(&i) => Route::Step(n, i - 1), _ => Route::Lesson(n) },
         ("thi", Some(v), _) if v <= 3 => Route::Mock(v),
+        ("lo-trinh", _, _) => Route::Roadmap,
         ("lich", _, _) => Route::Plan,
         ("sach", _, _) => Route::Books,
         ("quan-ly", _, _) => Route::Admin,
@@ -76,7 +78,7 @@ pub fn go() {
 }
 /// Vẽ lại khi dữ liệu đổi; không cắt ngang lúc đang học.
 pub fn refresh() {
-    if matches!(current(), Route::Home | Route::Lessons | Route::Lesson(_) | Route::Review | Route::Plan) { show(false); }
+    if matches!(current(), Route::Home | Route::Roadmap | Route::Lessons | Route::Lesson(_) | Route::Review | Route::Plan) { show(false); }
     view::header();
 }
 pub fn redraw() {
@@ -95,7 +97,8 @@ fn show(from_study: bool) {
     }
     let b = book();
     let title = match &r {
-        Route::Home => "Lộ trình".to_string(),
+        Route::Home => "Trang chủ".to_string(),
+        Route::Roadmap => "Lộ trình chi tiết".into(),
         Route::Lessons => "Bài học".into(),
         Route::Review | Route::Cards(None) => "Ôn tập".into(),
         Route::Search => "Tra từ".into(),
@@ -109,6 +112,7 @@ fn show(from_study: bool) {
     doc().set_title(&format!("{title} - Học tiếng Tung Quổ Rẩn HSK"));
     match &r {
         Route::Home => { html("#app", &view::home()); home::mount(from_study); }
+        Route::Roadmap => html("#app", &view::roadmap_page()),
         Route::Lessons => html("#app", &view::lessons()),
         Route::Lesson(n) => { html("#app", &learn::lesson(*n)); learn::mounted(); }
         Route::Step(n, i) => { html("#app", &learn::step(*n, *i)); learn::mounted(); }

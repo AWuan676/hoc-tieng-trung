@@ -46,8 +46,7 @@ fn tick(t: f64) {
     if m.running { frame(tick); }
 }
 fn wheel(e: WheelEvent) {
-    // Lăn thường thì cuộn xuống lộ trình chi tiết; giữ Shift thì xem dọc tranh.
-    if e.ctrl_key() || !e.shift_key() || e.delta_x().abs() > e.delta_y().abs() { return; }
+    if e.ctrl_key() || e.delta_x().abs() > e.delta_y().abs() { return; }
     e.prevent_default();
     let d = e.delta_y() * if e.delta_mode() == 1 { 34.0 } else { 1.0 };
     glide(|to| to + d * 1.35);
