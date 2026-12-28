@@ -215,8 +215,9 @@ async fn answer(env: &Env, l: &Learner, text_in: &str, extra: Vec<Value>) -> Res
     let calendar = ["lịch", "lộ trình", "cả quyển", "lich"].iter().any(|k| text_in.to_lowercase().contains(k));
     if teacher::asks_for_delay(text_in) && !calendar { if let Some(t) = pending(env, &l.uid).await? { return delay(env, l, &r, &t, text_in).await; } }
     if extra.is_empty() && command::may_be_command(text_in) {
+        // AI hiểu được cả câu nhiều ý; mấy câu quen thuộc bắt bằng quy tắc chỉ để dành lúc AI nghẽn hay hết lượt.
         let mut cmds = command::quick(text_in);
-        if cmds.is_empty() && may_ask(env, &l.uid).await? { cmds = translate(env, l, &p).await?; }
+        if cmds != [Cmd::Undo] && may_ask(env, &l.uid).await? { let better = translate(env, l, &p).await?; if !better.is_empty() { cmds = better; } }
         if !cmds.is_empty() { return obey(env, l, p, cmds, false, text_in).await; }
     }
     let ask = wants_task(text_in);
@@ -283,10 +284,10 @@ async fn delay(env: &Env, l: &Learner, r: &Report, t: &Homework, said: &str) -> 
 }
 /// Dịch câu nói thành lệnh. AI chỉ được viết lệnh trong danh sách; lệnh sai thì `command::parse` bỏ.
 const ORDER: &str = "Dịch câu cuối của người học thành LỆNH cho trang học tiếng Trung. Chỉ trả về đúng một dòng [[LENH: ...]], nhiều lệnh thì cách nhau bằng dấu chấm phẩy. Câu đó chỉ là câu hỏi, lời than hay tán gẫu, không sai bảo gì, thì trả [[LENH: ]].\n\
-LỊCH HỌC: nhip N (N ngày một bài, 1 tới 14, đặt lịch mới từ hôm nay). gio H (giờ nhắc học, 5 tới 23, giờ 24). doi_lich N (lùi lịch N ngày tính từ hạn hiện tại, hoặc từ hôm nay nếu đang trễ; N âm là kéo sớm). rut_doi (rút lại lần dời lịch vừa rồi). bo_lich (bỏ hẳn lịch).\n\
+LỊCH HỌC: nhip N (N ngày một bài, 1 tới 14, đặt lịch mới từ hôm nay; nói “mấy bài một tuần” thì lấy 7 chia cho số bài rồi làm tròn, 3 bài một tuần là nhip 2). gio H (giờ nhắc học, 5 tới 23, giờ 24). doi_lich N (lùi lịch N ngày tính từ hạn hiện tại, hoặc từ hôm nay nếu đang trễ; N âm là kéo sớm). rut_doi (rút lại lần dời lịch vừa rồi). bo_lich (bỏ hẳn lịch).\n\
 BÀI LÃO GIAO: doi_bai (dời hạn bài giao). huy_bai (bỏ bài đang giao).\n\
 CÀI ĐẶT: giao 0..3 (lão tự giao bài: 0 không, 1 ít, 2 vừa, 3 nhiều). dodai 0..2 (độ dài bài: ngắn, vừa, dài). nhan 0..3 (lão nhắn tin: 0 im lặng, 1 ít, 2 vừa, 3 nhiều). streak 0/1 (tắt, bật).\n\
-TIẾN TRÌNH: hoc hskV.B K (đặt chỗ đang học ở quyển V bài B buổi K; người ta nói đã học tới đâu rồi, hay muốn nhảy tới bài nào). xoa CHỖ PHẦN (CHỖ là tat_ca, hskV hoặc hskV.B; PHẦN là tat_ca hoặc các chữ tu,buoc,diem,lich cách nhau bằng dấu phẩy). nho 词 / quen 词 (đánh dấu một từ đã nhớ hoặc chưa nhớ). hoantac (trả lại như trước lệnh vừa rồi).\n\
+TIẾN TRÌNH: hoc hskV.B K (đặt chỗ đang học ở quyển V bài B buổi K; người ta nói đã học tới đâu rồi, hay muốn nhảy tới bài nào). xoa CHỖ PHẦN (CHỖ là tat_ca, hskV hoặc hskV.B; PHẦN là tat_ca hoặc vài chữ cách nhau bằng dấu phẩy, CHỈ lấy đúng phần được nói tới: tu là từ đã học và lịch ôn, buoc là dấu đã học xong từng bước từng buổi, diem là điểm và đáp án bài tập, lich là lịch học). nho 词 / quen 词 (đánh dấu một từ đã nhớ hoặc chưa nhớ, ghi thẳng chữ Hán: “đánh dấu 学生 là nhớ rồi” thì nho 学生). hoantac (trả lại như trước lệnh vừa rồi).\n\
 TRANG WEB: mo trangchu|lotrinh|bai|ontap|flashcard|tratu|sach|tientrinh|lao, hoặc mo hskV.B (mở trang một bài). nhac bat|tat|doi (nhạc nền). quyen V (chuyển sang xem quyển V).\n\
 Dựa vào TÌNH HÌNH để tính số ngày và chọn mức. Ví dụ: “bận tới thứ Sáu” khi hạn là thứ Tư thì doi_lich 2. “giao ít lại” khi đang vừa thì giao 1. “tao học xong bài 4 hsk1 rồi” thì hoc hsk1.5 1. “đừng nhắn nữa” thì nhan 0.";
 async fn translate(env: &Env, l: &Learner, p: &Progress) -> Result<Vec<Cmd>> {
@@ -566,7 +567,7 @@ async fn main(mut req: Request, env: Env, ctx: Context) -> Result<Response> {
                 let quick = command::quick(&b.text);
                 let mut p = Progress::default();
                 let _ = command::set_plan(&mut p, 1, 3, 20, now(), ZONE);
-                let c = if quick.is_empty() { orders(think(&env, ORDER, &format!("TÌNH HÌNH: {}Có một bài giao đang chờ, hạn 22:00 hôm nay.\n", command::summary(&p, now(), ZONE)), &[Msg { who: "s".into(), text: b.text.clone(), t: 0.0 }], vec![]).await) } else { quick };
+                let c = if quick != [Cmd::Undo] { orders(think(&env, ORDER, &format!("TÌNH HÌNH: {}Có một bài giao đang chờ, hạn 22:00 hôm nay.\n", command::summary(&p, now(), ZONE)), &[Msg { who: "s".into(), text: b.text.clone(), t: 0.0 }], vec![]).await) } else { quick };
                 if !c.is_empty() { return Response::from_json(&json!({"ask": "lệnh", "said": command::encode(&c)})); }
             }
             if let Some(w) = exam::wants(&b.text) {
