@@ -138,6 +138,8 @@ fn start(src: &str) {
     if let Ok(p) = a.play() { spawn_local(async move { let _ = JsFuture::from(p).await; }); }
     watch();
 }
+/// Lão bật, tắt hoặc đổi nhạc giúp.
+pub fn told_to(what: &str) { match what { "tat" => tune(""), "bat" => if taste().tune.is_empty() { tune(TUNES[0].0) } else if PAUSED.get() { pause() }, _ => if taste().tune.is_empty() { tune(TUNES[0].0) } else { skip(1) } } }
 /// Hết bài nhạc nền thì sang bài kế.
 pub fn ended() { skip(1); }
 fn is_list(id: &str) -> bool { id.starts_with("PL") || id.starts_with("OL") }

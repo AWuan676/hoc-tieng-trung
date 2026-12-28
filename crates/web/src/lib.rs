@@ -66,6 +66,7 @@ fn start() {
         if inside(&e, ".cho-hoc") { return wipe::spot_pick(&t.id(), &get_str(&t, "value").unwrap_or_default(), get(&t, "checked").and_then(|v| v.as_bool()).unwrap_or(false)); }
         if inside(&e, "#xoa-bai") { return wipe::at(&get_str(&t, "value").unwrap_or_default()); }
         if inside(&e, ".xoa-chon") { return wipe::pick(get_str(&t, "value").and_then(|v| v.parse().ok()).unwrap_or(9), get(&t, "checked").and_then(|v| v.as_bool()).unwrap_or(false)); }
+        if inside(&e, ".anh-vo") { if let Some(f) = get(&t, "files/0").and_then(|f| f.dyn_into().ok()) { teacher::photo(f); } let _ = js_sys::Reflect::set(&t, &"value".into(), &"".into()); return; }
         if inside(&e, "#am-file") { if let Some(f) = get(&t, "files/0").and_then(|f| f.dyn_into().ok()) { sound::own(f); } return; }
         if inside(&e, ".pick-pack") {
             let Some(list) = get(&t, "files").and_then(|f| f.dyn_into::<web_sys::FileList>().ok()) else { return };
@@ -178,6 +179,8 @@ fn act(name: &str, arg: &str) {
         "leave" => learn::leave(),
         "exam-again" => learn::exam_again(arg),
         "goi" => teacher::suggest(arg),
+        "nho-lao" => teacher::ask_him(arg),
+        "lao-noi" => teacher::quick_say(arg),
         "upload" => pack::upload(),
         "tell" => teacher::tell(),
         "hanzii" => hanzii::open(arg),

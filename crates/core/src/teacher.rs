@@ -106,7 +106,32 @@ pub fn pool(p: &Progress, r: &Report, now: f64, count: usize, mut rand: impl FnM
     out
 }
 /// Dạng bài giao; chuỗi rỗng là trộn đủ dạng.
-pub const STYLES: [(&str, &str); 4] = [("", "đủ dạng"), ("nghe", "toàn câu nghe"), ("nghia", "toàn câu hỏi nghĩa"), ("cau", "điền từ và xếp câu")];
+pub const STYLES: [(&str, &str); 6] = [("", "đủ dạng"), ("nghe", "toàn câu nghe"), ("nghia", "toàn câu hỏi nghĩa"), ("cau", "điền từ và xếp câu"), ("viet", "chép chữ ra giấy"), ("nho", "viết từ trí nhớ ra giấy")];
+/// Bài viết tay: làm trên giấy, chụp ảnh gửi lão chấm.
+pub fn is_written(kind: &str) -> bool { matches!(kind, "viet" | "nho") }
+/// Số lần chép một từ: chữ càng nhiều nét càng phải chép nhiều.
+pub fn copies(w: &Word) -> u32 { match w.strokes as usize / w.zh.chars().count().max(1) { 0..=5 => 3, 6..=9 => 5, _ => 8 } }
+/// Đề viết tay dưới dạng chữ, cho Zalo. Viết từ trí nhớ thì tuyệt đối không để lộ chữ Hán.
+pub fn written_sheet(words: &[&Word], kind: &str) -> String {
+    words.iter().enumerate().map(|(i, w)| if kind == "nho" { format!("{}. {} ({})", i + 1, w.vi, w.py) } else { format!("{}. {} ({}, {}): {} lần", i + 1, w.zh, w.py, w.vi, copies(w)) }).collect::<Vec<_>>().join("\n")
+}
+/// Đọc kết quả chấm ảnh: `[[CHAM: 护照=1; 丢=0]]`. `None` khi ảnh không đọc được hoặc không phải bài viết.
+pub fn marks(text: &str, words: &[&'static Word]) -> (String, Option<Vec<(&'static Word, bool)>>) {
+    let (rest, m) = tag(text, "CHAM");
+    let got: Vec<(String, bool)> = m.unwrap_or_default().split([';', ',', '，', '；']).filter_map(|x| x.split_once('=')).map(|(w, v)| (w.trim().to_string(), v.trim().starts_with('1'))).collect();
+    if !got.iter().any(|g| words.iter().any(|w| w.zh == g.0)) { return (rest, None); }
+    // Từ không thấy trong ảnh thì tính là chưa viết.
+    (rest, Some(words.iter().map(|w| (*w, got.iter().any(|g| g.0 == w.zh && g.1))).collect()))
+}
+/// Có đang xin bài viết tay không, và là chép hay viết từ trí nhớ.
+pub fn asks_for_writing(text: &str) -> Option<&'static str> {
+    let t = format!(" {} ", crate::exam::flat(text).split(|c: char| !c.is_alphanumeric()).filter(|w| !w.is_empty()).collect::<Vec<_>>().join(" "));
+    let has = |k: &[&str]| k.iter().any(|k| t.contains(k));
+    if has(&[" the nao ", " lam sao ", " cach viet ", " nghia la ", " la gi ", " dung giao ", " khong muon ", " cho hoi ", " viet the nao "]) { return None; }
+    let what = has(&[" viet ra giay ", " ra giay ", " chep chu ", " tap viet ", " luyen viet ", " bai viet ", " viet tay ", " chep tay ", " viet chu ", " bai chep ", " nho mat chu ", " nghe viet ra "]);
+    let verb = has(&[" cho ", " giao ", " xin ", " tao ", " muon ", " ra ", " lam ", " luyen ", " tap ", " them "]);
+    (what && verb).then(|| if has(&[" tri nho ", " mat chu ", " khong nhin ", " tu nho ", " hoc thuoc "]) { "nho" } else { "viet" })
+}
 pub fn style_name(kind: &str) -> &'static str { STYLES.iter().find(|s| s.0 == kind).map_or("đủ dạng", |s| s.1) }
 
 const HOUR: f64 = 3_600_000.0;
@@ -222,7 +247,7 @@ pub fn delayed(text: &str, due: f64, now: f64, zone: f64) -> f64 {
 /// Có hỏi tới việc học của mình không, để đưa hồ sơ cho AI.
 pub fn asks_about_study(text: &str) -> bool {
     let t = text.to_lowercase();
-    ["tiến độ", "tiến trình", "học tới đâu", "học đến đâu", "bài lão giao", "bài tập", "deadline", "hạn", "trễ", "từ nào", "hay sai", "ôn gì", "học gì", "nên học", "mấy từ", "bao nhiêu từ", "điểm", "lịch học", "lộ trình"].iter().any(|k| t.contains(k))
+    ["tiến độ", "tiến trình", "học tới đâu", "học đến đâu", "bài lão giao", "bài tập", "deadline", "hạn", "trễ", "từ nào", "hay sai", "ôn gì", "học gì", "nên học", "mấy từ", "bao nhiêu từ", "điểm", "lịch", "lộ trình", "nhịp", "cài đặt"].iter().any(|k| t.contains(k))
 }
 /// Sự thật về người học, để AI dựa vào mà nói, không bịa.
 pub fn brief(r: &Report) -> String {
@@ -389,7 +414,7 @@ mod tests {
         let r = report(&Progress::default(), at(9.0), ZONE);
         let set = pool(&Progress::default(), &r, at(9.0), 14, &mut rand);
         assert!(set.len() >= 4 && set.iter().all(|w| w.lesson == 1));
-        for (kind, _) in STYLES { let t = exercise(&set[..4], kind, &mut rand); assert!(t.len() >= 6, "{kind}: {}", t.len()); assert!(kind != "nghe" || t.iter().all(|t| t.sound.is_some() && t.kind != crate::course::Kind::Sound)); }
+        for (kind, _) in STYLES.into_iter().filter(|s| !is_written(s.0)) { let t = exercise(&set[..4], kind, &mut rand); assert!(t.len() >= 6, "{kind}: {}", t.len()); assert!(kind != "nghe" || t.iter().all(|t| t.sound.is_some() && t.kind != crate::course::Kind::Sound)); }
     }
 
     #[test]
@@ -397,6 +422,18 @@ mod tests {
         for t in ["Cho em bài tập", "Lão ơi cho em bài ngắn thôi", "hôm nay em lười quá, cho em bài ngắn thôi", "giao bài đi lão", "cho tao thêm bài tập", "Em muốn xin thêm bài", "ra đề cho em làm", "cho mình vài bài tập nhé!", "cho em một bài đi"] { assert!(asks_for_task(t), "{t}"); }
         for t in ["吗 và 呢 khác gì", "bài này khó quá", "xin lỗi lão, bài hôm qua em quên", "đừng giao bài nữa", "bài 3 nói về gì", "cho em hỏi bài 3", "cho em bài 3 với", "cho em bài hát tiếng Trung", "sao lão cứ giao bài hoài", "em không muốn giao bài", "alo", "tối nay ăn gì", "em làm xong bài rồi", "giải thích bài khóa 2", "em khỏi cần giao bài", "lão đã giao bài gì"] { assert!(!asks_for_task(t), "{t}"); }
         assert!(asks_about_study("em học tới đâu rồi") && asks_about_study("lão đã giao bài tập gì") && !asks_about_study("hôm nay mệt quá"));
+    }
+
+    #[test]
+    fn handwriting() {
+        let w: Vec<_> = ["护照", "人"].iter().map(|z| book().find(z).unwrap()).collect();
+        assert!(copies(w[0]) >= copies(w[1]));
+        assert!(written_sheet(&w, "viet").contains("护照") && !written_sheet(&w, "nho").contains("护照") && written_sheet(&w, "nho").contains("hộ chiếu"));
+        let (said, m) = marks("Chữ 照 thiếu bốn chấm.\n[[CHAM: 护照=0; 人=1]]", &w);
+        assert_eq!((said.as_str(), m.unwrap().iter().map(|x| x.1).collect::<Vec<_>>()), ("Chữ 照 thiếu bốn chấm.", vec![false, true]));
+        assert_eq!(marks("[[CHAM: 人=1]]", &w).1.unwrap().iter().filter(|x| x.1).count(), 1);
+        assert!(marks("Ảnh mờ quá.\n[[CHAM: ?]]", &w).1.is_none() && marks("Đẹp.", &w).1.is_none());
+        for (t, want) in [("cho tao bài viết ra giấy", Some("viet")), ("giao bài tập viết đi lão", Some("viet")), ("cho em luyện viết từ trí nhớ", Some("nho")), ("bài viết để nhớ mặt chữ, giao đi", Some("nho")), ("chữ 我 viết thế nào", None), ("cho em bài tập", None), ("alo", None)] { assert_eq!(asks_for_writing(t), want, "{t}"); }
     }
 
     #[test]

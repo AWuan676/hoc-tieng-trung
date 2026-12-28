@@ -46,6 +46,15 @@ fn change(f: impl FnOnce(&mut Progress)) {
     view::header();
     if user().is_some() { cloud::sync_soon(); }
 }
+/// Gộp những gì Lão Gà Khô vừa đổi giúp: lịch, cài đặt, chỗ đang học, điểm chấm ảnh. `true` nếu có đổi thật.
+pub fn take_patch(text: &str) -> bool {
+    let patch = Progress::decode(text);
+    if patch.is_empty() || progress(|p| patch.newer_than(p).is_empty()) { return false; }
+    change(|p| p.merge(&patch));
+    // Lão đặt chỗ ở quyển khác thì trang mở theo quyển đó.
+    if let Some(v) = patch.note(hoc_core::place::HERE).and_then(|v| v.parse().ok()).filter(|v| (1..=3).contains(v)) { set_volume(v); }
+    true
+}
 /// Sửa nhiều mục một lúc rồi lưu và đồng bộ.
 pub fn edit<R>(f: impl FnOnce(&mut Progress) -> R) -> R {
     let mut out = None;

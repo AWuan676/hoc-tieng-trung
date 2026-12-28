@@ -1,4 +1,5 @@
 //! Phần lõi không phụ thuộc trình duyệt: từ vựng, lịch ôn, gộp tiến trình, chấm nét chữ.
+pub mod command;
 pub mod course;
 pub mod exam;
 pub mod habit;

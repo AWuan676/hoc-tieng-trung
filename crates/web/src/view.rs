@@ -22,6 +22,7 @@ pub fn icon(name: &str) -> String {
         "note" => "M9 18V6l10-2v11.500M9 18a2.500 2.500 0 1 1-5 0 2.500 2.500 0 0 1 5 0zM19 15.500a2.500 2.500 0 1 1-5 0 2.500 2.500 0 0 1 5 0z",
         "prev" => "M18 6v12l-9-6zM6.500 6v12",
         "skip" => "M6 6v12l9-6zM17.500 6v12",
+        "camera" => "M4 8h3.5L9 5.5h6L16.5 8H20v11H4zM12 16.500a3.500 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7z",
         "mic" => "M12 4a2.500 2.500 0 0 1 2.500 2.500v5a2.500 2.500 0 0 1-5 0v-5A2.500 2.500 0 0 1 12 4zM6.500 11.500a5.500 5.500 0 0 0 11 0M12 17v3M9 20h6",
         "cards" => "M8 4.500h11.500V17H8zM4.500 8v11.500H16",
         "quiz" => "M4.500 6.500h2M4.500 12h2M4.500 17.500h2M10 6.500h9.500M10 12h9.500M10 17.500h9.500",
@@ -71,7 +72,7 @@ pub fn wide() -> bool {
 pub fn header() {
     crate::teacher::show_streak();
     let r = route::current();
-    let here = match r { Route::Home => "home", Route::Roadmap => "roadmap", Route::Lessons | Route::Lesson(_) | Route::Step(..) | Route::Mock(_) => "lessons", Route::Plan => "plan", Route::Books => "books", Route::Admin => "admin", Route::Review => "review", Route::Search(_) => "search", _ => "" };
+    let here = match r { Route::Home => "home", Route::Roadmap => "roadmap", Route::Lessons | Route::Lesson(_) | Route::Step(..) | Route::Mock(_) => "lessons", Route::Books => "books", Route::Admin => "admin", Route::Review => "review", Route::Search(_) => "search", _ => "" };
     each("[data-nav]", |_, el| {
         let _ = if el.get_attribute("data-nav").as_deref() == Some(here) { el.set_attribute("aria-current", "page") } else { el.remove_attribute("aria-current") };
     });
@@ -116,7 +117,7 @@ pub fn home() -> String {
             let go = format!(r##"<a class="btn gold" href="#/bai/{}/buoc/{}">{} {}</a>"##, t.lesson, t.step + 1, if state::done(t.lesson) == 0 && l.no == 1 { "Bắt đầu học" } else { "Học tiếp" }, icon("next"));
             match t.due {
                 Some(d) => { let (text, bad) = plan::left(d); format!(r##"<h1><span>Bài {}:</span> <span>{step}</span></h1><p>{}. Làm xong bước này để kịp hạn.</p><p class="deadline {}"><b>{text}</b><span>{}: hết {}</span></p><div class="row">{go}{}</div>"##, l.no, l.name, if bad { "bad" } else { "" }, if steps(t.lesson)[t.step].is_homework() { "Hạn nộp bài tập" } else { "Hạn học xong bài" }, plan::day_name(d), plan::delay_button("btn line") + if bad { "" } else { &review }) }
-                None => format!(r##"<h1><span>Học theo sách,</span> <span>mỗi bài thêm</span> <span>một đoạn màu</span></h1><p>Nghe, đọc, ngữ pháp, viết chữ, rồi làm bài tập. Đạt bài tập mới mở bài sau, tranh <em>Thiên Lý Giang Sơn</em> hiện màu tới đó.</p><div class="row"><a class="btn gold" href="#/lich">Đặt lịch học{}</a>{go2}</div>"##, icon("next"), go2 = go.replace("btn gold", "btn line")),
+                None => format!(r##"<h1><span>Học theo sách,</span> <span>mỗi bài thêm</span> <span>một đoạn màu</span></h1><p>Nghe, đọc, ngữ pháp, viết chữ, rồi làm bài tập. Đạt bài tập mới mở bài sau, tranh <em>Thiên Lý Giang Sơn</em> hiện màu tới đó.</p><div class="row"><a class="btn gold" href="#/lo-trinh">Đặt lịch học{}</a>{go2}</div>"##, icon("next"), go2 = go.replace("btn gold", "btn line")),
             }
         }
     };
@@ -136,7 +137,7 @@ pub fn home() -> String {
     let map: String = vol.map(|n| { let l = b.lesson(n); format!(r#"<button data-act="jump" data-arg="{}" style="--i:{};--n:{count}" aria-label="Đến bài {}: {}"><span>{} {}</span></button>"#, l.no, l.no - 1, l.no, l.name, l.no, l.name) }).collect();
     format!(r##"<section class="home">
       <div class="strip" id="strip" tabindex="0" aria-label="Tranh cuộn {count} bài học HSK {v}">
-        <div class="intro"><div class="volumes" role="group" aria-label="Chọn quyển">{}</div>{intro}<p class="tally"><b>{done}</b> / {count} bài đã xong, <b>{}</b> từ đã nhớ. <a href="#/lo-trinh">Xem lộ trình chi tiết</a>{}</p></div>{tiles}
+        <div class="intro"><div class="volumes" role="group" aria-label="Chọn quyển">{}</div>{intro}<p class="tally"><b>{done}</b> / {count} bài đã xong, <b>{}</b> từ đã nhớ. <a href="#/lo-trinh">Xem lộ trình và lịch</a>{}</p></div>{tiles}
       </div>
       <nav class="map" aria-label="Bản đồ các bài">{map}<span id="lens"></span></nav></section>"##, volumes(v), state::total(), if done == 0 { r##"<br>Đã học trước rồi? <a href="#/tien-trinh">Chọn chỗ đang học</a>"## } else { "" })
 }
@@ -147,45 +148,42 @@ pub fn long(minutes: u32) -> String {
     let half = (minutes as f64 / 30.0).round() as u32;
     if half % 2 == 0 { format!("{} giờ", half / 2) } else { format!("{},5 giờ", half / 2) }
 }
-/// Lộ trình chi tiết: mỗi bài gồm mấy buổi, bao lâu, bao nhiêu từ, chép bao nhiêu, làm bao nhiêu câu, test ra sao.
+/// Lộ trình kiêm lịch: việc tiếp theo, một dòng lịch, rồi mỗi bài một hàng có hạn; mở hàng ra mới thấy từng buổi.
 pub fn roadmap_page() -> String {
     let v = state::volume();
     let b = book();
     let next = state::next_lesson();
-    let loads: Vec<(usize, course::Load)> = b.volume(v).map(|n| (n, course::load(n))).collect();
-    let sum = |f: fn(&course::Load) -> usize| loads.iter().map(|l| f(&l.1)).sum::<usize>();
-    let minutes = sum(|l| l.minutes as usize) as u32;
-    let rows: String = loads.iter().map(|(n, load)| {
-        let (n, l, done) = (*n, b.lesson(*n), state::done(*n));
+    let rows: String = b.volume(v).map(|n| {
+        let (l, done, load) = (b.lesson(n), state::done(n), course::load(n));
         let open = state::unlocked(n);
         let all = steps(n);
         let at = next_step(n, done).filter(|_| open);
-        let parts: Vec<_> = course::sessions(n).into_iter().enumerate().map(|(k, r)| {
+        let list: String = course::sessions(n).into_iter().enumerate().map(|(k, r)| {
             let full = r.clone().all(|i| done & (1 << i) != 0);
+            let now = at.is_some_and(|i| r.contains(&i));
             let kind = match all[r.start] { Step::Warm | Step::Text(_) => "sach", Step::Grammar => "nghi", Step::Workbook => "bai", _ => "vo" };
-            (k, r.clone(), full, at.is_some_and(|i| r.contains(&i)), kind)
+            let work: String = load.sessions[k].1.iter().zip(r.clone()).map(|(w, i)| format!("<li{}>{}</li>", if done & (1 << i) != 0 { r#" class="done""# } else { "" }, mixed(w))).collect();
+            let go = if now { format!(r##"<a class="btn main" href="#/bai/{n}/buoc/{}">Học buổi này</a>"##, at.unwrap_or(r.start) + 1) } else if full { r#"<span class="chip ok">Đã xong</span>"#.into() } else { String::new() };
+            format!(r#"<li class="{kind}{}"><div><b>Buổi {}</b><small>Khoảng {}</small><small>{}</small></div><ul>{work}</ul>{go}</li>"#, if now { " now" } else { "" }, k + 1, long(load.sessions[k].0), learn::page_words(n, r.clone()))
         }).collect();
-        let bar: String = parts.iter().map(|(k, _, full, now, kind)| format!(r#"<i class="{kind}{}{}" style="flex-grow:{}">{}</i>"#, if *full { " full" } else { "" }, if *now { " now" } else { "" }, load.sessions[*k].0, if *full { icon("check") } else { (k + 1).to_string() })).collect();
-        let list: String = parts.iter().map(|(k, r, full, now, kind)| {
-            let work: String = load.sessions[*k].1.iter().zip(r.clone()).map(|(w, i)| format!("<li{}>{}</li>", if done & (1 << i) != 0 { r#" class="done""# } else { "" }, mixed(w))).collect();
-            let go = if *now { format!(r##"<a class="btn main" href="#/bai/{n}/buoc/{}">Học buổi này</a>"##, at.unwrap_or(r.start) + 1) } else if *full { r#"<span class="chip ok">Đã xong</span>"#.into() } else { String::new() };
-            format!(r#"<li class="{kind}{}"><div><b>Buổi {}</b><small>Khoảng {}</small><small>{}</small></div><ul>{work}</ul>{go}</li>"#, if *now { " now" } else { "" }, k + 1, long(load.sessions[*k].0), learn::page_words(n, r.clone()))
-        }).collect();
-        let fact = |x: String, unit: &str| format!("<span><b>{x}</b>{unit}</span>");
-        let facts = [fact(load.sessions.len().to_string(), "buổi"), fact(long(load.minutes).replace(" giờ", ""), "giờ học"), fact(load.words.to_string(), "từ mới"), fact(load.copies.to_string(), "lượt chép"), fact(load.questions.to_string(), "câu bài tập"), fact(format!("{}/{}", load.pass, load.test), "để đạt test")].concat();
-        format!(r##"<li class="chang{}"><details {}><summary><span class="chang-chu">{}</span><span class="chang-ten"><b>{}</b><small>Bài {}{}</small>{}</span><span class="chang-so">{facts}</span><span class="chang-vach" aria-hidden="true">{bar}</span></summary><ol class="chang-buoi">{list}</ol><p class="chang-them"><a class="btn" href="#/bai/{n}">Mở bài {}</a></p></details></li>"##,
-            if Some(n) == next { " now" } else { "" }, if Some(n) == next { "open" } else { "" }, zh(l.key), l.name, l.no, if open { "" } else { ", mở khi xong bài trước" }, plan::chip(n), l.no)
+        let whole = state::complete(n);
+        let when = match state::due_dates(n) { Some((x, y)) if !whole => format!("<span>Học xong <b>{}</b></span><span>Nộp bài <b>{}</b></span>", plan::short_day(x), plan::short_day(y)), _ => String::new() };
+        let tag = if whole { r#"<span class="chip ok">Đã xong</span>"#.into() } else if Some(n) == next { plan::chip(n) } else { String::new() };
+        format!(r##"<li class="chang{}{}"><details><summary><span class="chang-chu">{}</span><span class="chang-ten"><b>{}</b><small>Bài {}, {} buổi, {}</small></span><span class="chang-han">{when}</span>{tag}</summary><p class="chang-tin">{} từ mới, chép {} lượt vào vở, {} câu bài tập, test cần đúng {} trên {} câu. <a href="#/bai/{n}">Mở bài {}</a></p><ol class="chang-buoi">{list}</ol></details></li>"##,
+            if Some(n) == next { " now" } else { "" }, if whole { " xong" } else { "" }, zh(l.key), l.name, l.no, load.sessions.len(), long(load.minutes), load.words, load.copies, load.questions, load.pass, load.test, l.no)
     }).collect();
-    let pace = match state::plan(v) {
-        Some(p) => format!("Theo lịch của bạn, {} ngày một bài, mỗi ngày học khoảng <b>{}</b>.", p.pace, long(((minutes / loads.len() as u32 / p.pace) as f64 / 5.0).ceil() as u32 * 5)),
-        None => r##"Bạn chưa đặt lịch. <a href="#/lich">Đặt lịch học</a> để biết mỗi ngày cần bao lâu."##.into(),
+    let now = match plan::today() {
+        None => format!(r##"<section class="nay"><div><h2>Xong trọn HSK {v}</h2><p>Làm đề thi thử để biết mình đứng ở đâu.</p></div><div class="row"><a class="btn gold" href="#/thi/{v}">Thi thử HSK {v}</a></div></section>"##),
+        Some(t) => {
+            let (l, load) = (b.lesson(t.lesson), course::load(t.lesson));
+            let k = course::session_of(t.lesson, t.step);
+            let due = t.due.map_or(String::new(), |d| { let (text, bad) = plan::left(d); format!(r#"<p class="nay-han{}">Hạn {}: <b>{text}</b></p>"#, if bad { " bad" } else { "" }, plan::short_day(d)) });
+            format!(r##"<section class="nay"><div><p>Việc tiếp theo</p><h2>Bài {}: {}, buổi {}</h2><p>{}, khoảng {}.</p>{due}</div><div class="row"><a class="btn gold" href="#/bai/{}/buoc/{}">Học ngay{}</a>{}</div></section>"##,
+                l.no, l.name, k + 1, steps(t.lesson)[t.step].name(), long(load.sessions[k].0), t.lesson, t.step + 1, icon("next"), plan::delay_button("btn line"))
+        }
     };
     let head = banner(9, &format!(r#"<div class="volumes" role="group" aria-label="Chọn quyển">{}</div><h1>Lộ trình HSK {v}</h1>"#, volumes(v)));
-    format!(r##"{head}<section class="lo-trinh"><div class="wrap">
-        <p class="lead">Cả quyển có {} bài, chia thành <b>{} buổi</b>, khoảng <b>{}</b>. Bạn sẽ học {} từ mới, chép {} lượt vào vở, làm {} câu bài tập và {} bài test. {pace}</p>
-        <p class="chu-giai"><span class="sach">Học theo sách</span><span class="nghi">Ngữ pháp, viết chữ</span><span class="bai">Sách bài tập</span><span class="vo">Viết vở và test</span></p>
-        <ol class="cac-chang">{rows}</ol><p class="hint">Số giờ là ước lượng cho người mới học, bạn có thể nhanh hoặc chậm hơn.</p></div></section>"##,
-        loads.len(), sum(|l| l.sessions.len()), long(minutes / 60 * 60), sum(|l| l.words), sum(|l| l.copies), sum(|l| l.questions), loads.len())
+    format!(r##"{head}<section class="lo-trinh"><div class="wrap">{now}{}<ol class="cac-chang">{rows}</ol><p class="hint">Bấm vào một bài để xem từng buổi. Đã học trước rồi thì <a href="#/tien-trinh">chọn chỗ đang học</a>.</p></div></section>"##, plan::strip())
 }
 
 pub fn lessons() -> String {
@@ -201,7 +199,7 @@ pub fn lessons() -> String {
     }).collect();
     let head = banner(5, &format!(r#"<div class="volumes" role="group" aria-label="Chọn quyển">{}</div><h1>HSK {v}</h1><p class="lead">{} bài theo sách New HSK Course {v}. Học xong rồi làm bài tập, đạt mới mở bài sau.</p>"#, volumes(v), b.volume(v).count()));
     format!(r##"{head}<div class="wrap page">{}<ol class="bands">{rows}</ol>
-      <div class="row after"><a class="btn main" href="#/thi/{v}">Đề thi thử HSK {v}</a><a class="btn" href="#/lich">Lịch học</a><a class="btn" href="#/sach">Sách của tôi</a></div></div>"##, plan::banner())
+      <div class="row after"><a class="btn main" href="#/thi/{v}">Đề thi thử HSK {v}</a><a class="btn" href="#/lo-trinh">Lộ trình và lịch</a><a class="btn" href="#/sach">Sách của tôi</a></div></div>"##, plan::banner())
 }
 
 pub fn books() -> String {

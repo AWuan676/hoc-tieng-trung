@@ -1,6 +1,6 @@
 //! Lão Gà Khô: khung chat nhỏ ở góc màn hình, phòng chat toàn trang, và nối Zalo. Phần suy nghĩ nằm ở máy chủ `crates/teacher`.
 use crate::{cloud, dom::*, learn, pack, route::{self, Route}, sage, state, view::{self, icon, mixed}};
-use hoc_core::{exam, habit::{Fire, Settings}, words::{Word, book}};
+use hoc_core::{command::{self, Web}, exam, habit::{Fire, Settings}, words::{Word, book}};
 use std::cell::{Cell, RefCell};
 use wasm_bindgen::JsCast;
 use wasm_bindgen_futures::spawn_local;
@@ -45,6 +45,8 @@ fn tick() { after(120_000, || { if here() && doc().visibility_state() == web_sys
 pub fn here() -> bool { ROOM.with_borrow(|r| r.is_some()) }
 
 fn read(v: &wasm_bindgen::JsValue) -> Room {
+    // Lão vừa đổi gì trong tiến trình thì máy này nhận luôn, trang đang mở vẽ lại theo.
+    if get_str(v, "patch").is_some_and(|p| state::take_patch(&p)) { route::refresh(); if full() { html("#khung-dat", &tuning()); } show_streak(); }
     let list = get(v, "msgs").map(|m| m.unchecked_into::<js_sys::Array>().iter().map(|m| Msg { mine: get_str(&m, "who").as_deref() == Some("s"), text: get_str(&m, "text").unwrap_or_default(), t: get(&m, "t").and_then(|t| t.as_f64()).unwrap_or(0.0) }).collect()).unwrap_or_default();
     let flag = |k: &str| get(v, k).and_then(|x| x.as_bool()).unwrap_or(false);
     Room { msgs: list, task: get(v, "task/id").and_then(|i| i.as_f64()).map(|i| Todo { id: i as u32, words: get_str(v, "task/words").unwrap_or_default(), due: get(v, "task/due").and_then(|d| d.as_f64()).unwrap_or(0.0), kind: get_str(v, "task/kind").unwrap_or_default() }), zalo: flag("zalo"), code: get_str(v, "code").unwrap_or_default(), bot: get_str(v, "bot").unwrap_or_default(), ai: flag("ai") }
@@ -91,12 +93,31 @@ pub fn forget() { ROOM.take(); BASE.take(); badge(); if OPEN.get() { toggle(); }
 fn words(list: &str) -> Vec<&'static Word> { list.split(' ').filter_map(|w| book().find(w)).collect() }
 /// Đường dẫn làm bài chỉ cần cho Zalo; trên web đã có nút ngay bên cạnh.
 fn plain(text: &str) -> String {
-    let text = exam::split(text).0;
+    let text = command::split(&exam::split(text).0).0;
     let text = text.as_str();
     let cut = text.find("https://").filter(|_| text.contains("#/lao-ga-kho")).map_or(text, |i| text[..i].trim_end_matches("Làm bài: ").trim_end_matches(" Làm ở "));
     cut.replace("**", "").trim().to_string()
 }
 fn bubble(text: &str) -> String { mixed(&escape(&plain(text))).replace('\n', "<br>") }
+/// Việc lão xin phép làm thì có nút đồng ý; trang lão mở giúp thì có nút mở lại.
+fn doings(text: &str, last: bool) -> String {
+    let (_, asks, webs) = command::split(text);
+    let links: String = webs.iter().filter_map(|w| Some(format!(r##"<a class="btn" href="{}">{}{}</a>"##, w.path()?, w.label(), icon("next")))).collect();
+    let yes = if last && !asks.is_empty() { r#"<button class="btn main" data-act="lao-noi" data-arg="Ừ, làm đi">Đồng ý</button><button class="btn" data-act="lao-noi" data-arg="Thôi, để nguyên">Thôi</button>"# } else { "" };
+    if links.is_empty() && yes.is_empty() { String::new() } else { format!(r#"<div class="row viec">{yes}{links}</div>"#) }
+}
+/// Lão làm giúp việc của trang: mở trang, nhạc, đổi quyển. Chỉ làm khi vừa được sai, không làm lại khi mở tin cũ.
+fn carry_out(text: &str) {
+    for w in command::split(text).2 {
+        match w {
+            Web::Open(p) => after(700, move || { let _ = win().location().set_hash(&p); }),
+            Web::Music(k) => crate::sound::told_to(&k),
+            Web::Volume(v) => { state::set_volume(v); after(700, || if route::current() == Route::Roadmap { route::redraw() } else { let _ = win().location().set_hash("#/lo-trinh"); }); }
+        }
+    }
+}
+/// Mở khung chat với câu soạn sẵn, để sửa rồi gửi.
+pub fn ask_him(text: &str) { if !live() { toggle(); } suggest(text); }
 /// Đề gắn trong tin của lão hiện thành thẻ bấm vào là làm.
 fn sheet(text: &str) -> String {
     let Some(e) = exam::split(text).1 else { return String::new() };
@@ -107,14 +128,17 @@ pub fn suggest(text: &str) {
     if let Some(e) = q("#ask-sifu") { let _ = js_sys::Reflect::set(&e, &"value".into(), &text.into()); }
     focus("#ask-sifu");
 }
+/// Nút chụp hoặc chọn ảnh gửi lão; trên điện thoại sẽ hỏi chụp mới hay lấy trong máy.
+fn photo_input(style: &str, inner: &str) -> String { format!(r#"<label class="{style} gui-anh">{inner}<input type="file" accept="image/*" class="an anh-vo" aria-label="Gửi ảnh bài viết cho lão"></label>"#) }
 fn hints() -> String {
     let place = state::here_name();
-    [("Trắc nghiệm", format!("Tạo 100 câu trắc nghiệm {place}")), ("Nghe đoán từ", format!("Tạo 30 câu nghe tiếng đoán từ {place}")), ("Đúng sai", format!("Tạo 50 câu đúng sai {place}")), ("Flashcard", format!("Tạo flashcard {place}")), ("Ngữ pháp", format!("Tạo 30 câu trắc nghiệm ngữ pháp {place}")), ("Từ hay sai", "Tạo 20 câu đủ dạng từ tôi hay sai".into()), ("Theo chủ đề", "Tạo 30 câu trắc nghiệm về đồ ăn".into()), ("Dời hạn", "Dời hạn bài tới tối mai".into())].iter().map(|(n, t)| format!(r#"<button data-act="goi" data-arg="{t}">{n}</button>"#)).collect()
+    [("Trắc nghiệm", format!("Tạo 100 câu trắc nghiệm {place}")), ("Nghe đoán từ", format!("Tạo 30 câu nghe tiếng đoán từ {place}")), ("Đúng sai", format!("Tạo 50 câu đúng sai {place}")), ("Flashcard", format!("Tạo flashcard {place}")), ("Ngữ pháp", format!("Tạo 30 câu trắc nghiệm ngữ pháp {place}")), ("Từ hay sai", "Tạo 20 câu đủ dạng từ tôi hay sai".into()), ("Theo chủ đề", "Tạo 30 câu trắc nghiệm về đồ ăn".into()), ("Viết ra giấy", "Cho bài viết ra giấy từ trí nhớ".into()), ("Đổi lịch", "Đổi lịch thành 2 ngày một bài, nhắc 9 giờ tối".into()), ("Dời hạn", "Dời hạn bài tới tối mai".into())].iter().map(|(n, t)| format!(r#"<button data-act="goi" data-arg="{t}">{n}</button>"#)).collect()
 }
 fn stamp(t: f64) -> String { let d = js_sys::Date::new(&t.into()); format!("{:02}:{:02}, {}/{}", d.get_hours(), d.get_minutes(), d.get_date(), d.get_month() + 1) }
 
 fn thread(r: &Room) -> String {
-    let mut out: String = r.msgs.iter().map(|m| format!(r#"<li class="{}"><p>{}</p>{}<small>{}</small></li>"#, if m.mine { "me" } else { "sifu" }, bubble(&m.text), if m.mine { String::new() } else { sheet(&m.text) }, stamp(m.t))).collect();
+    let last = r.msgs.len();
+    let mut out: String = r.msgs.iter().enumerate().map(|(i, m)| format!(r#"<li class="{}"><p>{}</p>{}<small>{}</small></li>"#, if m.mine { "me" } else { "sifu" }, bubble(&m.text), if m.mine { String::new() } else { sheet(&m.text) + &doings(&m.text, i + 1 == last && !thinking()) }, stamp(m.t))).collect();
     if let Some(s) = SAYING.with_borrow(|s| s.clone()) { out += &format!(r#"<li class="me"><p>{}</p></li><li class="sifu thinking"><p>Lão đang nghĩ<i></i><i></i><i></i></p></li>"#, bubble(&s)); }
     out
 }
@@ -138,8 +162,8 @@ pub fn is_open() -> bool { live() }
 fn inside(ends: &str) -> String {
     format!(r##"<header><span class="mat">{}</span><div><b>Lão Gà Khô</b><small id="khung-tinh"></small></div><button class="btn khung-lua" id="khung-lua" data-act="lao-tune"></button><button class="btn icon" id="khung-cai" data-act="lao-tune" aria-pressed="false" aria-label="Cài đặt của lão">{}</button>{ends}</header>
             <div id="khung-bai"></div><ol class="thread" id="thread" tabindex="0" aria-live="polite"></ol>
-            <div class="goi" aria-label="Câu xin soạn sẵn">{}</div><div class="compose"><textarea id="ask-sifu" rows="1" maxlength="1500" placeholder="Nhắn cho lão" aria-label="Nhắn cho Lão Gà Khô"></textarea><button class="btn icon mic" data-act="dictate" data-arg="vi" aria-pressed="false" aria-label="Nói tiếng Việt">{}<i>Việt</i></button><button class="btn icon mic" data-act="dictate" data-arg="zh" aria-pressed="false" aria-label="Nói tiếng Trung">{}<i lang="zh-CN">中</i></button><button class="btn main icon" data-act="tell" aria-label="Gửi">{}</button></div>
-            <div id="khung-dat"></div>"##, sage::portrait(), icon("gear"), hints(), icon("mic"), icon("mic"), icon("send"))
+            <div class="goi" aria-label="Câu xin soạn sẵn">{}</div><div class="compose"><textarea id="ask-sifu" rows="1" maxlength="1500" placeholder="Nhắn cho lão" aria-label="Nhắn cho Lão Gà Khô"></textarea>{}<button class="btn icon mic" data-act="dictate" data-arg="vi" aria-pressed="false" aria-label="Nói tiếng Việt">{}<i>Việt</i></button><button class="btn icon mic" data-act="dictate" data-arg="zh" aria-pressed="false" aria-label="Nói tiếng Trung">{}<i lang="zh-CN">中</i></button><button class="btn main icon" data-act="tell" aria-label="Gửi">{}</button></div>
+            <div id="khung-dat"></div>"##, sage::portrait(), icon("gear"), hints(), photo_input("btn icon mic", &format!("{}<i>Ảnh</i>", icon("camera"))), icon("mic"), icon("mic"), icon("send"))
 }
 pub fn toggle() {
     if full() { return focus("#ask-sifu"); }
@@ -164,7 +188,7 @@ fn paint() {
     let Some(r) = ROOM.with_borrow(|r| r.clone()) else { return };
     show_streak();
     text("#khung-tinh", if TUNING.get() { "cài đặt" } else if thinking() { "đang bấm đốt ngón tay" } else if overdue() { "đang giận" } else if r.ai { "đang trông bạn" } else { "chỉ nhắc bài, chưa trò chuyện được" });
-    let task = r.task.as_ref().map(|t| format!(r#"<div class="nhac"><div><b>{} từ, {}</b>{}{}</div><button class="btn main" data-act="do-task" data-arg="{}">Làm bài</button></div>"#, words(&t.words).len(), hoc_core::teacher::style_name(&t.kind), when(t), if full() { format!(r#"<p class="nhac-chu">{}</p>"#, words(&t.words).iter().map(|w| view::toned(w)).collect::<Vec<_>>().join(" ")) } else { String::new() }, t.id)).unwrap_or_default();
+    let task = r.task.as_ref().map(|t| format!(r#"<div class="nhac"><div><b>{} từ, {}</b>{}{}</div><button class="btn main" data-act="do-task" data-arg="{}">{}</button></div>"#, words(&t.words).len(), hoc_core::teacher::style_name(&t.kind), when(t), if full() && t.kind != "nho" { format!(r#"<p class="nhac-chu">{}</p>"#, words(&t.words).iter().map(|w| view::toned(w)).collect::<Vec<_>>().join(" ")) } else { String::new() }, t.id, if hoc_core::teacher::is_written(&t.kind) { "Xem đề" } else { "Làm bài" })).unwrap_or_default();
     let zalo = if r.zalo { String::new() } else { format!(r#"<p class="noi">{}</p>"#, link_zalo(&r)) };
     html("#khung-bai", &(task + &zalo));
     // Đang kéo lên đọc tin cũ thì đừng giật về cuối.
@@ -280,17 +304,63 @@ pub fn tell() {
     SAYING.replace(Some(said.clone()));
     paint();
     sage::look();
-    ask(said, |r| {
+    ask(said, answered);
+}
+fn answered(r: Option<String>) {
+    SAYING.take();
+    sage::look();
+    if live() { paint(); }
+    match r { Some(t) => carry_out(&t), None => toast("Chưa gửi được cho lão. Kiểm tra mạng rồi thử lại.") }
+}
+/// Trả lời lão bằng một nút, như “Đồng ý”.
+pub fn quick_say(text: &str) {
+    if thinking() || !live() { return; }
+    SAYING.replace(Some(text.into()));
+    paint();
+    ask(text.into(), answered);
+}
+/// Thu nhỏ ảnh ngay trên máy rồi gửi lão xem. Ảnh không được lưu lại ở đâu cả.
+pub fn photo(file: web_sys::File) {
+    if thinking() { return toast("Đợi lão xem xong ảnh trước đã."); }
+    if !file.type_().starts_with("image/") { return toast("Đây không phải file ảnh."); }
+    let on_sheet = q("#giay").is_some();
+    SAYING.replace(Some("(gửi ảnh bài viết)".into()));
+    if on_sheet { html("#giay-kq", r#"<p class="hint">Lão đang soi từng chữ, chờ vài giây</p>"#); } else if live() { paint(); }
+    spawn_local(async move {
+        let shrink = js_sys::Function::new_with_args("f", "return (async()=>{const b=await createImageBitmap(f,{imageOrientation:'from-image'}),k=Math.min(1,1600/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=Math.round(b.width*k);c.height=Math.round(b.height*k);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(b,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.86).split(',')[1]})()");
+        let data = match shrink.call1(&wasm_bindgen::JsValue::NULL, &file) { Ok(p) => wasm_bindgen_futures::JsFuture::from(js_sys::Promise::from(p)).await.ok().and_then(|x| x.as_string()), Err(_) => None };
+        let Some(data) = data else { SAYING.take(); if on_sheet { html("#giay-kq", ""); } else if live() { paint(); } return toast("Trình duyệt không đọc được ảnh này. Thử ảnh JPG hoặc PNG.") };
+        let r = cloud::teacher(&base(), "anh", &format!(r#"{{"image":"{data}","progress":{}}}"#, cloud::quote(&state::progress(|p| p.encode())))).await;
         SAYING.take();
-        sage::look();
-        if live() { paint(); }
-        if r.is_none() { toast("Chưa gửi được cho lão. Kiểm tra mạng rồi thử lại."); }
+        let Ok(v) = r else { if on_sheet { html("#giay-kq", r#"<p class="hint">Chưa gửi được ảnh. Kiểm tra mạng rồi thử lại.</p>"#); } else if live() { paint(); } return toast("Chưa gửi được ảnh cho lão.") };
+        let room = read(&v);
+        let (said, left) = (room.msgs.iter().rev().find(|m| !m.mine).map(|m| m.text.clone()).unwrap_or_default(), room.task.is_some());
+        keep(room);
+        if q("#giay").is_some() {
+            seen();
+            badge();
+            sage::hush();
+            html("#giay-kq", &format!(r##"{}<div class="row"><a class="btn main" href="#/lao-ga-kho" data-act="leave">Về chỗ lão</a></div>"##, answer_html(&said)));
+            // Chấm xong thì mở đáp án của những chữ phải nhớ.
+            if !left { class("#giay", "xong", true); crate::sound::fx("xong"); }
+        } else if live() { paint(); }
     });
+}
+/// Đề viết tay: danh sách từ để chép, hoặc chỉ có nghĩa để viết từ trí nhớ.
+fn paper(t: &Todo) -> String {
+    let blind = t.kind == "nho";
+    let rows: String = words(&t.words).iter().map(|w| {
+        let say = format!(r#"<button class="btn icon" data-act="say" data-arg="A{}" aria-label="Nghe">{}</button>"#, w.zh, icon("sound"));
+        if blind { format!(r#"<li><div><b>{}</b><span>{}</span></div>{say}<details><summary class="btn">Hé xem chữ</summary><span class="giay-chu">{}</span></details></li>"#, w.vi, w.py, view::toned(w)) }
+        else { format!(r#"<li><span class="giay-chu">{}</span><div><b>{} lần</b><span>{}, {}</span></div>{say}</li>"#, view::toned(w), hoc_core::teacher::copies(w), w.py, w.vi) }
+    }).collect();
+    format!(r##"<div class="wrap page giay" id="giay"><h1>{}</h1>{}<p class="lead">{}</p><ol class="giay-ds">{rows}</ol><div class="row">{}<a class="btn" href="#/lao-ga-kho" data-act="leave">Về chỗ lão</a></div><div id="giay-kq" role="status"></div><p class="hint">Ảnh được gửi cho AI Gemini của Google để chấm, trang này không lưu ảnh. Gửi qua Zalo cho lão cũng được.</p></div>"##,
+        if blind { "Viết từ trí nhớ" } else { "Chép chữ ra giấy" }, when(t), if blind { "Nhìn nghĩa, viết chữ Hán ra giấy. Bí quá mới hé xem, xem rồi thì che lại mà viết." } else { "Vừa viết vừa đọc to. Viết thưa ra một chút để lão nhìn rõ từng chữ." }, photo_input("btn main", &format!("{}Chụp bài gửi lão", icon("camera"))))
 }
 /// Hỏi Lão Gà Khô từ bất kỳ đâu; `then` nhận câu trả lời.
 pub fn ask(said: String, then: impl FnOnce(Option<String>) + 'static) {
     spawn_local(async move {
-        let r = cloud::teacher(&base(), "chat", &format!(r#"{{"text":{}}}"#, cloud::quote(&said))).await;
+        let r = cloud::teacher(&base(), "chat", &format!(r#"{{"text":{},"progress":{}}}"#, cloud::quote(&said), cloud::quote(&state::progress(|p| p.encode())))).await;
         let Ok(v) = r else { return then(None) };
         let room = read(&v);
         let reply = room.msgs.iter().rev().find(|m| !m.mine).map(|m| m.text.clone());
@@ -305,6 +375,7 @@ pub fn do_task(arg: &str) {
     if OPEN.get() { toggle(); }
     if route::current() != Route::Teacher { START.set(Some(t.id)); let _ = win().location().set_hash("#/lao-ga-kho"); return; }
     let list = words(&t.words);
+    if hoc_core::teacher::is_written(&t.kind) { if let Some(b) = doc().body() { let _ = b.set_attribute("data-mode", "page"); } html("#app", &paper(&t)); sage::settle(); win().scroll_to_with_x_and_y(0.0, 0.0); return; }
     if !list.is_empty() { learn::start_task(arg, &list, &t.kind); sage::settle(); }
 }
 /// Nộp bài: ghi vào tiến trình, lần đồng bộ sau Lão Gà Khô sẽ thấy và nhận xét.

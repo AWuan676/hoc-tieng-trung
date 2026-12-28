@@ -1,5 +1,5 @@
 //! Địa chỉ trang và việc chuyển cảnh.
-use crate::{admin, dom::*, hear, home, learn, pack, pad, plan, sage, study, teacher, view, wipe};
+use crate::{admin, dom::*, hear, home, learn, pack, pad, sage, study, teacher, view, wipe};
 use hoc_core::words::book;
 use std::cell::RefCell;
 use wasm_bindgen::prelude::*;
@@ -15,7 +15,6 @@ pub enum Route {
     Quiz(usize),
     Step(usize, usize),
     Mock(usize),
-    Plan,
     Books,
     Admin,
     Teacher,
@@ -42,8 +41,7 @@ fn read() -> Route {
         ("bai", Some(n), "quiz") => Route::Quiz(n),
         ("bai", Some(n), "buoc") => match at(3).parse::<usize>() { Ok(i) if (1..=hoc_core::course::steps(n).len()).contains(&i) => Route::Step(n, i - 1), _ => Route::Lesson(n) },
         ("thi", Some(v), _) if v <= 3 => Route::Mock(v),
-        ("lo-trinh", _, _) => Route::Roadmap,
-        ("lich", _, _) => Route::Plan,
+        ("lo-trinh" | "lich", _, _) => Route::Roadmap,
         ("sach", _, _) => Route::Books,
         ("tien-trinh" | "xoa", _, _) => Route::Wipe,
         ("quan-ly", _, _) => Route::Admin,
@@ -86,7 +84,7 @@ pub fn go() {
 }
 /// Vẽ lại khi dữ liệu đổi; không cắt ngang lúc đang học.
 pub fn refresh() {
-    if matches!(current(), Route::Home | Route::Roadmap | Route::Lessons | Route::Lesson(_) | Route::Review | Route::Plan | Route::Wipe) { show(false); }
+    if matches!(current(), Route::Home | Route::Roadmap | Route::Lessons | Route::Lesson(_) | Route::Review | Route::Wipe) { show(false); }
     view::header();
 }
 pub fn redraw() {
@@ -100,17 +98,16 @@ fn show(from_study: bool) {
     let mode = match r { Route::Search(_) => "hanzii", Route::Home => "home", Route::Teacher if teacher::here() => "lao", Route::Cards(_) | Route::Quiz(_) | Route::Exam(_) => "focus", Route::Write(..) => "desk", Route::Step(..) | Route::Mock(_) => "learn", Route::Lesson(n) if pack::has(book().lesson(n).book) => "learn", _ => "page" };
     if let Some(b) = doc().body() { let _ = b.set_attribute("data-mode", mode);
         // Mỗi trang một sắc; trang của bài thì theo sắc của bài.
-        let pig = match r { Route::Lesson(n) | Route::Step(n, _) | Route::Write(n, _) | Route::Quiz(n) | Route::Cards(Some(n)) => view::pigment(n), Route::Lessons => 0, Route::Plan | Route::Mock(_) => 2, Route::Review | Route::Cards(None) => 3, Route::Books | Route::Teacher => 4, _ => 1 };
+        let pig = match r { Route::Lesson(n) | Route::Step(n, _) | Route::Write(n, _) | Route::Quiz(n) | Route::Cards(Some(n)) => view::pigment(n), Route::Lessons => 0, Route::Mock(_) => 2, Route::Review | Route::Cards(None) => 3, Route::Books | Route::Teacher => 4, _ => 1 };
         let _ = b.set_attribute("data-pig", &pig.to_string());
     }
     let b = book();
     let title = match &r {
         Route::Home => "Trang chủ".to_string(),
-        Route::Roadmap => "Lộ trình chi tiết".into(),
+        Route::Roadmap => "Lộ trình và lịch".into(),
         Route::Lessons => "Bài học".into(),
         Route::Review | Route::Cards(None) => "Ôn tập".into(),
         Route::Search(_) => "Tra từ".into(),
-        Route::Plan => "Lịch học".into(),
         Route::Books => "Sách của tôi".into(),
         Route::Admin => "Quản lý".into(),
         Route::Wipe => "Tiến trình".into(),
@@ -127,7 +124,6 @@ fn show(from_study: bool) {
         Route::Lesson(n) => { html("#app", &learn::lesson(*n)); learn::mounted(); }
         Route::Step(n, i) => { html("#app", &learn::step(*n, *i)); learn::mounted(); }
         Route::Mock(v) => { html("#app", &learn::mock(*v)); learn::mounted(); }
-        Route::Plan => html("#app", &plan::page()),
         Route::Books => html("#app", &view::books()),
         Route::Admin => html("#app", &admin::page()),
         Route::Wipe => html("#app", &wipe::page()),

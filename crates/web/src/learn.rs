@@ -77,7 +77,7 @@ pub fn page_words(n: usize, r: std::ops::Range<usize>) -> String {
 fn dates(n: usize, home: bool) -> String {
     match state::due_dates(n) {
         Some((a, b)) => format!("<p class=\"when\">Hạn: hết {}</p>", plan::day_name(if home { b } else { a })),
-        None => r##"<p class="when">Chưa có hạn. <a href="#/lich">Đặt lịch học</a></p>"##.into(),
+        None => r##"<p class="when">Chưa có hạn. <a href="#/lo-trinh">Đặt lịch học</a></p>"##.into(),
     }
 }
 
