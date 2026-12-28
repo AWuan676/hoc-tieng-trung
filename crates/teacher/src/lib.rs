@@ -318,7 +318,7 @@ async fn incoming(env: &Env, v: Value) -> Result<()> {
             run(env, "UPDATE learner SET chat = ?, code = ? WHERE uid = ?", &[s(chat), s(&fresh), s(&l.uid)]).await?;
             let l = Learner { chat: Some(chat.into()), ..l };
             let r = teacher::report(&Progress::decode(&l.progress), now(), ZONE);
-            return speak(env, &l, &format!("Nối xong rồi. Từ giờ lão nhắn ở đây.\n\n{}", teacher::message(&r, Moment::Morning, None))).await;
+            return speak(env, &l, &format!("Nối xong rồi. Từ giờ lão nhắn ở đây.\n\n{}", teacher::message(&r, Moment::Morning, None).replace("早上好", "你好"))).await;
         }
     }
     let Some(l) = known else {
