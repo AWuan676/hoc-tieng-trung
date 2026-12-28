@@ -4,6 +4,7 @@ use hoc_core::{course::{self, Step, next_step, steps}, progress::TOP, words::{Wo
 
 pub fn icon(name: &str) -> String {
     let d = match name {
+        "grow" => "M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7",
         "sound" => "M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM15.5 9a4 4 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11",
         "brush" => "M20 4 10.5 13.5M10.5 13.5c-2.6-.6-4.3.7-4.8 3-.3 1.4-1 2.3-2.2 3 3.8.9 8.200-.2 8.500-3.500.1-1-.5-2-1.500-2.500z",
         "close" => "M6 6l12 12M18 6 6 18",

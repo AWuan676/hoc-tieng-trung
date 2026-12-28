@@ -112,7 +112,7 @@ pub fn look() {
     let mood = if teacher::thinking() { "muse" } else if teacher::overdue() { "angry" } else if !(6..23).contains(&hour) { "doze" } else { "" };
     let old = MOOD.replace(mood.into());
     if old == mood { return; }
-    for m in ["muse", "angry", "doze"] { class("#lao", m, m == mood); class("#khung", m, m == mood); }
+    for m in ["muse", "angry", "doze"] { class("#lao", m, m == mood); class("#khung", m, m == mood); class("#phong", m, m == mood); }
 }
 fn quip() -> String {
     if teacher::overdue() { return ["Bài đâu? Lão đếm tới ba!", "Còn lướt nữa à? Bài quá hạn rồi kìa!", "Phất trần của lão ngứa rồi đấy."][(random() * 3.0) as usize % 3].into(); }
