@@ -9,12 +9,22 @@ command = "worker-build --release"
 [triggers]
 crons = ["0 * * * *"]
 
+# Gemini không phục vụ Hồng Kông, nơi Cloudflare hay đặt máy cho người dùng Việt Nam; ghim về Singapore.
+[placement]
+region = "aws:ap-southeast-1"
+
+# Lịch hẹn giờ không theo chỗ ghim, nên nó gọi lại chính máy chủ này.
+[[services]]
+binding = "SELF"
+service = "lao-ga-kho"
+
 [vars]
 SITE = "https://awuan676.github.io"
 PROJECT = "hoc-tieng-trung-9ea09"
 API_KEY = "AIzaSyAixefXYIFp0AY7lxykxH2JjkTZ30IJHUk"
-# Thử lần lượt; model đầu hết lượt thì sang model sau.
-MODELS = "gemini-3.5-flash-lite,gemini-3.1-flash-lite,gemini-3.8-flash"
+# Thử lần lượt; model đầu hết lượt hoặc im quá 9 giây thì sang model sau.
+BOT = "Bot Lão Gà Khô"
+MODELS = "gemini-3.6-flash,gemini-3.5-flash-lite,gemini-3.8-flash,gemini-3.1-flash-lite"
 
 [[d1_databases]]
 binding = "DB"

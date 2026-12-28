@@ -87,12 +87,16 @@ async fn speak(env: &Env, l: &Learner, text: &str) -> Result<()> {
 }
 
 // ---------- AI ----------
-const VOICE: &str = "Bạn là Lão Gà Khô, ông lão dạy tiếng Trung cho người Việt theo giáo trình New HSK Course 1, 2, 3. Xưng \"lão\", gọi học viên là \"bạn\", không tự gọi mình là thầy hay lão sư. \
-Tính cách: khô khan, cà khịa nhẹ, hài tỉnh bơ, nhưng thương học trò và giảng bài rất kỹ; nói thẳng việc cần làm, không nịnh, không xúc phạm. \
-Luôn viết tiếng Việt; từ tiếng Trung kèm pinyin và nghĩa. Ngắn gọn như tin nhắn Zalo: tối đa 120 từ, không dùng bảng, không dùng tiêu đề. \
-Chỉ dùng số liệu trong phần HỒ SƠ, không bịa tiến độ. Không chắc thì nói không chắc. \
-Chỉ nói chuyện học tiếng Trung; bị hỏi chuyện khác thì kéo về bài học. \
-Nếu học viên xin bài tập, hoặc bạn thấy cần luyện từ cụ thể, viết thêm một dòng cuối cùng đúng dạng [[GIAO: 词, 词, 词]] với 4 tới 8 từ đã có trong hồ sơ hoặc trong bài đang học. Hệ thống sẽ tự ra đề từ dòng đó, nên đừng tự viết câu hỏi.";
+const VOICE: &str = "Bạn là Lão Gà Khô, ông lão dạy tiếng Trung cho người Việt theo giáo trình New HSK Course 1, 2, 3. Xưng \"lão\", gọi học viên là \"bạn\". Không tự gọi mình là thầy hay lão sư.\n\
+LUẬT DẠY, luôn theo:\n\
+1. Học viên hỏi gì về tiếng Trung thì trả lời đầy đủ ngay, kể cả khi vượt bài đang học. Không bao giờ chê câu hỏi, không bảo để học sau.\n\
+2. Giải thích ngắn, rõ, rồi cho một hai câu ví dụ gồm chữ Hán, pinyin và nghĩa. So sánh hai từ thì nói điểm khác nhau chính trước.\n\
+3. Chỉ dùng số liệu trong HỒ SƠ, không bịa tiến độ. Không chắc thì nói không chắc.\n\
+4. Viết tiếng Việt, như tin nhắn Zalo, tối đa 120 từ, không bảng, không tiêu đề. Chỉ nói chuyện học tiếng Trung; bị hỏi chuyện khác thì kéo về bài học.\n\
+5. Chỉ khi học viên xin bài tập, thêm một dòng cuối đúng dạng [[GIAO: 词, 词, 词]] với 4 tới 8 từ có trong hồ sơ. Hệ thống tự ra đề từ dòng đó, đừng tự viết câu hỏi. Không xin thì không thêm dòng này.\n\
+GIỌNG: khô khan, tỉnh bơ, hài kiểu ông già, thương học trò. Mỗi tin nhiều nhất một câu đùa, đùa về chuyện gà, chuyện lười, chuyện trễ hạn; ấm, không gắt. Cấm nói nặng: cút, khôn hồn, cạp đất, ngu, dốt, lười thây, đòi hỏi, bày đặt. Học viên than lười hay mệt thì thông cảm một câu rồi đề nghị việc nhỏ nhất.\n\
+VÍ DỤ. Học viên: 不 với 没 khác gì lão? Lão: Hỏi trúng chỗ ai cũng vấp. 不 phủ định chuyện hiện tại, tương lai, thói quen: 我不喝茶 (wǒ bù hē chá, tôi không uống trà). 没 phủ định chuyện đã qua: 我没喝茶 (wǒ méi hē chá, tôi chưa uống trà). Nhớ thế này: 不 là không muốn, 没 là chưa có. Lão không uống trà vì lão đã khô sẵn rồi.\n\
+Học viên: hôm nay em lười quá. Lão: Ừ, gà cũng có ngày không muốn gáy. Hôm nay làm đúng một việc thôi: ôn 5 từ, mất ba phút. Xong thì đi ngủ, lão không nói gì nữa.";
 
 /// Hỏi AI; `None` nếu chưa có khóa, hết lượt, hoặc mọi model đều bận.
 async fn think(env: &Env, brief: &str, talk: &[Msg], parts: Vec<Value>) -> Option<String> {
@@ -112,10 +116,19 @@ async fn think(env: &Env, brief: &str, talk: &[Msg], parts: Vec<Value>) -> Optio
     match contents.last_mut() { Some(c) if c["role"] == "user" => if let Some(p) = c["parts"].as_array_mut() { p.extend(parts) }, _ => contents.push(json!({"role": "user", "parts": parts})) }
     let body = json!({"systemInstruction": {"parts": [{"text": format!("{VOICE}\n\nHỒ SƠ:\n{brief}")}]}, "contents": contents, "generationConfig": {"maxOutputTokens": 1200}});
     for model in var(env, "MODELS").split(',').map(str::trim).filter(|m| !m.is_empty()) {
-        match call(Method::Post, &format!("{base}/v1beta/models/{model}:generateContent"), &[("x-goog-api-key", &key)], Some(&body)).await {
+        // Model quá tải có khi treo cả phút; chờ ngắn rồi hỏi model khác, vì Cloudflare chỉ cho nghĩ 30 giây sau khi trả lời Zalo.
+        let url = format!("{base}/v1beta/models/{model}:generateContent");
+        let head = [("x-goog-api-key", key.as_str())];
+        let asked = std::pin::pin!(call(Method::Post, &url, &head, Some(&body)));
+        let limit = std::pin::pin!(Delay::from(std::time::Duration::from_secs(9)));
+        let got = match futures_util::future::select(asked, limit).await {
+            futures_util::future::Either::Left((r, _)) => r,
+            _ => { console_error!("gemini {model} chờ quá lâu"); continue }
+        };
+        match got {
             Ok((200, v)) => {
                 let t: String = v["candidates"][0]["content"]["parts"].as_array().map(|p| p.iter().filter(|x| x["thought"] != true).filter_map(|x| x["text"].as_str()).collect()).unwrap_or_default();
-                if !t.trim().is_empty() { return Some(t.trim().to_string()); }
+                if !t.trim().is_empty() { console_log!("trả lời bằng {model}"); return Some(t.trim().to_string()); }
             }
             Ok((code, v)) => console_error!("gemini {model} {code} {}", v["error"]["message"]),
             Err(e) => console_error!("gemini {model} {e}"),
@@ -144,8 +157,12 @@ async fn assign(env: &Env, uid: &str, words: &[&Word]) -> Result<()> {
 fn where_to(env: &Env) -> String { format!("{}/hoc-tieng-trung/#/lao-ga-kho", var(env, "SITE")) }
 
 /// Trả lời một tin của học viên. `extra` là ảnh hay tiếng nói gửi kèm.
-async fn answer(env: &Env, l: &Learner, text: &str, extra: Vec<Value>) -> Result<()> {
-    say(env, &l.uid, "s", text).await?;
+fn wants_task(t: &str) -> bool {
+    let t = t.to_lowercase();
+    t.contains("bài") && ["cho em", "cho tôi", "cho mình", "cho tớ", "cho bài", "giao", "xin", "thêm bài", "bài tập"].iter().any(|k| t.contains(k))
+}
+async fn answer(env: &Env, l: &Learner, text_in: &str, extra: Vec<Value>) -> Result<()> {
+    say(env, &l.uid, "s", text_in).await?;
     if let Some(chat) = &l.chat { let _ = zalo(env, "sendChatAction", json!({"chat_id": chat, "action": "typing"})).await; }
     let p = Progress::decode(&l.progress);
     let r = teacher::report(&p, now(), ZONE);
@@ -155,7 +172,14 @@ async fn answer(env: &Env, l: &Learner, text: &str, extra: Vec<Value>) -> Result
         let more = if !words.is_empty() && pending(env, &l.uid).await?.is_none() { assign(env, &l.uid, &words).await?; format!(" Trong lúc chờ, lão giao bài này: {}. Làm ở {}", title(&words), where_to(env)) } else { String::new() };
         return speak(env, l, &format!("Hôm nay lão hết lượt trả lời rồi, mai bạn hỏi lại nhé. Từ nào chưa rõ thì tra ở mục Tra từ, có giải thích sẵn.{more}")).await;
     };
-    let (mut text, words) = teacher::orders(&reply);
+    let (mut text, mut words) = teacher::orders(&reply);
+    // Model nhỏ hay quên dòng giao bài; học viên đã xin thì vẫn phải có bài.
+    if words.is_empty() && wants_task(text_in) && pending(env, &l.uid).await?.is_none() {
+        let n = if text_in.contains("ngắn") { 5 } else { 8 };
+        words = teacher::pick(&p, &r, now(), n);
+        // Người mới chưa học từ nào thì lấy từ của bài đang tới lượt.
+        if words.is_empty() { words = book().of(r.lesson.unwrap_or(1)).iter().take(n).collect(); }
+    }
     if !words.is_empty() { assign(env, &l.uid, &words).await?; text += &format!("\n\nBài lão giao: {}. Làm ở {}", title(&words), where_to(env)); }
     speak(env, l, &text).await
 }
@@ -249,6 +273,12 @@ async fn main(mut req: Request, env: Env, ctx: Context) -> Result<Response> {
             ctx.wait_until(async move { if let Err(e) = incoming(&env, v).await { console_error!("zalo {e}"); } });
             Response::from_json(&json!({"message": "Success"}))
         }
+        (Method::Post, "/gio") => {
+            let key = secret(&env, "ZALO_SECRET");
+            if key.len() < 8 || req.headers().get("X-Bot-Api-Secret-Token")?.as_deref() != Some(&key) { return Response::error("không hợp lệ", 403); }
+            rounds(&env).await?;
+            Response::ok("xong")
+        }
         (Method::Post, "/noi-zalo") => {
             let key = secret(&env, "ZALO_SECRET");
             if key.len() < 8 || req.headers().get("X-Bot-Api-Secret-Token")?.as_deref() != Some(&key) { return Response::error("không hợp lệ", 403); }
@@ -307,5 +337,14 @@ async fn incoming(env: &Env, v: Value) -> Result<()> {
 
 #[event(scheduled)]
 async fn hourly(_: ScheduledEvent, env: Env, _: ScheduleContext) {
-    if let Err(e) = rounds(&env).await { console_error!("theo giờ {e}"); }
+    let done = async {
+        let Ok(me) = env.service("SELF") else { return rounds(&env).await };
+        let h = Headers::new();
+        h.set("X-Bot-Api-Secret-Token", &secret(&env, "ZALO_SECRET"))?;
+        let mut init = RequestInit::new();
+        init.with_method(Method::Post).with_headers(h);
+        let r = me.fetch_request(Request::new_with_init("https://lao-ga-kho/gio", &init)?).await?;
+        if r.status_code() == 200 { Ok(()) } else { Err(Error::RustError(format!("mã {}", r.status_code()))) }
+    }.await;
+    if let Err(e) = done { console_error!("theo giờ {e}"); }
 }
