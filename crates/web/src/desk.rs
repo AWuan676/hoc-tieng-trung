@@ -1,5 +1,5 @@
-//! Mặt bàn: cả bài học trải thành dải sách xếp (经折装), người học đưa ống kính trên dải đó.
-//! Không có “chế độ phóng to”: lùi ra thấy cả bài, chúi vào thì đọc, mọi chuyển động nối liền nhau và chụp lại được giữa chừng.
+//! Mặt bàn: mấy trang của buổi học trải cạnh nhau, người học đưa ống kính trên đó.
+//! Lăn chuột thì phóng to thu nhỏ quanh con trỏ, kéo thì di chuyển; mọi chuyển động nối liền nhau và chụp lại được giữa chừng.
 use crate::{dom::*, ink, pack, view::icon};
 use std::cell::{Cell, RefCell};
 use web_sys::PointerEvent;
@@ -8,7 +8,7 @@ use web_sys::PointerEvent;
 const PAGE: f64 = 1000.0;
 /// Chiều cao tạm tính tới khi ảnh tải xong.
 const TALL: f64 = 1416.0;
-const GAP: f64 = 150.0;
+const GAP: f64 = 30.0;
 const EDGE: f64 = 36.0;
 /// Chỗ cho số trang ở chân dải.
 const FOOT: f64 = 120.0;
@@ -18,7 +18,7 @@ struct Panel { name: String, x: f64, row: usize, h: f64, asked: bool, sharp: boo
 struct Desk { key: String, book: usize, panels: Vec<Panel> }
 /// Ống kính: tâm (x, y) trên mặt bàn và ln(độ phóng). Mỗi trục là một lò xo tới hạn, giữ vận tốc khi đổi đích.
 #[derive(Clone, Copy, Default)]
-struct Lens { at: [f64; 3], speed: [f64; 3], goal: [f64; 3], pull: f64 }
+struct Lens { at: [f64; 3], speed: [f64; 3], goal: [f64; 3], pull: f64, /** Đang phóng quanh một điểm: (chỗ trên màn hình, chỗ trên mặt bàn), điểm đó đứng yên dưới con trỏ. */ pin: Option<[f64; 4]> }
 #[derive(Clone, Copy)]
 struct Finger { id: i32, x: f64, y: f64 }
 #[derive(Default)]
@@ -33,21 +33,21 @@ thread_local! {
     static SEEN: Cell<f64> = const { Cell::new(0.0) };
     /// Lần cuối người học tự đưa ống kính; đang tự đưa thì không kéo theo lời đọc.
     static HANDS: Cell<f64> = const { Cell::new(0.0) };
-    /// Bài nghe đang chờ chỉ tới, khi lớp chữ của trang đó tải xong.
-    /// Dải đang trải và nhãn mới của nó, giữ nguyên khi chỉ đổi bước trong cùng một bài.
-    static KEPT: RefCell<Option<(web_sys::Element, String)>> = const { RefCell::new(None) };
+    /// Dải đang trải, giữ nguyên khi đổi bước mà vẫn mấy trang đó.
+    static KEPT: RefCell<Option<web_sys::Element>> = const { RefCell::new(None) };
+    /// Bài nghe cần chỉ tới, khi lớp chữ của trang đó tải xong.
     static WANT: RefCell<String> = const { RefCell::new(String::new()) };
 }
 
 /// Dải trang cần trải: (mặt sách, trang đầu, trang cuối), mỗi dải một hàng.
 pub type Rows<'a> = &'a [(char, u16, u16)];
 /// Nơi ống kính bay tới khi mở.
-pub enum Aim { All, Page(char, u16), Track(String, char, u16) }
+pub enum Aim { Page(char, u16), Track(String, char, u16) }
 
-pub fn html_of(book: usize, key: &str, rows: Rows, flags: &str) -> String {
+pub fn html_of(book: usize, key: &str, rows: Rows, pager: &str) -> String {
     if D.with_borrow(|d| d.key == key && d.book == book) {
         if let Some(old) = q("#desk") {
-            KEPT.replace(Some((old, flags.into())));
+            KEPT.replace(Some(old));
             return r#"<div id="desk-slot"></div>"#.into();
         }
     }
@@ -60,19 +60,14 @@ pub fn html_of(book: usize, key: &str, rows: Rows, flags: &str) -> String {
     D.with_borrow_mut(|d| { *d = Desk { key: key.into(), book, panels }; });
     L.set(Lens { pull: -1.0, ..Lens::default() });
     ink::clear();
-    format!(r##"<div class="desk-top" id="desk" tabindex="0" role="application" aria-label="Sách của bài, kéo để di chuyển, chụm hoặc bấm đúp để phóng"><div id="world">{leaves}<div id="flags">{flags}</div></div>
+    format!(r##"<div class="desk-top" id="desk" tabindex="0" role="application" aria-label="Sách của bài, lăn chuột hoặc chụm tay để phóng, kéo để di chuyển"><div id="world">{leaves}</div>
         <aside id="ask" aria-live="polite"></aside><div id="caption"></div>
-        <div class="dock"><button class="btn" id="all" data-act="cam" data-arg="all">Cả bài</button><button class="btn icon" data-act="cam" data-arg="out" aria-label="Nhỏ lại">{}</button><button class="btn icon" data-act="cam" data-arg="in" aria-label="To ra">{}</button>
+        <div class="dock">{pager}<button class="btn" id="all" data-act="cam" data-arg="all">Vừa khung</button><button class="btn icon" data-act="cam" data-arg="out" aria-label="Nhỏ lại">{}</button><button class="btn icon" data-act="cam" data-arg="in" aria-label="To ra">{}</button>
           <div class="player hidden" id="deck" data-track=""><button class="btn icon main" data-act="toggle-play" aria-label="Phát hoặc dừng">{}</button><input type="range" min="0" max="1000" value="0" class="seek" aria-label="Vị trí nghe"><small class="clock"></small><button class="btn speed" data-act="speed">1×</button><button class="btn" id="loop" data-act="loop" aria-pressed="false">Lặp câu</button></div>
           <button class="btn hidden" id="mark" data-act="mark-on" aria-pressed="false">Tô để hỏi</button></div></div>"##,
         icon("minus"), icon("plus"), icon("play"))
 }
 fn top(row: usize) -> f64 { row as f64 * (TALL + 2.0 * GAP) }
-/// Nhãn đặt trên mép trang, để từ xa vẫn biết phần nào ở đâu.
-pub fn flag(row: usize, index: u16, slot: usize, class: &str, href: Option<String>, label: &str) -> String {
-    let style = format!("left:{}px;top:{}px", index as f64 * PAGE + 20.0 + slot as f64 * 325.0, top(row) - 108.0);
-    match href { Some(h) => format!(r#"<a class="flag {class}" style="{style}" href="{h}">{label}</a>"#), None => format!(r#"<span class="flag {class}" style="{style}">{label}</span>"#) }
-}
 
 /// Kho mở xong sau khi sách đã trải: thêm lớp chữ, nút nghe cho những trang còn thiếu.
 fn refill() {
@@ -86,22 +81,26 @@ fn extent() -> (f64, f64) {
 }
 /// Độ phóng vừa bề ngang một trang.
 fn fit() -> f64 { let (w, _) = room(); ((w - 28.0) / PAGE).min(1.25) }
-fn whole() -> f64 { let ((w, h), (x, y)) = (room(), extent()); (w / (x + 2.0 * EDGE)).min(h / (y + GAP * 1.6 + FOOT)) }
+fn whole() -> f64 { let ((w, h), (x, y)) = (room(), extent()); (w / (x + 2.0 * EDGE)).min(h / (y + GAP + FOOT)) }
+/// Từ độ phóng này trở lên thì đọc được chữ, bấm được từ.
+fn legible() -> f64 { (fit() * 0.45).min(0.36) }
 
-/// Giữ đích trong mặt bàn; phần nào nhỏ hơn khung thì canh giữa.
+/// Giữ đích trong mặt bàn; phần nào nhỏ hơn khung thì canh giữa. Càng phóng to càng cho lấn ra mép, để chỗ con trỏ chỉ không bị trượt đi.
 fn bound(mut g: [f64; 3]) -> [f64; 3] {
     let ((w, h), (x, y)) = (room(), extent());
-    g[2] = g[2].clamp((whole() * 0.92).ln(), 3.4f64.ln());
+    g[2] = g[2].clamp(whole().ln(), 3.4f64.ln());
     let z = g[2].exp();
-    let hold = |v: f64, lo: f64, hi: f64, half: f64| if hi - lo <= 2.0 * half { (lo + hi) / 2.0 } else { v.clamp(lo + half, hi - half) };
+    let slack = 0.75 * ((z / whole() - 1.0) / 0.4).clamp(0.0, 1.0);
+    let hold = |v: f64, lo: f64, hi: f64, half: f64| { let (a, b) = (lo + half * (1.0 - slack), hi - half * (1.0 - slack)); if a >= b { (lo + hi) / 2.0 } else { v.clamp(a, b) } };
     g[0] = hold(g[0], -EDGE, x + EDGE, w / 2.0 / z);
-    g[1] = hold(g[1], -GAP * 1.6, y + FOOT, h / 2.0 / z);
+    g[1] = hold(g[1], -GAP, y + FOOT, h / 2.0 / z);
     g
 }
 fn fly(goal: [f64; 3], pull: f64) {
     let mut l = L.get();
     l.goal = bound(goal);
     l.pull = pull;
+    l.pin = None;
     if calm() { l.at = l.goal; l.speed = [0.0; 3]; }
     L.set(l);
     run();
@@ -127,6 +126,11 @@ fn tick(now: f64) {
             l.at[i] = l.goal[i] + (x + c * dt) * e;
             l.speed[i] = (v - c * w * dt) * e;
         }
+        if let Some([px, py, wx, wy]) = l.pin {
+            let z = l.at[2].exp();
+            l.at = bound([wx - px / z, wy - py / z, l.at[2]]);
+            (l.goal[0], l.goal[1], l.speed[0], l.speed[1]) = (l.at[0], l.at[1], 0.0, 0.0);
+        }
         let z = l.at[2].exp();
         moving = (0..2).any(|i| ((l.at[i] - l.goal[i]) * z).abs() > 0.25 || (l.speed[i] * z).abs() > 4.0) || (l.at[2] - l.goal[2]).abs() > 0.0006;
         if !moving { l.at = l.goal; l.speed = [0.0; 3]; }
@@ -146,7 +150,7 @@ fn see() {
     let ((w, h), l) = (room(), L.get());
     let z = l.at[2].exp();
     let (rx, ry) = (w / 2.0 / z + 300.0, h / 2.0 / z + 200.0);
-    let near = z > fit() * 0.45;
+    let near = z > legible();
     class("#desk", "far", !near);
     let dense = z * PAGE * win().device_pixel_ratio() > 1350.0;
     let mut todo = vec![];
@@ -197,9 +201,8 @@ fn page_goal(name: &str, y: f64, share: f64) -> Option<[f64; 3]> {
     Some([x + PAGE / 2.0, cy, z.ln()])
 }
 pub fn mounted(aim: Aim) {
-    if let Some((old, flags)) = KEPT.take() {
+    if let Some(old) = KEPT.take() {
         if let Some(slot) = q("#desk-slot") { let _ = slot.replace_with_with_node_1(&old); }
-        html("#flags", &flags);
         ink::close();
         ink::quiet();
         class("#deck", "hidden", true);
@@ -208,39 +211,45 @@ pub fn mounted(aim: Aim) {
     let fresh = L.get().pull < 0.0;
     let (x, y) = extent();
     let all = bound([x / 2.0, y / 2.0, whole().ln()]);
-    // Bài vừa mở thì bắt đầu từ xa, để thấy mình đang chúi vào đâu của bài.
     if fresh { L.set(Lens { at: all, goal: all, pull: QUICK, ..Lens::default() }); }
+    // Đổi bước mà vẫn mấy trang đó thì để yên chỗ đang xem. Màn hẹp thì mở vừa bề ngang trang đầu cho đọc được.
+    let narrow = room().0 < 700.0;
     WANT.take();
     match aim {
-        Aim::All => fly(all, LONG),
-        Aim::Page(s, n) => if let Some(g) = page_goal(&format!("{s}{n}"), 0.0, 0.02) { fly(g, LONG); },
-        Aim::Track(t, s, n) => { WANT.replace(t); if let Some(g) = page_goal(&format!("{s}{n}"), 0.0, 0.02) { fly(g, LONG); } }
+        Aim::Page(s, n) => if fresh && narrow { if let Some(g) = page_goal(&format!("{s}{n}"), 0.0, 0.02) { fly(g, LONG); } },
+        Aim::Track(t, s, n) => { if fresh && narrow { if let Some(g) = page_goal(&format!("{s}{n}"), 0.0, 0.02) { fly(g, LONG); } } WANT.replace(t); }
     }
     paint();
     see();
     // Lớp chữ có sẵn từ trước thì chỉ luôn.
     let want = WANT.with_borrow(|w| w.clone());
-    if !want.is_empty() { point(&want); }
+    if !want.is_empty() { mark(&want); }
+}
+/// Cho biểu tượng loa của bài nghe nháy lên.
+fn mark(track: &str) -> bool {
+    if ink::spot(track).is_none() { return false; }
+    each(".ear.next", |_, el| { let _ = el.class_list().remove_1("next"); });
+    each(".ear", |_, el| if el.get_attribute("data-arg").as_deref() == Some(track) { let _ = el.class_list().add_1("next"); });
+    true
 }
 /// Bay tới đúng biểu tượng loa của bài nghe và cho nó nháy.
 pub fn point(track: &str) -> bool {
     let Some((name, y)) = ink::spot(track) else { return false };
-    each(".ear.next", |_, el| { let _ = el.class_list().remove_1("next"); });
-    each(".ear", |_, el| if el.get_attribute("data-arg").as_deref() == Some(track) { let _ = el.class_list().add_1("next"); });
-    if let Some(g) = page_goal(&name, y / 1e4, 0.2) { fly(g, LONG); }
+    mark(track);
+    if L.get().goal[2].exp() < legible() || room().0 < 700.0 { if let Some(g) = page_goal(&name, y / 1e4, 0.2) { fly(g, LONG); } } else { follow(&name, y); }
     true
 }
 /// Lớp chữ của một trang vừa sẵn sàng.
 pub fn laid() {
     let want = WANT.with_borrow(|w| w.clone());
-    if !want.is_empty() && now() - HANDS.get() > 1500.0 && point(&want) { WANT.take(); }
+    if !want.is_empty() && mark(&want) { WANT.take(); }
 }
 /// Đang đọc tới dòng này: nếu dòng ra khỏi tầm mắt thì đưa ống kính theo.
 pub fn follow(name: &str, y: f64) {
     if now() - HANDS.get() < 4000.0 { return; }
     let (Some((x, t, tall)), l, (w, h)) = (place(name), L.get(), room()) else { return };
     let z = l.goal[2].exp();
-    if z < fit() * 0.45 { return; }
+    if z < legible() { return; }
     let (cy, half) = (t + y / 1e4 * tall, h / 2.0 / z);
     let off = x + PAGE < l.goal[0] - w / 4.0 / z || x > l.goal[0] + w / 4.0 / z;
     if off || cy < l.goal[1] - half * 0.8 || cy > l.goal[1] + half * 0.6 { fly([if off { x + PAGE / 2.0 } else { l.goal[0] }, cy + half * 0.3, l.goal[2]], LONG); }
@@ -250,7 +259,7 @@ pub fn camera(what: &str) {
     let l = L.get();
     let (x, y) = extent();
     match what {
-        "all" => { let far = l.goal[2].exp() < fit() * 0.45; if far { let n = nearest(); if let Some(g) = page_goal(&n, 0.0, 0.02) { fly(g, LONG); } } else { fly([x / 2.0, y / 2.0, whole().ln()], LONG); } }
+        "all" => fly([x / 2.0, y / 2.0, whole().ln()], LONG),
         "in" => fly([l.goal[0], l.goal[1], l.goal[2] + 1.4f64.ln()], QUICK),
         "out" => fly([l.goal[0], l.goal[1], l.goal[2] - 1.4f64.ln()], QUICK),
         _ => {}
@@ -262,7 +271,7 @@ fn nearest() -> String {
 }
 /// Bấm một trang khi đang nhìn từ xa thì chúi vào trang đó.
 pub fn panel(name: &str) {
-    if L.get().goal[2].exp() < fit() * 0.45 { HANDS.set(now()); if let Some(g) = page_goal(name, 0.0, 0.02) { fly(g, LONG); } }
+    if L.get().goal[2].exp() < legible() { HANDS.set(now()); if let Some(g) = page_goal(name, 0.0, 0.02) { fly(g, LONG); } }
 }
 fn step_page(by: isize) {
     let here = nearest();
@@ -323,6 +332,7 @@ pub fn down(e: &PointerEvent) {
     let mut l = L.get();
     l.speed = [0.0; 3];
     l.goal = l.at;
+    l.pin = None;
     L.set(l);
 }
 pub fn moved(e: &PointerEvent) {
@@ -398,19 +408,18 @@ fn dive(x: f64, y: f64) -> bool {
     fly(if to == f { let n = wx.div_euclid(PAGE) * PAGE + PAGE / 2.0; [n, wy, to.ln()] } else { [wx, wy, to.ln()] }, 9.0);
     true
 }
-/// Lăn chuột cuộn mặt bàn; giữ Ctrl hoặc chụm trên bàn di thì phóng quanh con trỏ.
-pub fn wheel(ctrl: bool, dx: f64, dy: f64, x: f64, y: f64) {
+/// Lăn lên thì phóng to, lăn xuống thì thu nhỏ, quanh đúng chỗ con trỏ chỉ. `fine` là chụm trên bàn di, bước rất nhỏ.
+pub fn wheel(fine: bool, dy: f64, x: f64, y: f64) {
     HANDS.set(now());
     let mut l = L.get();
-    if ctrl {
-        let p = local(x, y);
-        let mut g = Lens { at: l.goal, ..l };
-        squeeze(&mut g, (-dy.clamp(-80.0, 80.0) * 0.0085).exp(), p.0, p.1);
-        l.goal = g.at;
-    } else {
-        let z = l.goal[2].exp();
-        l.goal[0] += dx / z;
-        l.goal[1] += dy / z;
-    }
-    fly(l.goal, 22.0);
+    let k = if fine { -dy.clamp(-80.0, 80.0) * 0.0085 } else { -dy.clamp(-240.0, 240.0) * 0.0021 };
+    l.goal[2] = (l.goal[2] + k).clamp(whole().ln(), 3.4f64.ln());
+    let (p, z) = (local(x, y), l.at[2].exp());
+    // Con trỏ đứng yên thì giữ điểm cũ, để nhiều nấc lăn liền nhau không trôi dần.
+    let same = l.pin.is_some_and(|q| (q[0] - p.0).abs() + (q[1] - p.1).abs() < 3.0);
+    if !same { l.pin = Some([p.0, p.1, l.at[0] + p.0 / z, l.at[1] + p.1 / z]); }
+    l.pull = 18.0;
+    if calm() { l.at[2] = l.goal[2]; }
+    L.set(l);
+    run();
 }

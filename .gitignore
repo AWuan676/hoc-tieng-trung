@@ -9,3 +9,4 @@ crates/teacher/.wrangler/
 crates/teacher/build/
 crates/teacher/wrangler.thu.toml
 .wrangler/
+/avatar-*.png

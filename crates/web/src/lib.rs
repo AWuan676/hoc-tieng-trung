@@ -95,7 +95,7 @@ fn start() {
         // Chuột Firefox báo theo dòng, không theo điểm ảnh.
         let by = if get(&e, "deltaMode").and_then(|v| v.as_f64()) == Some(1.0) { 28.0 } else { 1.0 };
         let d = |k: &str| get(&e, k).and_then(|v| v.as_f64()).unwrap_or(0.0) * by;
-        desk::wheel(e.ctrl_key() || e.meta_key(), d("deltaX"), d("deltaY"), e.client_x() as f64, e.client_y() as f64);
+        desk::wheel((e.ctrl_key() || e.meta_key()) && d("deltaY").abs() < 50.0, d("deltaY"), e.client_x() as f64, e.client_y() as f64);
     });
     let active = web_sys::AddEventListenerOptions::new();
     active.set_passive(false);
@@ -124,6 +124,7 @@ fn act(name: &str, arg: &str) {
         "book" => { state::set_volume(arg.parse().unwrap_or(1)); route::redraw(); }
         "cam" => desk::camera(arg),
         "panel" => desk::panel(arg),
+        "part" => learn::turn(arg),
         "tuck" => learn::tuck(),
         "ear" => learn::ear(arg),
         "line" => ink::line(arg.parse().unwrap_or(usize::MAX)),

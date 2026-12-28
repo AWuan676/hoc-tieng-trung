@@ -1,6 +1,6 @@
 //! HTML của các trang.
 use crate::{cloud::Sync, dom::*, learn, pack, pad, plan, route::{self, Route}, state};
-use hoc_core::{course::steps, progress::TOP, words::{Word, book, fold}};
+use hoc_core::{course::{self, Step, next_step, steps}, progress::TOP, words::{Word, book, fold}};
 
 pub fn icon(name: &str) -> String {
     let d = match name {
@@ -131,7 +131,52 @@ pub fn home() -> String {
       <div class="strip" id="strip" tabindex="0" aria-label="Tranh cuộn {count} bài học HSK {v}">
         <div class="intro"><div class="volumes" role="group" aria-label="Chọn quyển">{}</div>{intro}<p class="tally"><b>{done}</b> / {count} bài đã xong, <b>{}</b> từ đã nhớ</p></div>{tiles}
       </div>
-      <nav class="map" aria-label="Bản đồ các bài">{map}<span id="lens"></span></nav></section>"##, volumes(v), state::total())
+      <nav class="map" aria-label="Bản đồ các bài">{map}<span id="lens"></span></nav></section>{}"##, volumes(v), state::total(), roadmap(v))
+}
+
+/// Thời lượng nói gọn: `35 phút`, `2 giờ`, `3,5 giờ`.
+pub fn long(minutes: u32) -> String {
+    if minutes < 60 { return format!("{minutes} phút"); }
+    let half = (minutes as f64 / 30.0).round() as u32;
+    if half % 2 == 0 { format!("{} giờ", half / 2) } else { format!("{},5 giờ", half / 2) }
+}
+/// Lộ trình chi tiết: mỗi bài gồm mấy buổi, bao lâu, bao nhiêu từ, chép bao nhiêu, làm bao nhiêu câu, test ra sao.
+fn roadmap(v: usize) -> String {
+    let b = book();
+    let next = state::next_lesson();
+    let loads: Vec<(usize, course::Load)> = b.volume(v).map(|n| (n, course::load(n))).collect();
+    let sum = |f: fn(&course::Load) -> usize| loads.iter().map(|l| f(&l.1)).sum::<usize>();
+    let minutes = sum(|l| l.minutes as usize) as u32;
+    let rows: String = loads.iter().map(|(n, load)| {
+        let (n, l, done) = (*n, b.lesson(*n), state::done(*n));
+        let open = state::unlocked(n);
+        let all = steps(n);
+        let at = next_step(n, done).filter(|_| open);
+        let parts: Vec<_> = course::sessions(n).into_iter().enumerate().map(|(k, r)| {
+            let full = r.clone().all(|i| done & (1 << i) != 0);
+            let kind = match all[r.start] { Step::Warm | Step::Text(_) => "sach", Step::Grammar => "nghi", Step::Workbook => "bai", _ => "vo" };
+            (k, r.clone(), full, at.is_some_and(|i| r.contains(&i)), kind)
+        }).collect();
+        let bar: String = parts.iter().map(|(k, _, full, now, kind)| format!(r#"<i class="{kind}{}{}" style="flex-grow:{}">{}</i>"#, if *full { " full" } else { "" }, if *now { " now" } else { "" }, load.sessions[*k].0, if *full { icon("check") } else { (k + 1).to_string() })).collect();
+        let list: String = parts.iter().map(|(k, r, full, now, kind)| {
+            let work: String = load.sessions[*k].1.iter().zip(r.clone()).map(|(w, i)| format!("<li{}>{}</li>", if done & (1 << i) != 0 { r#" class="done""# } else { "" }, mixed(w))).collect();
+            let go = if *now { format!(r##"<a class="btn main" href="#/bai/{n}/buoc/{}">Học buổi này</a>"##, at.unwrap_or(r.start) + 1) } else if *full { r#"<span class="chip ok">Đã xong</span>"#.into() } else { String::new() };
+            format!(r#"<li class="{kind}{}"><div><b>Buổi {}</b><small>Khoảng {}</small><small>{}</small></div><ul>{work}</ul>{go}</li>"#, if *now { " now" } else { "" }, k + 1, long(load.sessions[*k].0), learn::page_words(n, r.clone()))
+        }).collect();
+        let fact = |x: String, unit: &str| format!("<span><b>{x}</b>{unit}</span>");
+        let facts = [fact(load.sessions.len().to_string(), "buổi"), fact(long(load.minutes).replace(" giờ", ""), "giờ học"), fact(load.words.to_string(), "từ mới"), fact(load.copies.to_string(), "lượt chép"), fact(load.questions.to_string(), "câu bài tập"), fact(format!("{}/{}", load.pass, load.test), "để đạt test")].concat();
+        format!(r##"<li class="chang{}"><details {}><summary><span class="chang-chu">{}</span><span class="chang-ten"><b>{}</b><small>Bài {}{}</small>{}</span><span class="chang-so">{facts}</span><span class="chang-vach" aria-hidden="true">{bar}</span></summary><ol class="chang-buoi">{list}</ol><p class="chang-them"><a class="btn" href="#/bai/{n}">Mở bài {}</a></p></details></li>"##,
+            if Some(n) == next { " now" } else { "" }, if Some(n) == next { "open" } else { "" }, zh(l.key), l.name, l.no, if open { "" } else { ", mở khi xong bài trước" }, plan::chip(n), l.no)
+    }).collect();
+    let pace = match state::plan(v) {
+        Some(p) => format!("Theo lịch của bạn, {} ngày một bài, mỗi ngày học khoảng <b>{}</b>.", p.pace, long(((minutes / loads.len() as u32 / p.pace) as f64 / 5.0).ceil() as u32 * 5)),
+        None => r##"Bạn chưa đặt lịch. <a href="#/lich">Đặt lịch học</a> để biết mỗi ngày cần bao lâu."##.into(),
+    };
+    format!(r##"<section class="lo-trinh" id="lo-trinh"><div class="wrap"><h2>Lộ trình HSK {v}</h2>
+        <p class="lead">Cả quyển có {} bài, chia thành <b>{} buổi</b>, khoảng <b>{}</b>. Bạn sẽ học {} từ mới, chép {} lượt vào vở, làm {} câu bài tập và {} bài test. {pace}</p>
+        <p class="chu-giai"><span class="sach">Học theo sách</span><span class="nghi">Ngữ pháp, viết chữ</span><span class="bai">Sách bài tập</span><span class="vo">Viết vở và test</span></p>
+        <ol class="cac-chang">{rows}</ol><p class="hint">Số giờ là ước lượng cho người mới học, bạn có thể nhanh hoặc chậm hơn.</p></div></section>"##,
+        loads.len(), sum(|l| l.sessions.len()), long(minutes / 60 * 60), sum(|l| l.words), sum(|l| l.copies), sum(|l| l.questions), loads.len())
 }
 
 pub fn lessons() -> String {

@@ -79,6 +79,51 @@ impl Step {
     /// Bước thuộc phần bài tập, tính theo hạn nộp bài.
     pub fn is_homework(self) -> bool { matches!(self, Step::Workbook | Step::Notebook | Step::Homework) }
 }
+/// Trang sách cần mở ở một bước: (mặt sách, trang đầu, trang cuối). Bước làm trên web thì không cần.
+pub fn pages(n: usize, step: Step) -> Option<(char, u16, u16)> {
+    let p = place(n);
+    match step {
+        Step::Warm | Step::Words => Some(('s', p.warm.0, p.warm.1)), Step::Text(k) => p.texts.get(k - 1).map(|t| ('s', t.0, t.1)),
+        Step::Drill => Some(('s', p.drill.0, p.drill.1)), Step::Workbook => Some(('b', p.workbook.0, p.workbook.1)), _ => None,
+    }
+}
+/// Một buổi học: vài bước liền nhau, học một lần là xong. Mỗi bài khóa một buổi; bài tập về nhà nằm ở hai buổi cuối.
+pub fn sessions(n: usize) -> Vec<std::ops::Range<usize>> {
+    let t = place(n).texts.len();
+    let mut s = vec![0..2];
+    s.extend((0..t).map(|k| 2 + k..3 + k));
+    s.extend([2 + t..5 + t, 5 + t..6 + t, 6 + t..8 + t]);
+    s
+}
+pub fn session_of(n: usize, step: usize) -> usize { sessions(n).iter().position(|s| s.contains(&step)).unwrap_or(0) }
+/// Khối lượng của một bài, để người học biết trước phải làm bao nhiêu. Số phút là ước lượng cho người mới.
+pub struct Load { /** Từng buổi: số phút, và việc phải làm của từng bước. */ pub sessions: Vec<(u32, Vec<String>)>, pub minutes: u32, pub words: usize, /** Lượt chép từ vào vở. */ pub copies: usize, /** Câu bài tập, chưa kể bài test. */ pub questions: usize, pub test: usize, pub pass: usize }
+pub fn load(n: usize) -> Load {
+    let (words, points, note, all) = (book().of(n).len(), &units()[n - 1].points, notebook(n, |_| false), steps(n));
+    let copies = note.focus.iter().map(|f| f.1 as usize).sum::<usize>() + 2 * note.light.len();
+    let book_q = sheet(n).len();
+    let test = if is_review(n) { 30 } else { 20 };
+    let pass = (test as f64 * PASS).ceil() as usize;
+    let work = |s: Step| -> (f64, String) { match s {
+        Step::Warm => (5.0, "Khởi động: đoán nghĩa vài từ".into()),
+        Step::Words => (5.0 + 1.2 * words as f64, format!("Học {words} từ mới bằng flashcard")),
+        Step::Text(k) => { let more = units()[n - 1].texts.get(k - 1).is_some(); (if more { 25.0 } else { 20.0 }, format!("Bài khóa {k}: nghe 2 lần, đọc to theo từng câu{}", if more { ", thêm 1 hội thoại" } else { "" })) }
+        Step::Grammar => { let ex: usize = points.iter().map(|p| p.examples.len()).sum(); (6.0 * points.len() as f64 + 0.5 * ex as f64, format!("{} điểm ngữ pháp, đọc to {ex} câu ví dụ", points.len())) }
+        Step::Drill => (20.0, "Phần luyện tập trong sách và 10 câu trên web".into()),
+        Step::Chars => { let c = characters(n); (2.0 * c.len() as f64, format!("Tập viết {} chữ {}", c.len(), c.iter().collect::<String>())) }
+        Step::Workbook => if book_q > 0 { (10.0 + 0.9 * book_q as f64, format!("Sách bài tập: {book_q} câu, {} bài nghe", place(n).tracks)) } else { (20.0, format!("Sách bài tập: luyện phát âm, {} bài nghe", place(n).tracks)) },
+        Step::Notebook => (0.25 * copies as f64 + 1.5 * (note.copy.len() + note.hear.len()) as f64 + 2.0 * note.translate.len() as f64, format!("Vở: chép từ {copies} lượt, chép {} câu, nghe chép {} câu, dịch {} câu", note.copy.len(), note.hear.len(), note.translate.len())),
+        Step::Homework => (0.75 * test as f64, format!("Bài test {test} câu{}, đúng {pass} câu là đạt", if test == 30 { " tổng kết ba bài" } else { "" })),
+    } };
+    let sessions: Vec<(u32, Vec<String>)> = sessions(n).into_iter().map(|r| { let w: Vec<_> = r.map(|i| work(all[i])).collect(); ((w.iter().map(|x| x.0).sum::<f64>() / 5.0).ceil() as u32 * 5, w.into_iter().map(|x| x.1).collect()) }).collect();
+    Load { minutes: sessions.iter().map(|s| s.0).sum(), sessions, words, copies, questions: 10 + book_q, test, pass }
+}
+/// Chia dải trang dài thành các phần không quá ba trang, phần nào cũng đều nhau.
+pub fn parts(a: u16, b: u16) -> Vec<(u16, u16)> {
+    let len = b.max(a) - a + 1;
+    let k = len.div_ceil(3);
+    (0..k).map(|i| (a + i * len / k, a + (i + 1) * len / k - 1)).collect()
+}
 /// Bài chấm điểm đạt từ 60% trở lên, như điểm đỗ HSK.
 pub const PASS: f64 = 0.6;
 
@@ -409,5 +454,25 @@ mod tests {
         assert_eq!(Plan::decode("1,1,0,5"), None);
         assert_eq!((next_step(1, 0), next_step(1, 0b1), next_step(1, 0b101), next_step(1, 0x3ff)), (Some(0), Some(1), Some(1), Some(10)));
         assert_eq!((steps(1).len(), steps(16).len()), (11, 12));
+    }
+
+    #[test]
+    fn sessions_cover_every_step_with_few_pages() {
+        for n in 1..=book().lessons.len() {
+            let all = sessions(n);
+            assert_eq!(all.iter().flat_map(|s| s.clone()).collect::<Vec<_>>(), (0..steps(n).len()).collect::<Vec<_>>());
+            // Mỗi buổi thuộc trọn một phần: học theo sách, hoặc bài tập về nhà.
+            for s in &all { let home = steps(n)[s.start].is_homework(); assert!(s.clone().all(|i| steps(n)[i].is_homework() == home)); }
+            for st in steps(n) { if let Some((_, a, b)) = pages(n, st) { assert!(a <= b, "bài {n}"); let p = parts(a, b); assert!(p.iter().all(|x| x.0 <= x.1 && x.1 - x.0 < 3)); assert_eq!((p[0].0, p[p.len() - 1].1), (a, b)); assert!(p.windows(2).all(|w| w[1].0 == w[0].1 + 1)); } }
+        }
+        for n in 1..=book().lessons.len() {
+            let l = load(n);
+            assert_eq!((l.sessions.len(), l.words), (sessions(n).len(), book().of(n).len()));
+            assert_eq!((l.test, l.pass), (homework(n, dice(0.3)).len(), if is_review(n) { 18 } else { 12 }), "bài {n}");
+            assert!(l.sessions.iter().all(|s| (10..=90).contains(&s.0)), "bài {n}: {:?}", l.sessions.iter().map(|s| s.0).collect::<Vec<_>>());
+        }
+        assert_eq!(practice(5, dice(0.2)).len(), 10);
+        assert_eq!(parts(13, 21), [(13, 15), (16, 18), (19, 21)]);
+        assert_eq!(parts(1, 4), [(1, 2), (3, 4)]);
     }
 }

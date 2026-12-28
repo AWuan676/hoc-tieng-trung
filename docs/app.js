@@ -820,6 +820,10 @@ function __wbg_get_imports() {
             const ret = arg0.shiftKey;
             return ret;
         },
+        __wbg_shiftKey_9b141ba8615d9373: function(arg0) {
+            const ret = arg0.shiftKey;
+            return ret;
+        },
         __wbg_size_167ff19c655e735e: function(arg0) {
             const ret = arg0.size;
             return ret;

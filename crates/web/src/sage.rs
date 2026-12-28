@@ -28,8 +28,7 @@ fn size() -> f64 { if small() { 74.0 } else { 116.0 } }
 fn studying() -> bool { !matches!(route::current(), Route::Home | Route::Lessons | Route::Plan | Route::Books | Route::Admin | Route::Review | Route::Search | Route::Teacher) || q(".ask-box").is_some() }
 /// Khoảng cách với đáy màn hình, để không đứng lên thanh nút.
 fn floor() -> f64 {
-    let h = |sel: &str| qh(sel).map_or(0.0, |e| e.offset_height() as f64);
-    match route::current() { Route::Home => h(".map") + 6.0, _ if q(".dock").is_some() => if small() { screen().1 * 0.44 + 66.0 } else { 74.0 }, _ => 8.0 }
+    if q(".dock").is_none() { 8.0 } else if small() { screen().1 * 0.44 + 66.0 } else { 74.0 }
 }
 fn home_spot() -> (f64, f64) {
     let (w, _) = screen();

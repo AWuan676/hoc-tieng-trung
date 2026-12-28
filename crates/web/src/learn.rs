@@ -20,7 +20,7 @@ pub fn lesson(n: usize) -> String {
     let next = next_step(n, done);
     let open = state::unlocked(n);
     let score = state::note(&format!("@h{n}"));
-    let list: String = all.iter().enumerate().map(|(i, s)| {
+    let rows: Vec<String> = all.iter().enumerate().map(|(i, s)| {
         let finished = done & (1 << i) != 0;
         let (class, state_text) = if finished { ("done", "Đã xong") } else if open && Some(i) == next { ("now", "Làm bước này") } else { ("lock", "Chưa mở") };
         let note = match s {
@@ -37,26 +37,40 @@ pub fn lesson(n: usize) -> String {
         let inner = format!(r#"<span class="num">{}</span><span class="what"><b>{}</b><small>{note}</small></span><span class="state">{state_text}</span>"#, if finished { icon("check") } else { (i + 1).to_string() }, s.name());
         if class == "lock" { format!(r#"<li class="lock" aria-disabled="true"><div>{inner}</div></li>"#) } else { format!(r##"<li class="{class}"><a href="#/bai/{n}/buoc/{}">{inner}</a></li>"##, i + 1) }
     }).collect();
-    let split = all.iter().position(|s| s.is_homework()).unwrap_or(all.len());
-    let cut = list.match_indices("<li").nth(split).map_or(list.len(), |(i, _)| i);
+    // Mỗi buổi một khung: số buổi, trang cần mở, rồi các bước của buổi đó.
+    let load = course::load(n);
+    let block = |home: bool| -> String { course::sessions(n).iter().enumerate().filter(|(_, r)| all[r.start].is_homework() == home).map(|(k, r)| {
+        let full = r.clone().all(|i| done & (1 << i) != 0);
+        let now = open && next.is_some_and(|i| r.contains(&i));
+        format!(r#"<li class="buoi {}"><h3>Buổi {}<small>{}</small></h3><ol class="steps-list">{}</ol></li>"#, if now { "now" } else if full { "done" } else { "" }, k + 1, if full { "Đã xong".into() } else { format!("Khoảng {}. {}", view::long(load.sessions[k].0), page_words(n, r.clone())) }, rows[r.clone()].concat())
+    }).collect() };
+    let (study_list, home_list) = (block(false), block(true));
     let main = match next {
         _ if !open => format!(r##"<a class="btn gold" href="#/bai/{}">Học xong bài {} trước{}</a>"##, n - 1, l.no - 1, icon("next")),
-        Some(i) => format!(r##"<a class="btn gold" href="#/bai/{n}/buoc/{}">{}: {}{}</a>"##, i + 1, if done == 0 { "Bắt đầu" } else { "Học tiếp" }, all[i].name(), icon("next")),
+        Some(i) => format!(r##"<a class="btn gold" href="#/bai/{n}/buoc/{}">{}: {}{}</a>"##, i + 1, format!("{} buổi {}", if done == 0 { "Bắt đầu" } else { "Học tiếp" }, course::session_of(n, i) + 1), all[i].name(), icon("next")),
         None if b.volume(l.book).contains(&(n + 1)) => format!(r##"<a class="btn gold" href="#/bai/{}">Sang bài {}{}</a>"##, n + 1, l.no + 1, icon("next")),
         None => format!(r##"<a class="btn gold" href="#/thi/{}">Làm đề thi thử{}</a>"##, l.book, icon("next")),
     };
     if pack::has(l.book) {
-        let left = lesson_spread(n, None, Aim::All);
-        return shell("#/bai", l.name, &format!("HSK {}, bài {}. Đã xong {} trên {} bước", l.book, l.no, done.count_ones(), all.len()), "", &left, &format!(r##"<div class="lesson-head">{}<div><h1>{}</h1><p>{} từ. {}</p></div></div><div class="row">{main}{}</div>{}<h2>Học theo sách</h2>{}<ol class="steps-list">{}</ol><h2>Bài tập về nhà</h2>{}<ol class="steps-list" start="{}">{}</ol><p class="free">Muốn xem lại từ? <a href="#/bai/{n}/the">Flashcard</a>, <a href="#/bai/{n}/viet">tập viết</a> hoặc <a href="#/bai/{n}/quiz">quiz nhanh</a>.</p>"##,
-            zh(l.key), l.name, l.len, plan::chip(n), plan::delay_button("btn"), plan::banner(), dates(n, false), &list[..cut], dates(n, true), split + 1, &list[cut..]));
+        let left = next.filter(|_| open).map(|i| book_side(n, all[i])).unwrap_or_default();
+        return shell("#/bai", l.name, &format!("HSK {}, bài {}. Đã xong {} trên {} bước", l.book, l.no, done.count_ones(), all.len()), "", &left, &format!(r##"<div class="lesson-head">{}<div><h1>{}</h1><p>{} từ. {}</p></div></div><div class="row">{main}{}</div>{}<h2>Học theo sách</h2>{}<ol class="cac-buoi">{study_list}</ol><h2>Bài tập về nhà</h2>{}<ol class="cac-buoi">{home_list}</ol><p class="free">Muốn xem lại từ? <a href="#/bai/{n}/the">Flashcard</a>, <a href="#/bai/{n}/viet">tập viết</a> hoặc <a href="#/bai/{n}/quiz">quiz nhanh</a>.</p>"##,
+            zh(l.key), l.name, l.len, plan::chip(n), plan::delay_button("btn"), plan::banner(), dates(n, false), dates(n, true)));
     }
     format!(r##"<header class="hero"><img src="{}" alt=""><div class="wrap"><div class="hero-key">{}</div><div><h1>{}</h1><p>HSK {}, bài {}. {} từ. Đã xong {} trên {} bước.</p>
         <div class="row">{main}{}</div></div></div></header>
-      <div class="wrap page path">{}<div class="path-cols"><section><h2>Học theo sách</h2>{}<ol class="steps-list">{}</ol></section>
-        <section><h2>Bài tập về nhà</h2>{}<ol class="steps-list" start="{}">{}</ol>
+      <div class="wrap page path">{}<div class="path-cols"><section><h2>Học theo sách</h2>{}<ol class="cac-buoi">{study_list}</ol></section>
+        <section><h2>Bài tập về nhà</h2>{}<ol class="cac-buoi">{home_list}</ol>
         <p class="free">Muốn xem lại từ? <a href="#/bai/{n}/the">Flashcard</a>, <a href="#/bai/{n}/viet">tập viết</a> hoặc <a href="#/bai/{n}/quiz">quiz nhanh</a>.</p></section></div></div>"##,
         view::tile(tile_of(n)), zh(l.key), l.name, l.book, l.no, l.len, done.count_ones(), all.len(), plan::chip(n), plan::banner(),
-        dates(n, false), &list[..cut], dates(n, true), split + 1, &list[cut..])
+        dates(n, false), dates(n, true))
+}
+/// Trang cần mở trong một buổi, nói bằng lời.
+pub fn page_words(n: usize, r: std::ops::Range<usize>) -> String {
+    let all = steps(n);
+    match r.clone().find_map(|i| course::pages(n, all[i])) {
+        Some((side, a, b)) => format!("{} {}", if side == 's' { "Sách trang" } else { "Sách bài tập trang" }, if a == b { a.to_string() } else { format!("{a} tới {b}") }),
+        None => "Làm trên web và vở".into(),
+    }
 }
 fn dates(n: usize, home: bool) -> String {
     match state::due_dates(n) {
@@ -76,36 +90,47 @@ thread_local! {
     static SHADOW: Cell<bool> = const { Cell::new(false) };
     static LOOP: Cell<bool> = const { Cell::new(false) };
     static AIM: RefCell<Option<Aim>> = const { RefCell::new(None) };
+    /// Dải trang đang mở và phần đang xem của nó.
+    static LEAF: RefCell<(String, usize)> = const { RefCell::new((String::new(), 0)) };
     static AT: Cell<(usize, usize)> = const { Cell::new((0, 0)) };
 }
 
 /// Trải các trang của một bài lên bàn; chưa có sách thì chỉ cách gắn.
-fn spread(book: usize, key: &str, rows: desk::Rows, flags: &str, aim: Aim) -> String {
+fn spread(book: usize, key: &str, rows: desk::Rows, pager: &str, aim: Aim) -> String {
     if !pack::has(book) {
         AIM.take();
-        let (side, a, b) = match &aim { Aim::Page(s, n) | Aim::Track(_, s, n) => (*s, *n, *n), Aim::All => rows[0] };
+        let (side, a, b) = match &aim { Aim::Page(s, n) | Aim::Track(_, s, n) => (*s, *n, rows[0].2) };
         return format!(r##"<div class="no-book"><h2>Chưa gắn sách HSK {book}</h2><p>Chọn file <b>HSK {book}.hskbook</b> trong thư mục <b>HSK web</b> để xem đúng trang và nghe đúng bài. File chỉ nằm trên máy bạn, không gửi lên mạng.</p><label class="btn main">Chọn file sách<input type="file" class="pick-pack" accept=".hskbook" multiple></label><p>Được chủ trang chia sẻ sách? Chỉ cần đăng nhập đúng tài khoản Google của bạn.</p><p>Đang học bằng sách giấy? Mở {} trang {a}{}.</p></div>"##,
             if side == 's' { "sách học" } else { "sách bài tập" }, if b > a { format!(" tới {b}") } else { String::new() });
     }
     AIM.replace(Some(aim));
-    desk::html_of(book, key, rows, flags)
+    desk::html_of(book, key, rows, pager)
 }
-/// Cả bài là một dải: hàng trên sách học, hàng dưới sách bài tập, nhãn bước nằm ngay trên trang của nó.
-fn lesson_spread(n: usize, here: Option<usize>, aim: Aim) -> String {
-    let (l, p) = (book().lesson(n), place(n));
-    let (a, b) = (p.warm.0, p.drill.1);
-    let done = state::done(n);
-    let next = next_step(n, done);
-    let mut used: Vec<(usize, u16)> = vec![];
-    let flags: String = steps(n).iter().enumerate().filter_map(|(i, s)| {
-        let (row, at) = match s { Step::Warm => (0, 0), Step::Words => (0, 0), Step::Text(k) => (0, p.texts[k - 1].0 - a), Step::Drill => (0, p.drill.0 - a), Step::Workbook => (1, 0), _ => return None };
-        let slot = used.iter().filter(|u| **u == (row, at)).count();
-        used.push((row, at));
-        let ok = done & (1 << i) != 0;
-        let open = state::unlocked(n) && (ok || Some(i) == next);
-        Some(desk::flag(row, at, slot, if Some(i) == here { "here" } else if ok { "done" } else if open { "now" } else { "lock" }, open.then(|| format!("#/bai/{n}/buoc/{}", i + 1)), &s.name()))
-    }).collect();
-    spread(l.book, &format!("bai-{n}"), &[('s', a, b), ('b', p.workbook.0, p.workbook.1)], &flags, aim)
+/// Chỉ trải mấy trang của bước này. Dải dài, như sách bài tập, thì chia phần và lật từng phần.
+fn book_side(n: usize, step: Step) -> String {
+    let Some((side, a, b)) = course::pages(n, step) else { return String::new() };
+    let l = book().lesson(n);
+    let parts = course::parts(a, b);
+    let id = format!("{n}-{side}{a}-{b}");
+    let k = LEAF.with_borrow_mut(|x| { if x.0 != id { *x = (id.clone(), 0); } x.1.min(parts.len() - 1) });
+    let (from, to) = parts[k];
+    let pager = if parts.len() < 2 { String::new() } else {
+        format!(r#"<div class="pager"><button class="btn icon" data-act="part" data-arg="-1" aria-label="Phần trước" {}>{}</button><span>Trang {from} tới {to}<small>phần {} trên {}</small></span><button class="btn icon" data-act="part" data-arg="1" aria-label="Phần sau" {}>{}</button></div>"#,
+            if k == 0 { "disabled" } else { "" }, icon("back"), k + 1, parts.len(), if k + 1 == parts.len() { "disabled" } else { "" }, icon("next"))
+    };
+    let track = match step { Step::Words => Some(format!("t{}-2", l.no)), Step::Text(k) => Some(format!("t{}-{}", l.no, 2 * k - 1)), Step::Workbook if k == 0 => Some(format!("w{}-1", l.no)), _ => None };
+    spread(l.book, &format!("{id}-{k}"), &[(side, from, to)], &pager, match track { Some(t) => Aim::Track(t, side, from), None => Aim::Page(side, from) })
+}
+/// Lật sang phần trước hoặc phần sau của dải trang; mảnh việc phải làm giữ nguyên.
+pub fn turn(by: &str) {
+    let route = route::current();
+    let step = match route { Route::Step(n, i) => Some((n, steps(n)[i])), Route::Lesson(n) => next_step(n, state::done(n)).map(|i| (n, steps(n)[i])), _ => None };
+    let Some((n, step)) = step else { return };
+    LEAF.with_borrow_mut(|x| x.1 = x.1.saturating_add_signed(by.parse().unwrap_or(0)));
+    let page = book_side(n, step);
+    html(".book", &page);
+    if let Some(aim) = AIM.take() { desk::mounted(aim); }
+    class("#deck", "hidden", audio().is_none_or(|a| a.paused()));
 }
 /// Có thể bấm nghe thẳng trên trang này không.
 fn on_page(book: usize, side: char, no: u16) -> bool { ink::ready(book, side, no) }
@@ -280,25 +305,18 @@ pub fn step(n: usize, i: usize) -> String {
     }
     if AT.get() != (n, i) { stop(); H.take(); AT.set((n, i)); }
     let s = all[i];
-    let p = place(n);
-    let sheet = |aim| lesson_spread(n, Some(i), aim);
-    let (left, right) = match s {
-        Step::Warm => (sheet(Aim::Page('s', p.warm.0)), warm(n)),
-        Step::Words => (sheet(Aim::Track(format!("t{}-2", l.no), 's', p.texts[0].0)), words(n)),
-        Step::Text(k) => (sheet(Aim::Track(format!("t{}-{}", l.no, 2 * k - 1), 's', p.texts[k - 1].0)), text_step(n, k)),
-        Step::Grammar => (sheet(Aim::Page('s', p.texts[0].1)), grammar(n)),
-        Step::Drill => (sheet(Aim::Page('s', p.drill.0)), drill(n)),
-        Step::Chars => (String::new(), chars(n)),
-        Step::Workbook => (sheet(Aim::Track(format!("w{}-1", l.no), 'b', p.workbook.0)), workbook(n)),
-        Step::Notebook => (String::new(), notebook(n)),
-        Step::Homework => (String::new(), homework_intro(n)),
+    let left = book_side(n, s);
+    let right = match s {
+        Step::Warm => warm(n), Step::Words => words(n), Step::Text(k) => text_step(n, k), Step::Grammar => grammar(n), Step::Drill => drill(n),
+        Step::Chars => chars(n), Step::Workbook => workbook(n), Step::Notebook => notebook(n), Step::Homework => homework_intro(n),
     };
-    let dots: String = (0..all.len()).map(|j| format!(r#"<i class="{}"></i>"#, if j == i { "here" } else if state::done(n) & (1 << j) != 0 { "done" } else { "" })).collect();
+    let (here, all_sessions) = (course::session_of(n, i), course::sessions(n));
+    let dots: String = all_sessions.iter().enumerate().map(|(j, r)| format!(r#"<i class="{}"></i>"#, if j == here { "here" } else if r.clone().all(|i| state::done(n) & (1 << i) != 0) { "done" } else { "" })).collect();
     let finish = match s {
         Step::Homework | Step::Drill => String::new(),
         _ => format!(r#"<div class="finish"><button class="btn main" id="finish" data-act="finish">Xong bước này{}</button><span id="todo"></span></div>"#, icon("next")),
     };
-    shell(&format!("#/bai/{n}"), &s.name(), &format!("HSK {}, bài {}: {}", l.book, l.no, l.name), &format!(r#"<div class="dots" aria-label="Bước {} trên {}">{dots}</div>"#, i + 1, all.len()), &left, &format!("{right}{finish}"))
+    shell(&format!("#/bai/{n}"), &format!("Buổi {}: {}", here + 1, s.name()), &format!("HSK {}, bài {}: {}. {}", l.book, l.no, l.name, course::pages(n, s).map_or(String::new(), |_| page_words(n, i..i + 1))), &format!(r#"<div class="dots" aria-label="Buổi {} trên {}">{dots}</div>"#, here + 1, all_sessions.len()), &left, &format!("{right}{finish}"))
 }
 /// Khung chung của bàn học: thanh mảnh trên cùng, mặt bàn, và mảnh giấy ghi việc phải làm (gập lại được).
 fn shell(back: &str, title: &str, small: &str, extra: &str, left: &str, right: &str) -> String {
@@ -324,7 +342,11 @@ pub fn finish_step() {
 /// Sang bước kế; hết bài thì về trang bài.
 fn advance(n: usize) {
     stop();
-    let hash = match next_step(n, state::done(n)) { Some(i) => format!("#/bai/{n}/buoc/{}", i + 1), None => format!("#/bai/{n}") };
+    let next = next_step(n, state::done(n));
+    // Hết buổi thì về trang bài để nghỉ hoặc sang buổi sau; còn trong buổi thì đi tiếp.
+    let (was, to) = (course::session_of(n, AT.get().1), next.map(|i| course::session_of(n, i)));
+    let hash = match next { Some(i) if to == Some(was) => format!("#/bai/{n}/buoc/{}", i + 1), _ => format!("#/bai/{n}") };
+    if let Some(to) = to.filter(|t| *t != was) { toast(&format!("Xong buổi {}. Nghỉ được rồi, hoặc học tiếp buổi {}.", was + 1, to + 1)); }
     if next_step(n, state::done(n)).is_none() { toast("Xong cả bài! Bức tranh vừa thêm một đoạn màu."); }
     let _ = win().location().set_hash(&hash);
 }
