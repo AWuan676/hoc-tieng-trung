@@ -216,7 +216,7 @@ fn line(text: &str) -> String { format!(" {} ", flat(text).split(|c: char| !c.is
 /// Câu này có thể là một lời sai bảo không. Chỉ khi có thì mới tốn một lượt hỏi AI để dịch ra lệnh.
 pub fn may_be_command(text: &str) -> bool {
     let t = line(text);
-    [" lich ", " lo trinh ", " nhip ", " han ", " deadline ", " doi ", " hoan ", " lui ", " khat ", " nhac ", " gio hoc ", " bao thuc ", " streak ", " chuoi ", " giao bai ", " giao it ", " giao nhieu ", " bot giao ", " it bai ", " nhieu bai ", " nhan it ", " nhan tin ", " nhan nhieu ", " im di ", " im lang ", " dung nhan ", " dung giao ", " dung mang ", " cai dat ", " xoa ", " reset ", " lam lai tu dau ", " hoc lai ", " hoc toi ", " hoc den ", " hoc xong ", " chuyen ", " nhay ", " mo ", " bat ", " tat ", " huy ", " bo bai ", " bo lich ", " hoan tac ", " tra lai ", " nhu cu ", " danh dau ", " da nho ", " quen roi ", " ngay mot bai ", " tuan mot bai ", " cham lai ", " nhanh len ", " gap qua ", " ban qua ", " dat lich ", " qua trang ", " vao trang ", " quyen "].iter().any(|k| t.contains(k))
+    [" lich ", " lo trinh ", " nhip ", " han ", " deadline ", " doi ", " hoan ", " lui ", " khat ", " nhac ", " gio hoc ", " bao thuc ", " streak ", " chuoi ", " giao bai ", " giao it ", " giao nhieu ", " bot giao ", " it bai ", " nhieu bai ", " nhan it ", " nhan tin ", " nhan nhieu ", " im di ", " im lang ", " dung nhan ", " dung giao ", " dung mang ", " cai dat ", " xoa ", " reset ", " lam lai tu dau ", " hoc lai ", " hoc toi ", " hoc den ", " hoc xong ", " chuyen ", " nhay ", " mo ", " bat ", " tat ", " huy ", " bo bai ", " bo cai ", " bo bot ", " dang giao ", " bai giao ", " ngung ", " dung lai ", " thay doi ", " dieu chinh ", " chinh lai ", " tang ", " giam ", " bo lich ", " hoan tac ", " tra lai ", " nhu cu ", " danh dau ", " da nho ", " quen roi ", " ngay mot bai ", " tuan mot bai ", " cham lai ", " nhanh len ", " gap qua ", " ban qua ", " dat lich ", " qua trang ", " vao trang ", " quyen "].iter().any(|k| t.contains(k))
 }
 /// Vài câu quen thuộc hiểu được ngay, để hết lượt AI vẫn sai được.
 pub fn quick(text: &str) -> Vec<Cmd> {
@@ -303,7 +303,7 @@ mod tests {
     #[test]
     fn plain_words() {
         for (s, want) in [("đổi sang 2 ngày một bài, nhắc lúc 9 giờ tối", "nhip 2; gio 21"), ("mỗi ngày một bài đi lão", "nhip 1"), ("nhắc tao lúc 21h", "gio 21"), ("hoàn tác", "hoantac"), ("tắt streak đi", "streak 0"), ("ba ngày một bài", "nhip 3"), ("bật nhạc nền", ""), ("alo", "")] { assert_eq!(encode(&quick(s)), want, "{s}"); }
-        for s in ["dời lịch 2 ngày", "tao học tới bài 5 rồi", "đừng giao bài nữa", "mở bài 3", "xóa hết tiến trình", "tắt nhạc"] { assert!(may_be_command(s), "{s}"); }
+        for s in ["dời lịch 2 ngày", "tao học tới bài 5 rồi", "đừng giao bài nữa", "mở bài 3", "xóa hết tiến trình", "tắt nhạc", "bỏ cái bài đang giao đi, mai tao bận"] { assert!(may_be_command(s), "{s}"); }
         for s in ["alo", "hôm nay mệt quá", "吗 và 呢 khác gì", "tối nay ăn gì"] { assert!(!may_be_command(s), "{s}"); }
         for s in ["ừ", "ok lão", "đồng ý", "đúng rồi", "được"] { assert_eq!(verdict(s), Some(true), "{s}"); }
         for s in ["không", "thôi", "đừng"] { assert_eq!(verdict(s), Some(false), "{s}"); }

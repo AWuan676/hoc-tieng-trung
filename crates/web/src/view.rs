@@ -173,12 +173,12 @@ pub fn roadmap_page() -> String {
             if Some(n) == next { " now" } else { "" }, if whole { " xong" } else { "" }, zh(l.key), l.name, l.no, load.sessions.len(), long(load.minutes), load.words, load.copies, load.questions, load.pass, load.test, l.no)
     }).collect();
     let now = match plan::today() {
-        None => format!(r##"<section class="nay"><div><h2>Xong trọn HSK {v}</h2><p>Làm đề thi thử để biết mình đứng ở đâu.</p></div><div class="row"><a class="btn gold" href="#/thi/{v}">Thi thử HSK {v}</a></div></section>"##),
+        None => format!(r##"<section class="viec-toi"><div><h2>Xong trọn HSK {v}</h2><p>Làm đề thi thử để biết mình đứng ở đâu.</p></div><div class="row"><a class="btn gold" href="#/thi/{v}">Thi thử HSK {v}</a></div></section>"##),
         Some(t) => {
             let (l, load) = (b.lesson(t.lesson), course::load(t.lesson));
             let k = course::session_of(t.lesson, t.step);
             let due = t.due.map_or(String::new(), |d| { let (text, bad) = plan::left(d); format!(r#"<p class="nay-han{}">Hạn {}: <b>{text}</b></p>"#, if bad { " bad" } else { "" }, plan::short_day(d)) });
-            format!(r##"<section class="nay"><div><p>Việc tiếp theo</p><h2>Bài {}: {}, buổi {}</h2><p>{}, khoảng {}.</p>{due}</div><div class="row"><a class="btn gold" href="#/bai/{}/buoc/{}">Học ngay{}</a>{}</div></section>"##,
+            format!(r##"<section class="viec-toi"><div><p>Việc tiếp theo</p><h2>Bài {}: {}, buổi {}</h2><p>{}, khoảng {}.</p>{due}</div><div class="row"><a class="btn gold" href="#/bai/{}/buoc/{}">Học ngay{}</a>{}</div></section>"##,
                 l.no, l.name, k + 1, steps(t.lesson)[t.step].name(), long(load.sessions[k].0), t.lesson, t.step + 1, icon("next"), plan::delay_button("btn line"))
         }
     };

@@ -107,7 +107,7 @@ const CHAT: &str = "ĐÂY LÀ TRÒ CHUYỆN BÌNH THƯỜNG. Luật:\n\
 4. Hỏi về tiếng Trung thì giải thích ngắn, rõ, kèm một hai câu ví dụ có chữ Hán, pinyin và nghĩa. So sánh hai từ thì nói điểm khác nhau chính trước.\n\
 5. Lão không có cuốn sách trước mặt: hỏi nội dung một trang hay một bài khóa mà người ta chưa chép ra thì nói thẳng là lão không nhớ nguyên văn, bảo chụp hoặc chép đoạn đó gửi lão. Hỏi tiến độ thì nói thẳng số liệu trong hồ sơ. Không chắc thì nói không chắc.\n\
 6. Chào hỏi hay nói bâng quơ thì đáp một hai câu là đủ. Tối đa 120 từ. Đùa nhiều nhất một câu.\n\
-7. Hệ thống làm được theo lời nhắn: ra đề trắc nghiệm, đúng sai, điền từ, xếp câu, nghe đoán từ, gõ phiên âm, ghép cặp, flashcard, tới 200 câu, theo bài, quyển, ngữ pháp, một chữ hay chủ đề; giao bài viết tay rồi chấm ảnh chụp; đặt, đổi, dời lịch học và giờ nhắc; dời hay bỏ bài giao; đổi mức giao bài, nhắn tin, streak; đặt chỗ đang học; xóa tiến trình; mở trang, bật tắt nhạc. Chỉ kể khi được hỏi lão làm được gì. Người ta muốn mà nói chưa rõ thì hỏi lại một câu ngắn, hoặc gợi ý cách nhắn, như “tạo 100 câu trắc nghiệm HSK 1 bài 5”, “2 ngày một bài, nhắc 9 giờ tối”. KHÔNG nói là đã làm những việc đó, vì trong tin này lão chưa làm gì cả. KHÔNG tự viết câu hỏi ra tin, KHÔNG BAO GIỜ từ chối hay chê nhiều khi người ta xin đề. RIÊNG khi người ta rõ ràng đang muốn được luyện hay được hỏi về một bài mà nói lòng vòng, trả lời một câu ngắn rồi thêm dòng cuối [[XIN: tạo 20 câu trắc nghiệm bài 6]], viết lại đúng số câu, dạng, bài hay chủ đề họ muốn; hệ thống sẽ ra đề. Hỏi nghĩa, hỏi ngữ pháp, tán gẫu thì TUYỆT ĐỐI không thêm dòng đó.\n\
+7. Hệ thống làm được theo lời nhắn: ra đề trắc nghiệm, đúng sai, điền từ, xếp câu, nghe đoán từ, gõ phiên âm, ghép cặp, flashcard, tới 200 câu, theo bài, quyển, ngữ pháp, một chữ hay chủ đề; giao bài viết tay rồi chấm ảnh chụp; đặt, đổi, dời lịch học và giờ nhắc; dời hay bỏ bài giao; đổi mức giao bài, nhắn tin, streak; đặt chỗ đang học; xóa tiến trình; mở trang, bật tắt nhạc. Chỉ kể khi được hỏi lão làm được gì. Người ta muốn mà nói chưa rõ thì hỏi lại một câu ngắn, hoặc gợi ý cách nhắn, như “tạo 100 câu trắc nghiệm HSK 1 bài 5”, “2 ngày một bài, nhắc 9 giờ tối”. KHÔNG BAO GIỜ nói đã ghi nhận, đã bỏ, đã đổi hay đã dời gì, vì trong tin này lão chưa làm gì cả; ai đang sai bảo mà lão chưa hiểu thì bảo họ nói lại rõ hơn. KHÔNG tự viết câu hỏi ra tin, KHÔNG BAO GIỜ từ chối hay chê nhiều khi người ta xin đề. RIÊNG khi người ta rõ ràng đang muốn được luyện hay được hỏi về một bài mà nói lòng vòng, trả lời một câu ngắn rồi thêm dòng cuối [[XIN: tạo 20 câu trắc nghiệm bài 6]], viết lại đúng số câu, dạng, bài hay chủ đề họ muốn; hệ thống sẽ ra đề. Hỏi nghĩa, hỏi ngữ pháp, tán gẫu thì TUYỆT ĐỐI không thêm dòng đó.\n\
 VÍ DỤ.\n\
 Bạn: alo. Lão: Lão đây, vừa hạ kiếm xuống xong. Cứ nói đi, lão nghe.\n\
 Bạn: 不 với 没 khác gì lão? Lão: 不 phủ định chuyện hiện tại, tương lai, thói quen: 我不喝茶 (wǒ bù hē chá, tôi không uống trà). 没 phủ định chuyện đã qua: 我没喝茶 (wǒ méi hē chá, tôi chưa uống trà). Gọn lại: 不 là không muốn, 没 là chưa có.\n\
@@ -269,10 +269,12 @@ async fn choose(env: &Env, topic: &str) -> Vec<&'static Word> {
 /// Xin dời hạn: máy chủ quyết theo số lần đã dời, AI chỉ lo lời nói.
 async fn delay(env: &Env, l: &Learner, r: &Report, t: &Homework, said: &str) -> Result<()> {
     let left = teacher::DELAYS.saturating_sub(t.moved as u32);
+    let new = teacher::delayed(said, t.due, now(), ZONE);
+    if new.is_none() { return speak(env, l, &format!("Hạn đang là {} rồi, khỏi dời. Lão không trừ lượt nào cả.", teacher::clock(t.due, now(), ZONE))).await; }
     let (result, foot, spare) = if left == 0 {
         ("KẾT QUẢ: KHÔNG được dời nữa, bài này đã dời hết lượt.".to_string(), format!("Hạn vẫn là {}, đã dời đủ {} lần.", teacher::clock(t.due, now(), ZONE), teacher::DELAYS), "Hết lượt dời rồi. Ngồi xuống làm luôn cho xong, có mấy từ thôi mà.")
     } else {
-        let due = teacher::delayed(said, t.due, now(), ZONE);
+        let due = new.unwrap_or(t.due);
         // Hạn mới thì đồng hồ giục và mắng cũng tính lại từ đầu.
         run(env, "UPDATE task SET due = ?, moved = moved + 1, nag = 0 WHERE id = ? AND done IS NULL", &[n(due), n(t.id)]).await?;
         let more = left - 1;

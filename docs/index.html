@@ -9,8 +9,8 @@
 <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/alegreya.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/alegreya-sans.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="app_bg.wasm?v=8fc0903d" as="fetch" type="application/wasm" crossorigin>
-<link rel="stylesheet" href="style.css?v=8fc0903d">
+<link rel="preload" href="app_bg.wasm?v=343e28a8" as="fetch" type="application/wasm" crossorigin>
+<link rel="stylesheet" href="style.css?v=343e28a8">
 </head>
 <body data-mode="home" data-pig="1">
 <div id="thanh-nhac" aria-label="Nhạc đang phát"></div>
@@ -40,8 +40,8 @@
 <p id="toast" role="status"></p>
 <noscript><p class="boot">Trang này cần bật JavaScript để chạy WebAssembly.</p></noscript>
 <script type="module">
-  import init from "./app.js?v=8fc0903d";
-  init({ module_or_path: "app_bg.wasm?v=8fc0903d" }).catch(() => {
+  import init from "./app.js?v=343e28a8";
+  init({ module_or_path: "app_bg.wasm?v=343e28a8" }).catch(() => {
     document.querySelector(".boot").textContent = "Chưa mở được trang. Kiểm tra mạng rồi tải lại; nếu vẫn lỗi, hãy cập nhật trình duyệt.";
   });
 </script>

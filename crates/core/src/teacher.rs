@@ -212,7 +212,8 @@ pub fn asks_for_delay(text: &str) -> bool {
 /// Mỗi bài được dời tối đa chừng này lần.
 pub const DELAYS: u32 = 2;
 /// Hạn mới theo lời xin: “thêm 3 tiếng”, “chiều mai”, “9h tối mai”; không nói rõ thì 21 giờ mai. Không quá hai ngày.
-pub fn delayed(text: &str, due: f64, now: f64, zone: f64) -> f64 {
+/// `None` khi hạn đang có đã bằng hoặc xa hơn chỗ được xin, để khỏi tốn một lượt dời vô ích.
+pub fn delayed(text: &str, due: f64, now: f64, zone: f64) -> Option<f64> {
     let low = text.to_lowercase();
     let flat = crate::exam::flat(&low);
     let mut c: Vec<String> = vec![];
@@ -223,7 +224,7 @@ pub fn delayed(text: &str, due: f64, now: f64, zone: f64) -> f64 {
     let word = |w: &str| ["mot", "hai", "ba", "bon", "nam", "sau"].iter().position(|x| *x == w).map(|i| i + 1);
     let base = due.max(now);
     let most = now + 2.0 * DAY;
-    let settle = |t: f64| { let t = (t.min(most.max(due)) / 300_000.0).floor() * 300_000.0; let day = midnight(t, zone); let h = (t - day) / HOUR; if h > 22.5 { day + 22.5 * HOUR } else if h < 7.0 { day + 9.0 * HOUR } else { t } };
+    let settle = |t: f64| { let t = (t.min(most.max(due)) / 300_000.0).floor() * 300_000.0; let day = midnight(t, zone); let h = (t - day) / HOUR; if h > 23.5 { day + 23.5 * HOUR } else if h < 7.0 { day + 9.0 * HOUR } else { t } };
     let tomorrow = has("mai");
     let (mut at, mut extra) = (None, None);
     for i in 0..c.len() {
@@ -234,15 +235,16 @@ pub fn delayed(text: &str, due: f64, now: f64, zone: f64) -> f64 {
         else if next(i, &["ngay", "hom"]) && !c.get(i + 2).is_some_and(|x| x == "mai") { extra = Some(n as f64 * DAY); }
         else if digits && n < 24 && next(i, &["gio", "h", "g"]) { at = Some(n as f64); }
     }
-    if let Some(x) = extra { return settle(base + x); }
+    if let Some(x) = extra { return Some(settle(base + x)); }
     let evening = has("toi") && (low.contains("tối"));
-    let part = if low.contains("sáng") && !low.contains("buổi sáng nay") { 11.0 } else if has("trua") { 13.0 } else if has("chieu") { 17.0 } else { 21.0 };
+    let part = if flat.contains("het ngay") { 23.5 } else if low.contains("sáng") && !low.contains("buổi sáng nay") { 11.0 } else if has("trua") { 13.0 } else if has("chieu") { 17.0 } else { 21.0 };
     let hour = at.map_or(part, |h| if h < 12.0 && (evening || has("chieu") || (h < 7.0)) { h + 12.0 } else { h });
     let days = if low.contains("ngày kia") || low.contains("mốt") || flat.contains("ngay kia") { 2.0 } else if tomorrow || !(low.contains("tối nay") || flat.contains("hom nay") || flat.contains("toi nay") || at.is_some()) { 1.0 } else { 0.0 };
     let mut t = midnight(now, zone) + days * DAY + hour * HOUR;
-    // Xin mà ra hạn sớm hơn hạn đang có thì thành vô nghĩa; đẩy sang hôm sau.
+    // Nói rõ ngày mà hạn đã ở đó rồi thì thôi; nói chung chung thì đẩy sang hôm sau.
+    if (tomorrow || days > 1.0) && t < due + 0.4 * HOUR && due > now { return None; }
     while t < base + 0.5 * HOUR { t += DAY; }
-    settle(t)
+    Some(settle(t))
 }
 /// Có hỏi tới việc học của mình không, để đưa hồ sơ cho AI.
 pub fn asks_about_study(text: &str) -> bool {
@@ -450,10 +452,14 @@ mod tests {
         for t in ["sáng mai ăn gì", "mai trời mưa không", "đổi bài khác đi", "em hoàn thành rồi", "cho em bài tập", "alo", "đừng dời hạn nha", "ngày mai nói tiếng Trung thế nào"] { assert!(!asks_for_delay(t), "{t}"); }
         let day = midnight(1.8e12, ZONE);
         let (now, due) = (day + 19.0 * HOUR, day + 22.0 * HOUR);
-        let at = |s: &str| clock(delayed(s, due, now, ZONE), now, ZONE);
+        let at = |s: &str| clock(delayed(s, due, now, ZONE).unwrap(), now, ZONE);
         for (s, want) in [("dời hạn đi lão", "21:00 ngày mai"), ("cho xin sang ngày mai đi hnay tôi bận", "21:00 ngày mai"), ("khất tới sáng mai", "11:00 ngày mai"), ("lùi tới 9h tối mai", "21:00 ngày mai"), ("chiều mai em nộp", "17:00 ngày mai"), ("dời tới ngày kia", "19:00 2 ngày nữa"), ("dời 5 ngày", "19:00 2 ngày nữa"), ("dời thêm 1 ngày", "22:00 ngày mai"), ("dời tới tối nay", "21:00 ngày mai"), ("mai 10h em nộp", "10:00 ngày mai")] { assert_eq!(at(s), want, "{s}"); }
-        assert_eq!(clock(delayed("thêm 2 tiếng", day + 12.0 * HOUR, now, ZONE), now, ZONE), "21:00 hôm nay");
-        assert_eq!(clock(delayed("thêm 3 tiếng nữa", due, now, ZONE), now, ZONE), "9:00 ngày mai");
+        assert_eq!(clock(delayed("thêm 2 tiếng", day + 12.0 * HOUR, now, ZONE).unwrap(), now, ZONE), "21:00 hôm nay");
+        // Hạn đã là 21 giờ mai mà xin “sang ngày mai” thì không trừ lượt; xin tới hết ngày mai thì có dời thật.
+        let later = day + 45.0 * HOUR;
+        assert_eq!(delayed("gia hạn cho sang ngày mai đc kh", later, now, ZONE), None);
+        assert_eq!(clock(delayed("xin dời dl sang hết ngày mai nha", later, now, ZONE).unwrap(), now, ZONE), "23:30 ngày mai");
+        assert_eq!(clock(delayed("thêm 3 tiếng nữa", due, now, ZONE).unwrap(), now, ZONE), "9:00 ngày mai");
     }
 
     #[test]
