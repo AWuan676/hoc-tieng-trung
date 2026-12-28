@@ -173,7 +173,10 @@ impl Plan {
 }
 
 #[derive(Clone, Copy, PartialEq, Debug)]
-pub enum Kind { HearWord, HearSentence, Meaning, Blank, Order, Reply }
+pub enum Kind {
+    HearWord, HearSentence, Meaning, Blank, Order, Reply,
+    /** Chữ hay câu tiếng Trung, chọn nghĩa. */ Gloss, /** Chọn phiên âm. */ Sound, /** Hai dòng: chữ, rồi lời khẳng định để phán đúng sai. */ TrueFalse, /** Chọn điểm ngữ pháp. */ Point, /** Đọc hội thoại, dòng cuối là câu hỏi. */ Read,
+}
 
 /// Một câu hỏi: `prompt` để đọc, `sound` để nghe, `answer` là vị trí đúng trong `options`.
 pub struct Task { pub kind: Kind, pub prompt: String, pub note: String, pub sound: Option<(char, String)>, pub options: Vec<String>, pub answer: usize, /** Từ mà câu này kiểm tra. */ pub word: &'static str }
@@ -193,7 +196,8 @@ fn options(right: &str, pool: &mut Vec<&str>, n: usize, rand: &mut impl FnMut() 
 }
 
 fn hear_word(w: &'static Word, all: &[&Word], r: &mut impl FnMut() -> f64) -> Task {
-    let mut pool: Vec<&str> = all.iter().map(|x| x.vi).collect();
+    // Từ cùng âm (他, 她, 它) mà đứng chung thì nghe không phân biệt được.
+    let mut pool: Vec<&str> = all.iter().filter(|x| x.py != w.py).map(|x| x.vi).collect();
     let (options, answer) = options(w.vi, &mut pool, 3, r);
     Task { kind: Kind::HearWord, prompt: String::new(), note: format!("{} ({})", w.zh, w.py), sound: Some(('A', w.zh.into())), options, answer, word: w.zh }
 }

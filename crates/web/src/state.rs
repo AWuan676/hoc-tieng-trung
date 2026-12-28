@@ -92,6 +92,8 @@ pub fn complete(n: usize) -> bool {
 pub fn unlocked(n: usize) -> bool {
     *book().volume(book().lesson(n).book).start() == n || complete(n - 1)
 }
+/// Tên gọi bài đang học, để soạn sẵn câu xin đề: “HSK 1 bài 5”.
+pub fn here_name() -> String { next_lesson().map_or(format!("HSK {}", volume()), |n| { let l = book().lesson(n); format!("HSK {} bài {}", l.book, l.no) }) }
 /// Quyển đang học.
 pub fn volume() -> usize {
     load("hoc:book").and_then(|b| b.parse().ok()).filter(|b| (1..=3).contains(b)).unwrap_or(1)

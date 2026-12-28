@@ -7,7 +7,7 @@ use web_sys::PointerEvent;
 type W = &'static Word;
 
 #[derive(Default)]
-struct Deck { queue: Vec<W>, all: Vec<W>, lesson: Option<usize>, size: usize, back: bool, busy: bool }
+struct Deck { queue: Vec<W>, all: Vec<W>, lesson: Option<usize>, /** Bộ thẻ do lão ra. */ given: bool, size: usize, back: bool, busy: bool }
 #[derive(Default)]
 struct Exam { words: Vec<W>, at: usize, wrong: Vec<W>, lesson: usize, answered: bool }
 
@@ -36,18 +36,27 @@ pub fn cards(lesson: Option<usize>) {
     };
     let queue = state::progress(|p| all.iter().copied().filter(|w| p.due(w.zh, t) || (lesson.is_some() && !p.0.contains_key(w.zh))).collect());
     html("#app", &frame_html(lesson, ""));
-    deal(queue, all, lesson);
+    deal(queue, all, lesson, false);
 }
-fn deal(mut queue: Vec<W>, all: Vec<W>, lesson: Option<usize>) {
+/// Bộ thẻ lão ra theo lời xin: đủ mọi thẻ, không lọc theo lịch ôn.
+pub fn pack_of(all: Vec<W>) {
+    html("#app", &frame_html(None, ""));
+    home_is("#/lao-ga-kho");
+    deal(all.clone(), all, None, true);
+}
+/// Nút thoát trên thanh đầu dẫn về đâu.
+pub fn home_is(to: &str) { if let Some(a) = q(".focus .bar a") { let _ = a.set_attribute("href", to); let _ = a.remove_attribute("data-act"); let _ = a.remove_attribute("role"); } }
+fn on_cards() -> bool { matches!(route::current(), Route::Cards(_) | Route::Exam(_)) && q("#card").is_some() }
+fn deal(mut queue: Vec<W>, all: Vec<W>, lesson: Option<usize>, given: bool) {
     shuffle(&mut queue, js_sys::Math::random);
-    D.with_borrow_mut(|d| *d = Deck { size: queue.len(), queue, all, lesson, back: false, busy: false });
+    D.with_borrow_mut(|d| *d = Deck { size: queue.len(), queue, all, lesson, given, back: false, busy: false });
     card();
 }
 fn card() {
     let (w, left, size, lesson, any) = D.with_borrow_mut(|d| { d.back = false; d.busy = false; (d.queue.first().copied(), d.queue.len(), d.size, d.lesson, !d.all.is_empty()) });
     meter(size - left, size);
     let Some(w) = w else {
-        let next = match lesson { Some(n) => format!(r##"<a class="btn gold" href="#/bai/{n}">Về bài học{}</a>"##, icon("next")), None => r##"<a class="btn gold" href="#/">Về lộ trình</a>"##.into() };
+        let next = if D.with_borrow(|d| d.given) { format!(r##"<a class="btn gold" href="#/lao-ga-kho">Về chỗ Lão Gà Khô{}</a>"##, icon("next")) } else { match lesson { Some(n) => format!(r##"<a class="btn gold" href="#/bai/{n}">Về bài học{}</a>"##, icon("next")), None => r##"<a class="btn gold" href="#/">Về lộ trình</a>"##.into() } };
         return html("#stage", &format!(r##"<div class="end"><h1>{}</h1><p>{}</p><div class="row">{next}<a class="btn line" href="#/">Xem tranh</a>{}</div></div>"##,
             if any { "Xong lượt này" } else { "Chưa có từ nào cần ôn" },
             if any { "Từ đã nhớ sẽ quay lại sau 1, 3, 7, 14 rồi 30 ngày." } else { "Học một bài trước, từ đến hạn sẽ xuất hiện ở đây." },
@@ -67,13 +76,13 @@ fn big(w: &Word) -> String {
     format!(r#"<div class="big n{}">{}</div>"#, w.zh.chars().count(), zh(w.zh))
 }
 pub fn flip() {
-    if !matches!(route::current(), Route::Cards(_)) || q("#card").is_none() { return; }
+    if !on_cards() { return; }
     let back = D.with_borrow_mut(|d| { if !d.busy { d.back = !d.back; } d.back });
     class(".focus", "is-back", back);
     focus(if back { "#yes" } else { "#flip" });
 }
 pub fn answer(ok: bool) {
-    if !matches!(route::current(), Route::Cards(_)) { return; }
+    if !on_cards() { return; }
     let w = D.with_borrow_mut(|d| {
         if d.busy || !d.back || d.queue.is_empty() { return None; }
         d.busy = true;
@@ -85,11 +94,11 @@ pub fn answer(ok: bool) {
     state::mark(w.zh, ok);
     crate::sound::fx(if ok { "dung" } else { "lat" });
     class("#card", if ok { "gone-right" } else { "gone-left" }, true);
-    after(if calm() { 0 } else { 260 }, || if matches!(route::current(), Route::Cards(_)) && q("#card").is_some() { class(".focus", "is-back", false); card(); });
+    after(if calm() { 0 } else { 260 }, || if on_cards() { class(".focus", "is-back", false); card(); });
 }
 pub fn redeal() {
-    let (all, lesson) = D.with_borrow(|d| (d.all.clone(), d.lesson));
-    deal(all.clone(), all, lesson);
+    let (all, lesson, given) = D.with_borrow(|d| (d.all.clone(), d.lesson, d.given));
+    deal(all.clone(), all, lesson, given);
 }
 pub fn down(e: &PointerEvent) {
     if e.button() == 0 { SWIPE.set(Some((e.client_x() as f64, 0.0))); }
@@ -182,6 +191,7 @@ pub fn requiz() {
     if let Route::Quiz(n) = route::current() { quiz(n); }
 }
 pub fn key(k: &str) -> bool {
+    if matches!(route::current(), Route::Exam(_)) { if !on_cards() { return false; } match k { "ArrowLeft" => answer(false), "ArrowRight" => answer(true), " " | "ArrowUp" | "ArrowDown" => flip(), _ => return false } return true; }
     match (route::current(), k) {
         (Route::Cards(_), "ArrowLeft") => answer(false),
         (Route::Cards(_), "ArrowRight") => answer(true),

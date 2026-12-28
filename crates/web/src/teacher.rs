@@ -1,6 +1,6 @@
 //! Lão Gà Khô: khung chat nhỏ ở góc màn hình, phòng chat toàn trang, và nối Zalo. Phần suy nghĩ nằm ở máy chủ `crates/teacher`.
 use crate::{cloud, dom::*, learn, pack, route::{self, Route}, sage, state, view::{self, icon, mixed}};
-use hoc_core::{habit::{Fire, Settings}, words::{Word, book}};
+use hoc_core::{exam, habit::{Fire, Settings}, words::{Word, book}};
 use std::cell::{Cell, RefCell};
 use wasm_bindgen::JsCast;
 use wasm_bindgen_futures::spawn_local;
@@ -91,14 +91,30 @@ pub fn forget() { ROOM.take(); BASE.take(); badge(); if OPEN.get() { toggle(); }
 fn words(list: &str) -> Vec<&'static Word> { list.split(' ').filter_map(|w| book().find(w)).collect() }
 /// Đường dẫn làm bài chỉ cần cho Zalo; trên web đã có nút ngay bên cạnh.
 fn plain(text: &str) -> String {
+    let text = exam::split(text).0;
+    let text = text.as_str();
     let cut = text.find("https://").filter(|_| text.contains("#/lao-ga-kho")).map_or(text, |i| text[..i].trim_end_matches("Làm bài: ").trim_end_matches(" Làm ở "));
     cut.replace("**", "").trim().to_string()
 }
 fn bubble(text: &str) -> String { mixed(&escape(&plain(text))).replace('\n', "<br>") }
+/// Đề gắn trong tin của lão hiện thành thẻ bấm vào là làm.
+fn sheet(text: &str) -> String {
+    let Some(e) = exam::split(text).1 else { return String::new() };
+    format!(r##"<a class="the-de" href="#/de/{}"><b>{}</b><span>{}</span><i>{}{}</i></a>"##, encode(&e.encode()), e.title(), mixed(&e.about()), learn::exam_state(&e), icon("next"))
+}
+/// Câu xin soạn sẵn: điền vào ô nhắn để sửa số câu, số bài rồi gửi.
+pub fn suggest(text: &str) {
+    if let Some(e) = q("#ask-sifu") { let _ = js_sys::Reflect::set(&e, &"value".into(), &text.into()); }
+    focus("#ask-sifu");
+}
+fn hints() -> String {
+    let place = state::here_name();
+    [("Trắc nghiệm", format!("Tạo 100 câu trắc nghiệm {place}")), ("Đúng sai", format!("Tạo 50 câu đúng sai {place}")), ("Flashcard", format!("Tạo flashcard {place}")), ("Ngữ pháp", format!("Tạo 30 câu trắc nghiệm ngữ pháp {place}")), ("Từ hay sai", "Tạo 20 câu đủ dạng từ tôi hay sai".into()), ("Theo chủ đề", "Tạo 30 câu trắc nghiệm về đồ ăn".into()), ("Dời hạn", "Dời hạn bài tới tối mai".into())].iter().map(|(n, t)| format!(r#"<button data-act="goi" data-arg="{t}">{n}</button>"#)).collect()
+}
 fn stamp(t: f64) -> String { let d = js_sys::Date::new(&t.into()); format!("{:02}:{:02}, {}/{}", d.get_hours(), d.get_minutes(), d.get_date(), d.get_month() + 1) }
 
 fn thread(r: &Room) -> String {
-    let mut out: String = r.msgs.iter().map(|m| format!(r#"<li class="{}"><p>{}</p><small>{}</small></li>"#, if m.mine { "me" } else { "sifu" }, bubble(&m.text), stamp(m.t))).collect();
+    let mut out: String = r.msgs.iter().map(|m| format!(r#"<li class="{}"><p>{}</p>{}<small>{}</small></li>"#, if m.mine { "me" } else { "sifu" }, bubble(&m.text), if m.mine { String::new() } else { sheet(&m.text) }, stamp(m.t))).collect();
     if let Some(s) = SAYING.with_borrow(|s| s.clone()) { out += &format!(r#"<li class="me"><p>{}</p></li><li class="sifu thinking"><p>Lão đang nghĩ<i></i><i></i><i></i></p></li>"#, bubble(&s)); }
     out
 }
@@ -122,8 +138,8 @@ pub fn is_open() -> bool { live() }
 fn inside(ends: &str) -> String {
     format!(r##"<header><span class="mat">{}</span><div><b>Lão Gà Khô</b><small id="khung-tinh"></small></div><button class="btn khung-lua" id="khung-lua" data-act="lao-tune"></button><button class="btn icon" id="khung-cai" data-act="lao-tune" aria-pressed="false" aria-label="Cài đặt của lão">{}</button>{ends}</header>
             <div id="khung-bai"></div><ol class="thread" id="thread" tabindex="0" aria-live="polite"></ol>
-            <div class="compose"><textarea id="ask-sifu" rows="1" maxlength="1500" placeholder="Nhắn cho lão" aria-label="Nhắn cho Lão Gà Khô"></textarea><button class="btn icon mic" data-act="dictate" data-arg="vi" aria-pressed="false" aria-label="Nói tiếng Việt">{}<i>Việt</i></button><button class="btn icon mic" data-act="dictate" data-arg="zh" aria-pressed="false" aria-label="Nói tiếng Trung">{}<i lang="zh-CN">中</i></button><button class="btn main icon" data-act="tell" aria-label="Gửi">{}</button></div>
-            <div id="khung-dat"></div>"##, sage::portrait(), icon("gear"), icon("mic"), icon("mic"), icon("send"))
+            <div class="goi" aria-label="Câu xin soạn sẵn">{}</div><div class="compose"><textarea id="ask-sifu" rows="1" maxlength="1500" placeholder="Nhắn cho lão" aria-label="Nhắn cho Lão Gà Khô"></textarea><button class="btn icon mic" data-act="dictate" data-arg="vi" aria-pressed="false" aria-label="Nói tiếng Việt">{}<i>Việt</i></button><button class="btn icon mic" data-act="dictate" data-arg="zh" aria-pressed="false" aria-label="Nói tiếng Trung">{}<i lang="zh-CN">中</i></button><button class="btn main icon" data-act="tell" aria-label="Gửi">{}</button></div>
+            <div id="khung-dat"></div>"##, sage::portrait(), icon("gear"), hints(), icon("mic"), icon("mic"), icon("send"))
 }
 pub fn toggle() {
     if full() { return focus("#ask-sifu"); }

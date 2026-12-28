@@ -170,6 +170,8 @@ fn act(name: &str, arg: &str) {
         "onward" => learn::next(),
         "advance" => learn::go_on(),
         "leave" => learn::leave(),
+        "exam-again" => learn::exam_again(arg),
+        "goi" => teacher::suggest(arg),
         "upload" => pack::upload(),
         "tell" => teacher::tell(),
         "hanzii" => hanzii::open(arg),

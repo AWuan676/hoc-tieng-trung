@@ -30,7 +30,7 @@ pub struct Streak { pub count: u32, pub last: i64, pub best: u32, pub days: u32 
 pub enum Fire { /** Chưa có, hoặc đã đứt. */ Out, /** Hôm nay chưa học, còn giữ được. */ Fading(u32), /** Hôm nay đã học. */ Lit(u32) }
 pub fn day(t: f64, zone: f64) -> i64 { ((t + zone) / DAY).floor() as i64 }
 /// Những việc được tính là có học; đặt lịch, đổi cài đặt hay xóa tiến trình thì không.
-pub fn is_study(key: &str) -> bool { ["@s", "@h", "@v", "@w", "@c", "@g", "@m", "@k"].iter().any(|x| key.strip_prefix(x).is_some_and(|r| r.starts_with(|c: char| c.is_ascii_digit()))) }
+pub fn is_study(key: &str) -> bool { ["@s", "@h", "@v", "@w", "@c", "@g", "@m", "@k", "@q"].iter().any(|x| key.strip_prefix(x).is_some_and(|r| r.starts_with(|c: char| c.is_ascii_digit()))) }
 impl Streak {
     pub fn of(p: &Progress) -> Option<Streak> { Streak::decode(p.note(STREAK)?) }
     fn decode(s: &str) -> Option<Streak> {

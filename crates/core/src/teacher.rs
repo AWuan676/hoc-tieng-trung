@@ -57,7 +57,7 @@ pub fn report(p: &Progress, now: f64, zone: f64) -> Report {
     let day = midnight(now, zone);
     let late = due.filter(|d| *d < now).map_or(0, |d| ((day - midnight(d, zone)) / DAY).round() as i64).max(0);
     // Bản nháp như lịch hay lần xin dời không phải là học.
-    let stamps: Vec<f64> = p.0.values().map(|r| r.t).chain(p.1.iter().filter(|(k, _)| ["@s", "@h", "@v", "@w", "@c", "@g", "@m"].iter().any(|x| k.strip_prefix(x).is_some_and(|r| r.starts_with(|c: char| c.is_ascii_digit())))).map(|(_, n)| n.t)).collect();
+    let stamps: Vec<f64> = p.0.values().map(|r| r.t).chain(p.1.iter().filter(|(k, _)| ["@s", "@h", "@v", "@w", "@c", "@g", "@m", "@q"].iter().any(|x| k.strip_prefix(x).is_some_and(|r| r.starts_with(|c: char| c.is_ascii_digit())))).map(|(_, n)| n.t)).collect();
     let last = stamps.iter().copied().fold(0.0, f64::max);
     let mut weak: Vec<&Word> = mistakes(p).iter().map(|m| m.0).collect();
     let mut low: Vec<&Word> = b.words.iter().filter(|w| p.0.get(w.zh).is_some_and(|r| r.level == 0)).collect();
@@ -190,6 +190,53 @@ pub fn asks_for_task(text: &str) -> bool {
     let numbered = t.split(" bài ").skip(1).any(|x| x.starts_with(|c: char| c.is_ascii_digit()) || ["khóa", "hát", "học"].iter().any(|k| x.starts_with(k)));
     [" giao bài ", " giao thêm bài ", " ra bài ", " ra đề ", " xin bài ", " xin thêm bài ", " thêm bài tập ", " làm bài tập đi "].iter().any(|k| t.contains(k)) || t.contains(" giao em bài ") || t.contains(" giao cho em bài ") || give("bài tập ") || (give("bài ") && !numbered)
 }
+/// Có đang xin dời hạn bài giao không.
+pub fn asks_for_delay(text: &str) -> bool {
+    let low = text.to_lowercase();
+    let line = |s: &str| format!(" {} ", s.split(|c: char| !c.is_alphanumeric()).filter(|w| !w.is_empty()).collect::<Vec<_>>().join(" "));
+    let (real, t) = (line(&low), line(&crate::exam::flat(&low)));
+    if [" đừng dời ", " khỏi dời ", " không cần dời ", " đừng lùi "].iter().any(|k| real.contains(k)) { return false; }
+    if [" dời ", " hoãn ", " lùi ", " khất "].iter().any(|k| real.contains(k)) { return true; }
+    if [" doi han ", " lui han ", " gia han ", " doi deadline ", " doi lich nop ", " lui deadline ", " keo dai han ", " them gio ", " them thoi gian ", " khat bai ", " khat han ", " nop muon ", " nop tre ", " nop sau ", " lam sau ", " de mai ", " de toi mai "].iter().any(|k| t.contains(k)) { return true; }
+    // “mai em làm”, “mai nộp được không”, “cho sang ngày mai”.
+    let who = ["", "em ", "toi ", "minh ", "tao ", "t ", "to ", "con "];
+    ["lam", "nop", "tra bai"].iter().any(|v| who.iter().any(|w| t.contains(&format!(" mai {w}{v} ")))) || real.contains(" sang mai ") || real.contains(" sang ngày mai ") || t.contains(" sang ngay mai ") || t.contains(" qua ngay mai ")
+}
+/// Mỗi bài được dời tối đa chừng này lần.
+pub const DELAYS: u32 = 2;
+/// Hạn mới theo lời xin: “thêm 3 tiếng”, “chiều mai”, “9h tối mai”; không nói rõ thì 21 giờ mai. Không quá hai ngày.
+pub fn delayed(text: &str, due: f64, now: f64, zone: f64) -> f64 {
+    let low = text.to_lowercase();
+    let flat = crate::exam::flat(&low);
+    let mut c: Vec<String> = vec![];
+    let mut kind = 0;
+    for ch in flat.chars() { let k = if ch.is_ascii_digit() { 1 } else if ch.is_alphabetic() { 2 } else { 0 }; if k == 0 { kind = 0; continue; } if k == kind { if let Some(l) = c.last_mut() { l.push(ch); } } else { c.push(ch.to_string()); } kind = k; }
+    let has = |w: &str| c.iter().any(|x| x == w);
+    let next = |i: usize, list: &[&str]| c.get(i + 1).is_some_and(|x| list.contains(&x.as_str()));
+    let word = |w: &str| ["mot", "hai", "ba", "bon", "nam", "sau"].iter().position(|x| *x == w).map(|i| i + 1);
+    let base = due.max(now);
+    let most = now + 2.0 * DAY;
+    let settle = |t: f64| { let t = (t.min(most.max(due)) / 300_000.0).floor() * 300_000.0; let day = midnight(t, zone); let h = (t - day) / HOUR; if h > 22.5 { day + 22.5 * HOUR } else if h < 7.0 { day + 9.0 * HOUR } else { t } };
+    let tomorrow = has("mai");
+    let (mut at, mut extra) = (None, None);
+    for i in 0..c.len() {
+        let Some(n) = c[i].parse::<usize>().ok().or_else(|| word(&c[i])).filter(|n| *n > 0 && *n < 60) else { continue };
+        let digits = c[i].starts_with(|x: char| x.is_ascii_digit());
+        if next(i, &["tieng"]) || (next(i, &["gio", "h"]) && !tomorrow && (has("them") || has("nua"))) { extra = Some(n as f64 * HOUR); }
+        else if next(i, &["phut"]) { extra = Some(n as f64 * 60_000.0); }
+        else if next(i, &["ngay", "hom"]) && !c.get(i + 2).is_some_and(|x| x == "mai") { extra = Some(n as f64 * DAY); }
+        else if digits && n < 24 && next(i, &["gio", "h", "g"]) { at = Some(n as f64); }
+    }
+    if let Some(x) = extra { return settle(base + x); }
+    let evening = has("toi") && (low.contains("tối"));
+    let part = if low.contains("sáng") && !low.contains("buổi sáng nay") { 11.0 } else if has("trua") { 13.0 } else if has("chieu") { 17.0 } else { 21.0 };
+    let hour = at.map_or(part, |h| if h < 12.0 && (evening || has("chieu") || (h < 7.0)) { h + 12.0 } else { h });
+    let days = if low.contains("ngày kia") || low.contains("mốt") || flat.contains("ngay kia") { 2.0 } else if tomorrow || !(low.contains("tối nay") || flat.contains("hom nay") || flat.contains("toi nay") || at.is_some()) { 1.0 } else { 0.0 };
+    let mut t = midnight(now, zone) + days * DAY + hour * HOUR;
+    // Xin mà ra hạn sớm hơn hạn đang có thì thành vô nghĩa; đẩy sang hôm sau.
+    while t < base + 0.5 * HOUR { t += DAY; }
+    settle(t)
+}
 /// Có hỏi tới việc học của mình không, để đưa hồ sơ cho AI.
 pub fn asks_about_study(text: &str) -> bool {
     let t = text.to_lowercase();
@@ -247,6 +294,12 @@ pub fn orders(text: &str) -> (String, Vec<&'static Word>) {
     let mut words: Vec<&Word> = vec![];
     for w in order.unwrap_or_default().split([',', '，', '、', ';', ' ']).filter_map(|x| book().find(x.trim())) { if words.len() < 12 && !words.iter().any(|x| x.zh == w.zh) { words.push(w); } }
     (rest, words)
+}
+/// Từ mà AI chọn theo chủ đề: `[[TU: 词, 词]]`.
+pub fn topic_words(text: &str) -> Vec<&'static Word> {
+    let mut words: Vec<&Word> = vec![];
+    for w in tag(text, "TU").1.unwrap_or_default().split([',', '，', '、', ';', ' ']).filter_map(|x| book().find(x.trim())) { if words.len() < 60 && !words.iter().any(|x| x.zh == w.zh) { words.push(w); } }
+    words
 }
 /// Tách hạn làm mà AI viết: `[[HAN: 6]]`, tính bằng giờ.
 pub fn hours(text: &str) -> (String, Option<f64>) { let (rest, h) = tag(text, "HAN"); (rest, h.and_then(|h| h.split_whitespace().next()?.parse().ok()).filter(|h: &f64| h.is_finite())) }
@@ -354,6 +407,18 @@ mod tests {
         for t in ["Cho em bài tập", "Lão ơi cho em bài ngắn thôi", "hôm nay em lười quá, cho em bài ngắn thôi", "giao bài đi lão", "cho tao thêm bài tập", "Em muốn xin thêm bài", "ra đề cho em làm", "cho mình vài bài tập nhé!", "cho em một bài đi"] { assert!(asks_for_task(t), "{t}"); }
         for t in ["吗 và 呢 khác gì", "bài này khó quá", "xin lỗi lão, bài hôm qua em quên", "đừng giao bài nữa", "bài 3 nói về gì", "cho em hỏi bài 3", "cho em bài 3 với", "cho em bài hát tiếng Trung", "sao lão cứ giao bài hoài", "em không muốn giao bài", "alo", "tối nay ăn gì", "em làm xong bài rồi", "giải thích bài khóa 2", "em khỏi cần giao bài", "lão đã giao bài gì"] { assert!(!asks_for_task(t), "{t}"); }
         assert!(asks_about_study("em học tới đâu rồi") && asks_about_study("lão đã giao bài tập gì") && !asks_about_study("hôm nay mệt quá"));
+    }
+
+    #[test]
+    fn delays() {
+        for t in ["xin cho lùi hạn dc kh lão", "cho xin sang ngày mai đi hnay tôi bận", "dời hạn đi lão", "doi han giup em", "mai em làm nha", "cho em thêm 3 tiếng, xin gia hạn", "khất tới tối mai", "nộp trễ chút được không", "hoãn bài tập được không lão"] { assert!(asks_for_delay(t), "{t}"); }
+        for t in ["sáng mai ăn gì", "mai trời mưa không", "đổi bài khác đi", "em hoàn thành rồi", "cho em bài tập", "alo", "đừng dời hạn nha", "ngày mai nói tiếng Trung thế nào"] { assert!(!asks_for_delay(t), "{t}"); }
+        let day = midnight(1.8e12, ZONE);
+        let (now, due) = (day + 19.0 * HOUR, day + 22.0 * HOUR);
+        let at = |s: &str| clock(delayed(s, due, now, ZONE), now, ZONE);
+        for (s, want) in [("dời hạn đi lão", "21:00 ngày mai"), ("cho xin sang ngày mai đi hnay tôi bận", "21:00 ngày mai"), ("khất tới sáng mai", "11:00 ngày mai"), ("lùi tới 9h tối mai", "21:00 ngày mai"), ("chiều mai em nộp", "17:00 ngày mai"), ("dời tới ngày kia", "19:00 2 ngày nữa"), ("dời 5 ngày", "19:00 2 ngày nữa"), ("dời thêm 1 ngày", "22:00 ngày mai"), ("dời tới tối nay", "21:00 ngày mai"), ("mai 10h em nộp", "10:00 ngày mai")] { assert_eq!(at(s), want, "{s}"); }
+        assert_eq!(clock(delayed("thêm 2 tiếng", day + 12.0 * HOUR, now, ZONE), now, ZONE), "21:00 hôm nay");
+        assert_eq!(clock(delayed("thêm 3 tiếng nữa", due, now, ZONE), now, ZONE), "9:00 ngày mai");
     }
 
     #[test]

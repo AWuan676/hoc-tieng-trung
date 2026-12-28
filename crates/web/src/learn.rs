@@ -1,6 +1,6 @@
 //! Học một bài theo đúng trình tự trong sách, rồi làm sách bài tập và bài chấm điểm.
-use crate::{desk::{self, Aim}, dom::*, hear, ink, pack, sound, plan, route::{self, Route}, state, study, view::{self, cells, icon, tile_of, zh}};
-use hoc_core::{course::{self, Kind, Step, Task, characters, homework, next_step, place, practice, share, sheet, steps, units, voice}, words::{Word, book}};
+use crate::{desk::{self, Aim}, dom::*, hear, ink, pack, sound, plan, route::{self, Route}, state, study, view::{self, cells, icon, mixed, tile_of, zh}};
+use hoc_core::{exam::Exam, course::{self, Kind, Step, Task, characters, homework, next_step, place, practice, share, sheet, steps, units, voice}, words::{Word, book}};
 use js_sys::Math::random;
 use std::cell::{Cell, RefCell};
 use wasm_bindgen::JsCast;
@@ -583,7 +583,7 @@ pub fn mock(v: usize) -> String {
 
 // ---------- Bài luyện và bài chấm điểm ----------
 #[derive(Default)]
-struct Run { task: Option<String>, lesson: usize, graded: bool, tasks: Vec<Task>, at: usize, wrong: Vec<usize>, picked: Vec<usize>, shown: Vec<usize>, answered: bool }
+struct Run { exam: Option<Exam>, /** Đang làm lại riêng những câu sai. */ retry: bool, task: Option<String>, lesson: usize, graded: bool, tasks: Vec<Task>, at: usize, wrong: Vec<usize>, picked: Vec<usize>, shown: Vec<usize>, answered: bool }
 thread_local!(static R: RefCell<Run> = RefCell::default());
 
 fn drill(n: usize) -> String {
@@ -630,19 +630,22 @@ fn ask() {
     if over { return result(); }
     let (page, sound) = R.with_borrow(|r| {
         let t = &r.tasks[r.at];
-        let (lead, han) = match t.kind { Kind::HearWord => ("Nghe từ, chọn nghĩa đúng", false), Kind::HearSentence => ("Nghe câu, chọn nghĩa đúng", false), Kind::Meaning => ("Chọn chữ Hán đúng", true), Kind::Blank => ("Điền từ vào chỗ trống", true), Kind::Order => ("Xếp thành câu đúng", true), Kind::Reply => ("Chọn câu đáp phù hợp", true) };
+        let (lead, han) = match t.kind { Kind::HearWord => ("Nghe từ, chọn nghĩa đúng", false), Kind::HearSentence => ("Nghe câu, chọn nghĩa đúng", false), Kind::Meaning => ("Chọn chữ Hán đúng", true), Kind::Blank => ("Điền từ vào chỗ trống", true), Kind::Order => ("Xếp thành câu đúng", true), Kind::Reply => ("Chọn câu đáp phù hợp", true), Kind::Gloss => ("Chọn nghĩa đúng", false), Kind::Sound => ("Chọn cách đọc đúng", false), Kind::TrueFalse => ("Đúng hay sai?", false), Kind::Point => ("Đây là điểm ngữ pháp nào?", false), Kind::Read => ("Đọc rồi trả lời", true) };
         let head = match t.kind {
             Kind::HearWord | Kind::HearSentence => format!(r#"<button class="listen" data-act="again" aria-label="Nghe lại">{}</button>"#, icon("sound")),
-            Kind::Meaning => format!("<h1>{}</h1>", t.prompt),
+            Kind::Meaning => format!("<h1{}>{}</h1>", if t.prompt.chars().count() > 28 { " class=\"small\"" } else { "" }, t.prompt),
+            Kind::Point if !t.prompt.chars().any(hoc_core::words::han) || t.prompt.contains('＿') => format!("<p class=\"mota\">{}</p>", mixed(&t.prompt)),
+            Kind::Read => { let (talk, q) = t.prompt.rsplit_once('\n').unwrap_or(("", &t.prompt)); format!(r#"<div class="doan">{}</div><h1 class="small">{q}</h1>"#, talk.lines().map(|l| format!("<p>{}</p>", zh(l))).collect::<String>()) }
+            Kind::TrueFalse => { let (what, claim) = t.prompt.split_once('\n').unwrap_or(("", &t.prompt)); format!(r#"{}<p class="phan">{}</p>"#, if t.sound.is_some() { format!(r#"<button class="listen" data-act="again" aria-label="Nghe lại">{}</button>"#, icon("sound")) } else { format!(r#"<div class="line">{}</div>"#, zh(what)) }, mixed(claim)) }
             Kind::Order => format!("<h1 class=\"small\">{}</h1>", t.note),
             _ => format!(r#"<div class="line">{}</div>{}"#, zh(&t.prompt), if t.kind == Kind::Blank { format!("<p>{}</p>", t.note) } else { String::new() }),
         };
         let body = if t.kind == Kind::Order {
             format!(r#"<div class="tray" id="tray"></div><div class="chips" id="chips">{}</div><div class="row controls"><button class="btn gold" id="check" data-act="check" disabled>Kiểm tra</button></div>"#, r.shown.iter().map(|i| format!(r#"<button class="chip-btn" data-act="chip" data-arg="{i}">{}</button>"#, zh(&t.options[*i]))).collect::<String>())
         } else {
-            format!(r#"<div class="opts {}">{}</div>"#, if t.options.len() == 3 { "three" } else { "" }, t.options.iter().enumerate().map(|(i, o)| format!(r#"<button class="opt" data-act="mark" data-arg="{i}"><kbd>{}</kbd>{}</button>"#, i + 1, if han { zh(o) } else { format!("<span>{o}</span>") })).collect::<String>())
+            format!(r#"<div class="opts {}">{}</div>"#, match t.options.len() { 3 => "three", 2 => "two", _ => "" }, t.options.iter().enumerate().map(|(i, o)| format!(r#"<button class="opt" data-act="mark" data-arg="{i}"><kbd>{}</kbd>{}</button>"#, i + 1, if han { zh(o) } else { format!("<span>{}</span>", mixed(o)) })).collect::<String>())
         };
-        (format!(r#"<div class="ask-box"><div class="question"><p>{lead}</p>{head}</div>{body}<div class="verdict" id="verdict" role="status"></div></div>"#), t.sound.clone().filter(|_| matches!(t.kind, Kind::HearWord | Kind::HearSentence)))
+        (format!(r#"<div class="ask-box"><div class="question"><p>{lead}</p>{head}</div>{body}<div class="verdict" id="verdict" role="status"></div></div>"#), t.sound.clone().filter(|_| matches!(t.kind, Kind::HearWord | Kind::HearSentence | Kind::TrueFalse)))
     });
     html("#stage", &page);
     if let Some((who, s)) = sound { after(350, move || say(who, &s)); }
@@ -679,6 +682,7 @@ pub fn mark(pick: Option<usize>) {
         let word = t.word;
         after(0, move || state::answered(word, ok));
         if !ok { let at = r.at; r.wrong.push(at); }
+        keep_exam(r);
         Some(out)
     }) else { return };
     sound::fx(if ok { "dung" } else { "sai" });
@@ -686,11 +690,11 @@ pub fn mark(pick: Option<usize>) {
     each(".opt", |i, el| { el.set_class_name(if i == answer { "opt right" } else if Some(i) == pick { "opt wrong" } else { "opt dim" }); let _ = el.set_attribute("disabled", ""); });
     if kind == Kind::Order { class("#tray", if ok { "good" } else { "poor" }, true); if let (true, Some((w, s))) = (ok, sound.clone()) { say(w, &s); } }
     let at = R.with_borrow(|r| { study::meter(r.at + 1, r.tasks.len()); r.at });
-    if ok && !matches!(kind, Kind::HearSentence | Kind::Reply) {
-        html("#verdict", &format!("<p>Đúng. {}</p>", if kind == Kind::Order { zh(&right) } else { note }));
+    if ok && !matches!(kind, Kind::HearSentence | Kind::Reply | Kind::Read) {
+        html("#verdict", &format!("<p>Đúng. {}</p>", if kind == Kind::Order { zh(&right) } else { mixed(&note) }));
         after(if kind == Kind::Order { 1900 } else { 1000 }, move || if q(".ask-box").is_some() && R.with_borrow(|r| r.at == at && r.answered) { next(); });
     } else {
-        html("#verdict", &format!(r#"<p>{} {}<br>{note}</p><button class="btn gold" id="next" data-act="onward">Tiếp{}</button>"#, if ok { "Đúng." } else { "Đáp án đúng:" }, if matches!(kind, Kind::HearWord | Kind::HearSentence) { right } else { zh(&right) }, icon("next")));
+        html("#verdict", &format!(r#"<p>{} {}<br>{}</p><button class="btn gold" id="next" data-act="onward">Tiếp{}</button>"#, if ok { "Đúng." } else { "Đáp án đúng:" }, if matches!(kind, Kind::HearWord | Kind::HearSentence | Kind::Gloss | Kind::Sound | Kind::TrueFalse | Kind::Point) { mixed(&right) } else { zh(&right) }, mixed(&note), icon("next")));
         focus("#next");
     }
 }
@@ -699,6 +703,7 @@ pub fn next() {
 }
 fn result() {
     if let Some(id) = R.with_borrow(|r| r.task.clone()) { return handed_in(&id); }
+    if let Some(e) = R.with_borrow(|r| r.exam.clone()) { return exam_over(&e); }
     let (n, graded, size, good, wrong) = R.with_borrow(|r| {
         let w: String = r.wrong.iter().map(|i| { let t = &r.tasks[*i]; let right = if t.kind == Kind::Order { t.options.concat() + &t.prompt } else { t.options[t.answer].clone() }; let han = !matches!(t.kind, Kind::HearWord | Kind::HearSentence); format!("<li><div>{}<small>{}</small></div></li>", if han { zh(&right) } else { right }, t.note) }).collect();
         (r.lesson, r.graded, r.tasks.len(), r.tasks.len() - r.wrong.len(), w)
@@ -729,6 +734,72 @@ fn handed_in(id: &str) {
     html("#stage", &format!(r##"<div class="end"><h1>Đúng {good} trên {size} câu</h1><p>{}</p>{}<div class="row"><a class="btn gold" href="#/lao-ga-kho" data-act="leave">Về chỗ Lão Gà Khô{}</a></div></div>"##,
         if missed.is_empty() { "Không sai câu nào. Đã nộp cho lão." } else { "Đã nộp cho lão. Những từ cần xem lại:" }, if list.is_empty() { String::new() } else { format!(r#"<ul class="missed wide">{list}</ul>"#) }, icon("next")));
 }
+// ---------- Đề lão ra theo lời xin ----------
+fn exam_key(e: &Exam) -> String { format!("hoc:de:{}", e.encode()) }
+/// Làm dở thì nhớ lại chỗ đang làm; đề dựng từ mã nên chỉ cần nhớ số thứ tự.
+fn keep_exam(r: &Run) {
+    if let (Some(e), false) = (&r.exam, r.retry) { save(&exam_key(e), &format!("{}|{}", r.at + 1, r.wrong.iter().map(|i| i.to_string()).collect::<Vec<_>>().join(","))); }
+}
+fn kept_exam(e: &Exam) -> (usize, Vec<usize>) {
+    let s = load(&exam_key(e)).unwrap_or_default();
+    let (at, wrong) = s.split_once('|').unwrap_or(("0", ""));
+    (at.parse().unwrap_or(0), wrong.split(',').filter_map(|x| x.parse().ok()).filter(|i| *i < e.count).collect())
+}
+/// Dòng tình trạng trên thẻ đề trong khung chat.
+pub fn exam_state(e: &Exam) -> String {
+    let at = kept_exam(e).0;
+    if at > 0 && at < e.count { return format!("Làm tiếp từ câu {}", at + 1); }
+    match state::note(&format!("@q{}", e.seed)) { Some(s) => format!("Đã làm, đúng {s}"), None if e.is_cards() => "Mở bộ thẻ".into(), None => "Làm bài".into() }
+}
+pub fn exam(code: &str) {
+    let Some(e) = Exam::decode(code) else { return html("#app", r##"<div class="wrap page"><h1>Mã đề không đúng</h1><p class="lead">Đường dẫn bị thiếu hoặc sai. Nhắn lão ra đề khác nhé.</p><div class="row"><a class="btn main" href="#/lao-ga-kho">Về chỗ Lão Gà Khô</a></div></div>"##) };
+    stop();
+    if e.is_cards() { return study::pack_of(e.cards()); }
+    let (tasks, own) = e.compose();
+    let (at, wrong) = kept_exam(&e);
+    let at = if at < tasks.len() { at } else { 0 };
+    if at > 0 { toast(&format!("Làm tiếp từ câu {}.", at + 1)); } else if own < tasks.len() { toast(&format!("{} chỉ đủ {own} câu không trùng, phần còn lại lấy từ bài gần đó.", e.about())); }
+    R.with_borrow_mut(|r| *r = Run { exam: Some(e), tasks, at, wrong: if at > 0 { wrong } else { vec![] }, ..Default::default() });
+    open_run(None);
+    study::home_is("#/lao-ga-kho");
+}
+fn exam_over(e: &Exam) {
+    let (size, wrong, retry) = R.with_borrow(|r| (r.tasks.len(), r.wrong.clone(), r.retry));
+    let good = size - wrong.len();
+    if !retry {
+        forget(&exam_key(e));
+        state::set_note(&format!("@q{}", e.seed), &format!("{good}/{size}"));
+    }
+    sound::fx("xong");
+    let list: String = R.with_borrow(|r| wrong.iter().map(|i| {
+        let t = &r.tasks[*i];
+        let (main, small) = match t.kind {
+            Kind::Order => (zh(&(t.options.concat() + &t.prompt)), t.note.clone()),
+            Kind::TrueFalse => (mixed(&t.note), format!("Câu này {}", if t.answer == 0 { "đúng" } else { "sai" })),
+            Kind::Blank => (zh(&t.prompt.replace("____", &t.options[t.answer])), t.note.clone()),
+            Kind::Gloss | Kind::HearWord | Kind::HearSentence => (mixed(&t.note), t.options[t.answer].clone()),
+            Kind::Sound => (mixed(&t.note), String::new()),
+            Kind::Read => (zh(&t.options[t.answer]), t.prompt.lines().last().unwrap_or("").to_string()),
+            _ => (mixed(&t.options[t.answer]), if t.kind == Kind::Point { t.prompt.clone() } else { t.note.clone() }),
+        };
+        format!("<li><div>{main}<small>{}</small></div></li>", mixed(&small))
+    }).collect());
+    let say = match good * 100 / size.max(1) { 100 => "Không sai câu nào. Lão không còn gì để chê.", 80.. => "Chắc tay rồi đấy.", 60.. => "Tạm được. Xem lại mấy câu dưới đây.", _ => "Phần này còn hổng. Làm lại câu sai một lượt là khá lên ngay." };
+    html("#stage", &format!(r##"<div class="end"><h1>Đúng {good} trên {size} câu</h1><p>{say}</p><div class="row">{}<button class="btn line" data-act="exam-again" data-arg="all">{}Làm lại từ đầu</button><a class="btn {}" href="#/lao-ga-kho">Về chỗ Lão Gà Khô</a></div>{}</div>"##,
+        if wrong.is_empty() { String::new() } else { format!(r#"<button class="btn gold" data-act="exam-again" data-arg="wrong">Làm lại {} câu sai</button>"#, wrong.len()) }, icon("again"), if wrong.is_empty() { "gold" } else { "line" },
+        if list.is_empty() { String::new() } else { format!(r#"<ul class="missed wide">{list}</ul>"#) }));
+}
+/// Làm lại: chỉ những câu vừa sai, hoặc cả đề.
+pub fn exam_again(which: &str) {
+    if which == "all" { if let Some(e) = R.with_borrow(|r| r.exam.clone()) { forget(&exam_key(&e)); exam(&e.encode()); } return; }
+    R.with_borrow_mut(|r| {
+        let wrong = std::mem::take(&mut r.wrong);
+        let mut i = 0;
+        r.tasks.retain(|_| { i += 1; wrong.contains(&(i - 1)) });
+        (r.at, r.retry) = (0, true);
+    });
+    ask();
+}
 /// Rời bài đang làm, về trang của bước.
 pub fn leave() { route::redraw(); }
 pub fn go_on() {
@@ -738,7 +809,7 @@ pub fn go_on() {
     if win().location().hash().unwrap_or_default() == before { route::redraw(); }
 }
 pub fn key(k: &str) -> bool {
-    if q(".ask-box").is_none() || !matches!(route::current(), Route::Step(..) | Route::Teacher) { return false; }
+    if q(".ask-box").is_none() || !matches!(route::current(), Route::Step(..) | Route::Teacher | Route::Exam(_)) { return false; }
     match k.parse::<usize>() { Ok(i) if i >= 1 && R.with_borrow(|r| r.tasks.get(r.at).is_some_and(|t| t.kind != Kind::Order && i <= t.options.len())) => { mark(Some(i - 1)); true } _ => false }
 }
 

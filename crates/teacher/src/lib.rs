@@ -1,6 +1,6 @@
 //! Lão Gà Khô: máy chủ nhỏ trên Cloudflare Workers. Giữ khóa AI và khóa Zalo, tự nhắn đúng giờ, giao bài và chấm bài.
 //! Chỉ lưu tiến trình học và tin nhắn; không lưu tên hay email, và không gửi hai thứ đó cho AI.
-use hoc_core::{progress::Progress, teacher::{self, Moment, Nag, Report}, words::{Word, book}};
+use hoc_core::{exam, progress::Progress, teacher::{self, Moment, Nag, Report}, words::{Word, book}};
 use serde::Deserialize;
 use serde_json::{Value, json};
 use worker::{wasm_bindgen::JsValue, *};
@@ -15,7 +15,7 @@ struct Learner { uid: String, chat: Option<String>, code: String, progress: Stri
 #[derive(Deserialize)]
 struct Msg { who: String, text: String, t: f64 }
 #[derive(Deserialize)]
-struct Homework { id: f64, made: f64, words: String, due: f64, nag: f64, kind: String }
+struct Homework { id: f64, made: f64, words: String, due: f64, nag: f64, kind: String, moved: f64 }
 #[derive(Deserialize)]
 struct Count { n: f64 }
 
@@ -63,7 +63,7 @@ async fn learner(env: &Env, uid: &str) -> Result<Learner> {
     first::<Learner>(env, "SELECT uid, chat, code, progress, slot, surprise FROM learner WHERE uid = ?", &[s(uid)]).await?.ok_or_else(|| Error::RustError("không tạo được người học".into()))
 }
 async fn say(env: &Env, uid: &str, who: &str, text: &str) -> Result<()> { run(env, "INSERT INTO msg (uid, who, text, t) VALUES (?, ?, ?, ?)", &[s(uid), s(who), s(text), n(now())]).await }
-async fn pending(env: &Env, uid: &str) -> Result<Option<Homework>> { first(env, "SELECT id, made, words, due, nag, kind FROM task WHERE uid = ? AND done IS NULL ORDER BY id DESC LIMIT 1", &[s(uid)]).await }
+async fn pending(env: &Env, uid: &str) -> Result<Option<Homework>> { first(env, "SELECT id, made, words, due, nag, kind, moved FROM task WHERE uid = ? AND done IS NULL ORDER BY id DESC LIMIT 1", &[s(uid)]).await }
 fn words_of(list: &str) -> Vec<&'static Word> { list.split(' ').filter_map(|w| book().find(w)).collect() }
 fn title(w: &[&Word]) -> String { format!("{} từ: {}", w.len(), w.iter().map(|w| w.zh).collect::<Vec<_>>().join(" ")) }
 
@@ -80,6 +80,8 @@ async fn zalo(env: &Env, act: &str, body: Value) -> Result<Value> {
 async fn speak(env: &Env, l: &Learner, text: &str) -> Result<()> {
     say(env, &l.uid, "t", text).await?;
     if let Some(chat) = &l.chat {
+        // Trên web đề hiện thành thẻ bấm được; qua Zalo thì là đường dẫn.
+        let text = match exam::split(text) { (said, Some(e)) => format!("{said}\n\nLàm ở {}/hoc-tieng-trung/#/de/{}", var(env, "SITE"), e.encode()), (said, None) => said };
         let short: String = text.chars().take(1900).collect();
         zalo(env, "sendMessage", json!({"chat_id": chat, "text": short, "parse_mode": "markdown"})).await?;
     }
@@ -99,6 +101,7 @@ const CHAT: &str = "ĐÂY LÀ TRÒ CHUYỆN BÌNH THƯỜNG. Luật:\n\
 4. Hỏi về tiếng Trung thì giải thích ngắn, rõ, kèm một hai câu ví dụ có chữ Hán, pinyin và nghĩa. So sánh hai từ thì nói điểm khác nhau chính trước.\n\
 5. Lão không có cuốn sách trước mặt: hỏi nội dung một trang hay một bài khóa mà người ta chưa chép ra thì nói thẳng là lão không nhớ nguyên văn, bảo chụp hoặc chép đoạn đó gửi lão. Hỏi tiến độ thì nói thẳng số liệu trong hồ sơ. Không chắc thì nói không chắc.\n\
 6. Chào hỏi hay nói bâng quơ thì đáp một hai câu là đủ. Tối đa 120 từ. Đùa nhiều nhất một câu.\n\
+7. Hệ thống có sẵn, lão KHÔNG tự làm trong tin nhắn: ra đề trắc nghiệm, đúng sai, điền từ, xếp câu, nghe, flashcard, tới 200 câu, theo bài, quyển, ngữ pháp, một chữ hay chủ đề; và dời hạn bài giao. Chỉ kể khi được hỏi lão làm được gì, hoặc khi người ta muốn mấy thứ đó mà nói chưa rõ: bảo nhắn kiểu “tạo 100 câu trắc nghiệm HSK 1 bài 5” hay “dời hạn tới tối mai”. KHÔNG nói là đã tạo đề hay đã dời hạn, KHÔNG tự viết câu hỏi ra tin.\n\
 VÍ DỤ.\n\
 Bạn: alo. Lão: Lão đây, vừa hạ kiếm xuống xong. Cứ nói đi, lão nghe.\n\
 Bạn: 不 với 没 khác gì lão? Lão: 不 phủ định chuyện hiện tại, tương lai, thói quen: 我不喝茶 (wǒ bù hē chá, tôi không uống trà). 没 phủ định chuyện đã qua: 我没喝茶 (wǒ méi hē chá, tôi chưa uống trà). Gọn lại: 不 là không muốn, 没 là chưa có.\n\
@@ -106,12 +109,16 @@ Bạn: hôm nay mệt quá. Lão: Mệt thì nghỉ, kiếm còn phải tra vào
 Bạn: tối nay ăn gì ngon? Lão: Trời lạnh thì ăn lẩu, 火锅 (huǒguō) là ấm bụng nhất. Lão tu tiên nhịn ăn được chứ thấy nồi lẩu là đạo tâm lung lay.";
 /// Khi người học xin bài tập.
 const GIVE: &str = "Người học vừa XIN BÀI TẬP. Đáp một hai câu, rồi thêm một dòng cuối đúng dạng [[GIAO: 词, 词, 词]] với 4 tới 8 từ lấy trong hồ sơ. Hệ thống tự ra đề từ dòng đó, đừng tự viết câu hỏi. Muốn đặt hạn thì thêm [[HAN: số giờ]], từ 2 tới 24.";
+/// Khi người học xin đề theo một chủ đề: AI chỉ chọn từ, câu hỏi do bộ ra đề dựng.
+const TOPIC: &str = "Chọn từ cho một đề luyện tiếng Trung. Trong DANH SÁCH TỪ, tìm mọi từ thật sự thuộc chủ đề được hỏi, từ 6 tới 40 từ, đừng lấy từ không liên quan. Chỉ trả về đúng một dòng: [[TU: 词, 词, 词]]. Không có từ nào hợp thì trả [[TU: ]].";
+/// Khi người học xin dời hạn và máy chủ đã quyết xong.
+const DELAY: &str = "Người học vừa XIN DỜI HẠN bài. Hệ thống đã quyết, kết quả ở cuối hồ sơ. Đáp một hai câu đúng kết quả đó: được dời thì càm ràm nhẹ mà vẫn cho, hết lượt dời thì từ chối thẳng và bảo làm luôn cho xong. KHÔNG tự viết giờ giấc hay con số, hệ thống ghi ngay bên dưới. Tối đa 40 từ.";
 /// Khi tới giờ lão tự nhắn.
 const CALL: &str = "ĐÂY LÀ TIN LÃO TỰ NHẮN, làm đúng yêu cầu trong ngoặc (Hệ thống: ...). Chỉ dùng số liệu trong HỒ SƠ.\n\
 Khi được bảo MẮNG: ông đồ nổi giận, gắt, dồn dập, nhiều dấu chấm than, mắng tội lười, tội hứa suông, tội để bài mốc; ví von chuyện gà, chuyện kiếm, chuyện khô. Người học tự xin được mắng khi trễ bài, nên cứ mắng cho ra mắng, và chốt bằng việc phải làm ngay.";
 
 /// Bỏ dòng báo bài khỏi tin cũ, kẻo AI bắt chước mà câu nào cũng giao bài.
-fn plain(text: &str) -> &str { text.find("\n\nBài lão giao:").or_else(|| text.find("\n\nLàm bài:")).map_or(text, |i| &text[..i]).trim() }
+fn plain(text: &str) -> &str { text.find("\n\n[[DE:").or_else(|| text.find("\n\nBài lão giao:")).or_else(|| text.find("\n\nLàm bài:")).or_else(|| text.find("\n\nHạn mới:")).or_else(|| text.find("\n\nHạn vẫn là")).map_or(text, |i| &text[..i]).trim() }
 /// Hỏi AI; `None` nếu chưa có khóa, hết lượt, hoặc mọi model đều bận.
 async fn think(env: &Env, rules: &str, brief: &str, talk: &[Msg], parts: Vec<Value>) -> Option<String> {
     let key = secret(env, "GEMINI_KEY");
@@ -185,6 +192,8 @@ async fn answer(env: &Env, l: &Learner, text_in: &str, extra: Vec<Value>) -> Res
     if let Some(chat) = &l.chat { let _ = zalo(env, "sendChatAction", json!({"chat_id": chat, "action": "typing"})).await; }
     let p = Progress::decode(&l.progress);
     let r = teacher::report(&p, now(), ZONE);
+    if let Some(w) = exam::wants(text_in) { return hand_exam(env, l, &p, &r, &w).await; }
+    if teacher::asks_for_delay(text_in) { if let Some(t) = pending(env, &l.uid).await? { return delay(env, l, &r, &t, text_in).await; } }
     let ask = wants_task(text_in);
     let reply = if may_ask(env, &l.uid).await? {
         let talk = history(env, &l.uid, 12).await?;
@@ -207,6 +216,43 @@ async fn answer(env: &Env, l: &Learner, text_in: &str, extra: Vec<Value>) -> Res
         text += &notice(env, &l.uid).await?;
     }
     speak(env, l, &text).await
+}
+/// Ra đề theo lời xin. Đề nằm gọn trong mã ở cuối tin, web dựng câu hỏi từ mã đó.
+async fn hand_exam(env: &Env, l: &Learner, p: &Progress, r: &Report, w: &exam::Want) -> Result<()> {
+    let topic = match &w.topic { Some(t) => about(env, l, t).await?, None => vec![] };
+    let mut known: Vec<&'static Word> = if w.known { book().words.iter().filter(|x| p.0.contains_key(x.zh)).collect() } else { vec![] };
+    hoc_core::words::shuffle(&mut known, roll);
+    known.truncate(150);
+    let weak = if w.weak { r.weak.iter().copied().chain(book().words.iter().filter(|x| p.0.get(x.zh).is_some_and(|k| k.level == 0))).fold(vec![], |mut v: Vec<&'static Word>, x| { if v.len() < 60 && !v.iter().any(|y| y.zh == x.zh) { v.push(x); } v }) } else { vec![] };
+    let last = history(env, &l.uid, 14).await?.iter().rev().find_map(|m| exam::split(&m.text).1);
+    let made = exam::settle(w, &exam::Now { lesson: r.lesson, volume: r.volume, known, weak, topic, last: last.as_ref(), seed: (roll() * 1e6) as u32 + 1 });
+    let text = match made { Ok(e) => format!("{}\n\n{}", exam::handing(w, &e, roll()), e.tag()), Err(why) => why };
+    speak(env, l, &text).await
+}
+/// Từ trong sách hợp một chủ đề: hỏi AI, hết lượt thì dò theo nghĩa tiếng Việt.
+async fn about(env: &Env, l: &Learner, topic: &str) -> Result<Vec<&'static Word>> {
+    if may_ask(env, &l.uid).await? { let w = choose(env, topic).await; if w.len() > 3 { return Ok(w); } }
+    Ok(book().words.iter().filter(|w| w.vi.to_lowercase().contains(topic)).take(60).collect())
+}
+async fn choose(env: &Env, topic: &str) -> Vec<&'static Word> {
+    let list = format!("DANH SÁCH TỪ: {}", book().words.iter().map(|w| w.zh).collect::<Vec<_>>().join(" "));
+    think(env, TOPIC, &list, &[], vec![json!({"text": format!("Chủ đề: {topic}")})]).await.map_or(vec![], |x| teacher::topic_words(&x))
+}
+/// Xin dời hạn: máy chủ quyết theo số lần đã dời, AI chỉ lo lời nói.
+async fn delay(env: &Env, l: &Learner, r: &Report, t: &Homework, said: &str) -> Result<()> {
+    let left = teacher::DELAYS.saturating_sub(t.moved as u32);
+    let (result, foot, spare) = if left == 0 {
+        ("KẾT QUẢ: KHÔNG được dời nữa, bài này đã dời hết lượt.".to_string(), format!("Hạn vẫn là {}, đã dời đủ {} lần.", teacher::clock(t.due, now(), ZONE), teacher::DELAYS), "Hết lượt dời rồi. Ngồi xuống làm luôn cho xong, có mấy từ thôi mà.")
+    } else {
+        let due = teacher::delayed(said, t.due, now(), ZONE);
+        // Hạn mới thì đồng hồ giục và mắng cũng tính lại từ đầu.
+        run(env, "UPDATE task SET due = ?, moved = moved + 1, nag = 0 WHERE id = ? AND done IS NULL", &[n(due), n(t.id)]).await?;
+        let more = left - 1;
+        ("KẾT QUẢ: ĐÃ cho dời hạn.".to_string(), format!("Hạn mới: {}. {}", teacher::clock(due, now(), ZONE), if more > 0 { format!("Bài này còn dời được {more} lần.") } else { "Bài này hết lượt dời rồi nhé.".into() }), "Thôi được, lão dời cho. Bận thì lo việc đi, nhưng đừng để lão ngồi ngóng.")
+    };
+    let words = if may_ask(env, &l.uid).await? { think(env, DELAY, &format!("{}{result}", teacher::level(r)), &history(env, &l.uid, 4).await?, vec![]).await } else { None };
+    let words = words.map(|x| teacher::orders(&teacher::hours(&x).0).0).filter(|x| !x.is_empty()).unwrap_or_else(|| spare.into());
+    speak(env, l, &format!("{words}\n\n{foot}")).await
 }
 async fn facts(env: &Env, l: &Learner, r: &Report) -> Result<String> {
     let mut b = teacher::brief(r);
@@ -364,6 +410,12 @@ async fn main(mut req: Request, env: Env, ctx: Context) -> Result<Response> {
             if key.len() < 8 || req.headers().get("X-Bot-Api-Secret-Token")?.as_deref() != Some(&key) { return Response::error("không hợp lệ", 403); }
             let b: Chat = req.json().await?;
             let r = teacher::report(&Progress::default(), now(), ZONE);
+            if let Some(w) = exam::wants(&b.text) {
+                let topic = match &w.topic { Some(t) => choose(&env, t).await, None => vec![] };
+                let picked = topic.iter().map(|w| w.zh).collect::<Vec<_>>().join(" ");
+                let made = exam::settle(&w, &exam::Now { lesson: r.lesson, volume: r.volume, known: vec![], weak: vec![], topic, last: None, seed: 1 });
+                return Response::from_json(&json!({"ask": "đề", "said": match made { Ok(e) => format!("{}\n{}\n{picked}", exam::handing(&w, &e, roll()), e.encode()), Err(x) => x }}));
+            }
             let ask = wants_task(&b.text);
             let brief = if ask || teacher::asks_about_study(&b.text) { teacher::brief(&r) } else { teacher::level(&r) };
             let said = think(&env, if ask { GIVE } else { CHAT }, &brief, &b.before.iter().chain([&b.text]).enumerate().map(|(i, x)| Msg { who: if i % 2 == 0 { "s" } else { "t" }.into(), text: x.clone(), t: 0.0 }).collect::<Vec<_>>(), vec![]).await;
