@@ -86,7 +86,7 @@ pub fn header() {
                 Sync::Expired => ("Phiên đăng nhập đã hết hạn.", r#"<button class="btn main" data-act="login">Đăng nhập lại</button>"#),
                 _ => ("Tiến trình đã lưu vào tài khoản", ""),
             };
-            format!(r#"<details {}><summary class="btn line">{}</summary><div class="menu"><p class="mail">{}</p><p>{status}</p>{extra}<button class="btn" data-act="logout">Đăng xuất</button></div></details>"#,
+            format!(r##"<details {}><summary class="btn line">{}</summary><div class="menu"><p class="mail">{}</p><p>{status}</p>{extra}<a class="btn" href="#/xoa">Xóa tiến trình</a><button class="btn" data-act="logout">Đăng xuất</button></div></details>"##,
                 if open { "open" } else { "" }, escape(name), escape(&u.email))
         }
     });

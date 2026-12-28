@@ -18,6 +18,7 @@ mod state;
 mod study;
 mod teacher;
 mod view;
+mod wipe;
 
 use dom::*;
 use route::Route;
@@ -62,6 +63,8 @@ fn start() {
     on(&d, "change", false, |e: Event| {
         let Some(t) = target(&e) else { return };
         if inside(&e, ".write") { return learn::typed(&t); }
+        if inside(&e, "#xoa-bai") { return wipe::at(&get_str(&t, "value").unwrap_or_default()); }
+        if inside(&e, ".xoa-chon") { return wipe::pick(get_str(&t, "value").and_then(|v| v.parse().ok()).unwrap_or(9), get(&t, "checked").and_then(|v| v.as_bool()).unwrap_or(false)); }
         if inside(&e, "#am-file") { if let Some(f) = get(&t, "files/0").and_then(|f| f.dyn_into().ok()) { sound::own(f); } return; }
         if inside(&e, ".pick-pack") {
             let Some(list) = get(&t, "files").and_then(|f| f.dyn_into::<web_sys::FileList>().ok()) else { return };
@@ -168,6 +171,11 @@ fn act(name: &str, arg: &str) {
         "leave" => learn::leave(),
         "upload" => pack::upload(),
         "tell" => teacher::tell(),
+        "wipe-at" => wipe::at(arg),
+        "wipe-ask" => wipe::ask(),
+        "wipe-go" => wipe::go(),
+        "wipe-no" => wipe::no(),
+        "wipe-undo" => wipe::undo(),
         "lao" => teacher::toggle(),
         "music" => sound::toggle(),
         "fx" => sound::flip(),

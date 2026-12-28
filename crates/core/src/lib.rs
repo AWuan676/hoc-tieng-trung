@@ -4,4 +4,5 @@ pub mod progress;
 pub mod speech;
 pub mod stroke;
 pub mod teacher;
+pub mod wipe;
 pub mod words;

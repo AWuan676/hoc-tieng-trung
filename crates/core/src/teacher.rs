@@ -172,6 +172,23 @@ pub fn exercise(words: &[&'static Word], style: &str, mut rand: impl FnMut() -> 
 fn lesson_name(n: usize) -> String { let l = book().lesson(n); format!("HSK {} bài {} ({})", l.book, l.no, l.name) }
 fn list(words: &[&Word]) -> String { words.iter().map(|w| format!("{} ({}, {})", w.zh, w.py, w.vi)).collect::<Vec<_>>().join("; ") }
 
+/// Trình độ, để AI chọn từ cho vừa sức; không kèm tiến độ hay hạn.
+pub fn level(r: &Report) -> String { format!("Người học đang ở {}. Chỉ dùng để chọn từ ngữ cho vừa sức, đừng nhắc tới.\n", r.lesson.map_or(format!("cuối HSK {}", r.volume), lesson_name)) }
+/// Có đang xin bài tập không: phải có lời xin đi liền với “bài”, và không phải lời từ chối.
+pub fn asks_for_task(text: &str) -> bool {
+    let t = format!(" {} ", text.to_lowercase().split(|c: char| !c.is_alphanumeric()).filter(|w| !w.is_empty()).collect::<Vec<_>>().join(" "));
+    if [" đừng ", " khỏi ", " không cần ", " không muốn ", " thôi giao ", " ngừng ", " bớt ", " sao ", " tại sao ", " hồi nãy ", " lúc nãy ", " đã giao "].iter().any(|k| t.contains(k)) { return false; }
+    let me = ["em", "tôi", "mình", "tớ", "tao", "t", "anh", "chị", "con"];
+    let give = |tail: &str| t.contains(&format!(" cho {tail}")) || me.iter().any(|m| t.contains(&format!(" cho {m} {tail}")) || t.contains(&format!(" cho {m} xin {tail}")) || t.contains(&format!(" cho {m} thêm {tail}")) || t.contains(&format!(" cho {m} vài {tail}")) || t.contains(&format!(" cho {m} một {tail}")));
+    // “cho em bài 3” là hỏi bài trong sách, còn “cho em bài”, “cho em bài tập”, “cho em bài ngắn” là xin.
+    let numbered = t.split(" bài ").skip(1).any(|x| x.starts_with(|c: char| c.is_ascii_digit()) || ["khóa", "hát", "học"].iter().any(|k| x.starts_with(k)));
+    [" giao bài ", " giao thêm bài ", " ra bài ", " ra đề ", " xin bài ", " xin thêm bài ", " thêm bài tập ", " làm bài tập đi "].iter().any(|k| t.contains(k)) || t.contains(" giao em bài ") || t.contains(" giao cho em bài ") || give("bài tập ") || (give("bài ") && !numbered)
+}
+/// Có hỏi tới việc học của mình không, để đưa hồ sơ cho AI.
+pub fn asks_about_study(text: &str) -> bool {
+    let t = text.to_lowercase();
+    ["tiến độ", "tiến trình", "học tới đâu", "học đến đâu", "bài lão giao", "bài tập", "deadline", "hạn", "trễ", "từ nào", "hay sai", "ôn gì", "học gì", "nên học", "mấy từ", "bao nhiêu từ", "điểm", "lịch học", "lộ trình"].iter().any(|k| t.contains(k))
+}
 /// Sự thật về người học, để AI dựa vào mà nói, không bịa.
 pub fn brief(r: &Report) -> String {
     let mut s = match r.lesson { Some(n) => format!("Đang học: {}, bước tiếp theo: {}.\n", lesson_name(n), r.step), None => format!("Đã học xong toàn bộ HSK {}.\n", r.volume) };
@@ -317,5 +334,12 @@ mod tests {
         let set = pool(&Progress::default(), &r, at(9.0), 14, &mut rand);
         assert!(set.len() >= 4 && set.iter().all(|w| w.lesson == 1));
         for (kind, _) in STYLES { let t = exercise(&set[..4], kind, &mut rand); assert!(t.len() >= 6, "{kind}: {}", t.len()); assert!(kind != "nghe" || t.iter().all(|t| matches!(t.kind, Kind::HearWord | Kind::HearSentence))); }
+    }
+
+    #[test]
+    fn homework_only_when_asked() {
+        for t in ["Cho em bài tập", "Lão ơi cho em bài ngắn thôi", "hôm nay em lười quá, cho em bài ngắn thôi", "giao bài đi lão", "cho tao thêm bài tập", "Em muốn xin thêm bài", "ra đề cho em làm", "cho mình vài bài tập nhé!", "cho em một bài đi"] { assert!(asks_for_task(t), "{t}"); }
+        for t in ["吗 và 呢 khác gì", "bài này khó quá", "xin lỗi lão, bài hôm qua em quên", "đừng giao bài nữa", "bài 3 nói về gì", "cho em hỏi bài 3", "cho em bài 3 với", "cho em bài hát tiếng Trung", "sao lão cứ giao bài hoài", "em không muốn giao bài", "alo", "tối nay ăn gì", "em làm xong bài rồi", "giải thích bài khóa 2", "em khỏi cần giao bài", "lão đã giao bài gì"] { assert!(!asks_for_task(t), "{t}"); }
+        assert!(asks_about_study("em học tới đâu rồi") && asks_about_study("lão đã giao bài tập gì") && !asks_about_study("hôm nay mệt quá"));
     }
 }

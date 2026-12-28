@@ -14,8 +14,11 @@ pub struct Rec {
 }
 
 /// Tiến trình: trí nhớ từng từ, và các ghi chú (khóa bắt đầu bằng `@`) như bước đã học, điểm bài tập, lịch hạn.
+/// Phần thứ ba là những khóa đã bị xóa và lúc xóa, để máy khác không gộp bản cũ trở lại. Một khóa chỉ nằm ở một trong hai bên.
 #[derive(Clone, Default, PartialEq, Debug)]
-pub struct Progress(pub BTreeMap<String, Rec>, pub BTreeMap<String, Note>);
+pub struct Progress(pub BTreeMap<String, Rec>, pub BTreeMap<String, Note>, pub BTreeMap<String, f64>);
+/// Đầu của giá trị báo khóa đã bị xóa: `x,lúc xóa`.
+const GONE: &str = "x,";
 
 #[derive(Clone, PartialEq, Debug)]
 pub struct Note {
@@ -54,6 +57,7 @@ impl Progress {
         } else {
             Rec { level: 0, due: now, t: now }
         };
+        self.2.remove(zh);
         self.0.insert(zh.to_string(), rec);
         rec
     }
@@ -61,17 +65,20 @@ impl Progress {
         self.1.get(key).map(|n| n.text.as_str())
     }
     pub fn set_note(&mut self, key: &str, text: &str, now: f64) {
+        self.2.remove(key);
         self.1.insert(key.to_string(), Note { text: text.replace(['\n', '~'], " "), t: now });
     }
     pub fn is_empty(&self) -> bool {
-        self.0.is_empty() && self.1.is_empty()
+        self.0.is_empty() && self.1.is_empty() && self.2.is_empty()
     }
     /// Mọi mục dưới dạng chuỗi, để lưu hoặc gửi đi.
     pub fn entries(&self) -> impl Iterator<Item = (&String, String)> {
-        self.0.iter().map(|(k, r)| (k, r.encode())).chain(self.1.iter().map(|(k, n)| (k, n.encode())))
+        self.0.iter().map(|(k, r)| (k, r.encode())).chain(self.1.iter().map(|(k, n)| (k, n.encode()))).chain(self.2.iter().map(|(k, t)| (k, format!("{GONE}{t}"))))
     }
     pub fn insert(&mut self, key: &str, value: &str) {
-        if key.starts_with('@') {
+        if let Some(t) = value.strip_prefix(GONE).and_then(|t| t.parse::<f64>().ok()).filter(|t| t.is_finite()) {
+            self.2.insert(key.to_string(), t);
+        } else if key.starts_with('@') {
             if let Some(n) = Note::decode(value) { self.1.insert(key.to_string(), n); }
         } else if let Some(r) = Rec::decode(value) {
             self.0.insert(key.to_string(), r);
@@ -86,17 +93,38 @@ impl Progress {
     pub fn level(&self, zh: &str) -> u8 {
         self.0.get(zh).map_or(0, |r| r.level)
     }
+    /// Lúc khóa này được ghi hoặc xóa lần cuối.
+    fn time(&self, key: &str) -> Option<f64> {
+        self.0.get(key).map(|r| r.t).or_else(|| self.1.get(key).map(|n| n.t)).or_else(|| self.2.get(key).copied())
+    }
+    /// Xóa một khóa. Lúc xóa luôn muộn hơn lần ghi cuối, kể cả khi đồng hồ hai máy lệch nhau.
+    pub fn remove(&mut self, key: &str, now: f64) {
+        let Some(t) = self.0.remove(key).map(|r| r.t).or_else(|| self.1.remove(key).map(|n| n.t)) else { return };
+        self.2.insert(key.to_string(), now.max(t + 1.0));
+    }
+    /// Lấy lại những khóa vừa xóa từ bản cũ.
+    pub fn restore(&mut self, keys: &[String], old: &Progress, now: f64) {
+        for k in keys {
+            let t = self.time(k).map_or(now, |t| now.max(t + 1.0));
+            if let Some(r) = old.0.get(k) { self.2.remove(k); self.0.insert(k.clone(), Rec { t, ..*r }); }
+            if let Some(n) = old.1.get(k) { self.2.remove(k); self.1.insert(k.clone(), Note { text: n.text.clone(), t }); }
+        }
+    }
     /// Những bản ghi ở đây mới hơn (hoặc chưa có) so với `other`.
     pub fn newer_than(&self, other: &Progress) -> Progress {
         Progress(
-            self.0.iter().filter(|(k, r)| other.0.get(*k).is_none_or(|o| r.t > o.t)).map(|(k, r)| (k.clone(), *r)).collect(),
-            self.1.iter().filter(|(k, n)| other.1.get(*k).is_none_or(|o| n.t > o.t)).map(|(k, n)| (k.clone(), n.clone())).collect(),
+            self.0.iter().filter(|(k, r)| other.time(k).is_none_or(|t| r.t > t)).map(|(k, r)| (k.clone(), *r)).collect(),
+            self.1.iter().filter(|(k, n)| other.time(k).is_none_or(|t| n.t > t)).map(|(k, n)| (k.clone(), n.clone())).collect(),
+            self.2.iter().filter(|(k, x)| other.time(k).is_none_or(|t| **x > t)).map(|(k, x)| (k.clone(), *x)).collect(),
         )
     }
     pub fn merge(&mut self, other: &Progress) {
         let fresh = other.newer_than(self);
+        for k in fresh.0.keys().chain(fresh.1.keys()) { self.2.remove(k); }
+        for k in fresh.2.keys() { self.0.remove(k); self.1.remove(k); }
         self.0.extend(fresh.0);
         self.1.extend(fresh.1);
+        self.2.extend(fresh.2);
     }
     pub fn encode(&self) -> String {
         self.entries().map(|(k, v)| format!("{k}={v}\n")).collect()
@@ -136,6 +164,30 @@ mod tests {
         b.merge(&a);
         assert_eq!(left, b);
         assert_eq!(left.level("我"), 0);
+    }
+
+    #[test]
+    fn deleting_reaches_every_device() {
+        let mut phone = Progress::default();
+        phone.mark("我", true, 100.0);
+        phone.mark("茶", true, 100.0);
+        phone.set_note("@s1", "7", 100.0);
+        let mut laptop = phone.clone();
+        laptop.remove("我", 90.0); // đồng hồ chậm hơn
+        laptop.remove("@s1", 200.0);
+        laptop.remove("水", 200.0); // chưa từng có thì không để lại dấu
+        assert_eq!(laptop.2.len(), 2);
+        assert_eq!(Progress::decode(&laptop.encode()), laptop);
+        // Máy kia còn bản cũ: gộp hai chiều vẫn là đã xóa.
+        phone.merge(&laptop);
+        let mut back = laptop.clone();
+        back.merge(&phone);
+        assert_eq!((&phone, &back), (&laptop, &laptop));
+        assert!(phone.0.contains_key("茶") && !phone.0.contains_key("我") && phone.note("@s1").is_none());
+        // Học lại sau khi xóa thì tính từ đầu, và bản mới thắng dấu xóa.
+        phone.mark("我", true, 300.0);
+        laptop.merge(&phone);
+        assert_eq!((laptop.level("我"), laptop.2.contains_key("我")), (1, false));
     }
 
     #[test]

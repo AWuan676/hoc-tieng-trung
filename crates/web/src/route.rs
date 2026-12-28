@@ -1,5 +1,5 @@
 //! Địa chỉ trang và việc chuyển cảnh.
-use crate::{admin, dom::*, hear, home, learn, pack, pad, plan, sage, study, teacher, view};
+use crate::{admin, dom::*, hear, home, learn, pack, pad, plan, sage, study, teacher, view, wipe};
 use hoc_core::words::book;
 use std::cell::RefCell;
 use wasm_bindgen::prelude::*;
@@ -19,6 +19,7 @@ pub enum Route {
     Books,
     Admin,
     Teacher,
+    Wipe,
     Review,
     Search,
 }
@@ -42,6 +43,7 @@ fn read() -> Route {
         ("lo-trinh", _, _) => Route::Roadmap,
         ("lich", _, _) => Route::Plan,
         ("sach", _, _) => Route::Books,
+        ("xoa", _, _) => Route::Wipe,
         ("quan-ly", _, _) => Route::Admin,
         ("lao-ga-kho" | "lao-su", _, _) => Route::Teacher,
         ("bai", Some(n), _) => Route::Lesson(n),
@@ -64,6 +66,8 @@ pub fn go() {
     let stays = desk(&next).is_some() && desk(&next) == desk(&current());
     NOW.with_borrow_mut(|r| *r = Some(next));
     hear::close();
+    // Menu đang mở làm ảnh chụp thanh đầu cao thêm, chuyển cảnh sẽ kéo giãn nó.
+    if let Some(m) = q("#account details[open]") { let _ = m.remove_attribute("open"); }
     let draw = move || {
         show(from_study);
         after(80, sage::settle);
@@ -78,7 +82,7 @@ pub fn go() {
 }
 /// Vẽ lại khi dữ liệu đổi; không cắt ngang lúc đang học.
 pub fn refresh() {
-    if matches!(current(), Route::Home | Route::Roadmap | Route::Lessons | Route::Lesson(_) | Route::Review | Route::Plan) { show(false); }
+    if matches!(current(), Route::Home | Route::Roadmap | Route::Lessons | Route::Lesson(_) | Route::Review | Route::Plan | Route::Wipe) { show(false); }
     view::header();
 }
 pub fn redraw() {
@@ -105,6 +109,7 @@ fn show(from_study: bool) {
         Route::Plan => "Lịch học".into(),
         Route::Books => "Sách của tôi".into(),
         Route::Admin => "Quản lý".into(),
+        Route::Wipe => "Xóa tiến trình".into(),
         Route::Teacher => "Lão Gà Khô".into(),
         Route::Mock(v) => format!("Thi thử HSK {v}"),
         Route::Lesson(n) | Route::Cards(Some(n)) | Route::Write(n, _) | Route::Quiz(n) | Route::Step(n, _) => { let l = b.lesson(*n); format!("HSK {} bài {}: {}", l.book, l.no, l.name) }
@@ -120,6 +125,7 @@ fn show(from_study: bool) {
         Route::Plan => html("#app", &plan::page()),
         Route::Books => html("#app", &view::books()),
         Route::Admin => html("#app", &admin::page()),
+        Route::Wipe => html("#app", &wipe::page()),
         Route::Teacher => { html("#app", &teacher::page()); teacher::mounted(); }
         Route::Review => html("#app", &view::review()),
         Route::Search => { html("#app", &view::search()); view::filter(); }

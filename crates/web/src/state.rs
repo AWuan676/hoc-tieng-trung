@@ -46,6 +46,12 @@ fn change(f: impl FnOnce(&mut Progress)) {
     view::header();
     if user().is_some() { cloud::sync_soon(); }
 }
+/// Sửa nhiều mục một lúc rồi lưu và đồng bộ.
+pub fn edit<R>(f: impl FnOnce(&mut Progress) -> R) -> R {
+    let mut out = None;
+    change(|p| out = Some(f(p)));
+    out.expect("change luôn gọi hàm")
+}
 pub fn mark(zh: &str, remembered: bool) {
     change(|p| { p.mark(zh, remembered, now()); });
 }
@@ -103,6 +109,7 @@ pub fn absorb(uid: &str, remote: &Progress) -> Progress {
     missing
 }
 pub fn signed_in(user: User) {
+    crate::wipe::forget();
     S.with_borrow_mut(|s| {
         // Phần đã học trước khi đăng nhập được gộp vào tài khoản.
         let guest = read(&None);
@@ -116,6 +123,7 @@ pub fn signed_in(user: User) {
     crate::pack::open_library();
 }
 pub fn signed_out() {
+    crate::wipe::forget();
     S.with_borrow_mut(|s| { s.user = None; s.sync = Sync::Idle; s.progress = read(&None); });
     route::refresh();
 }

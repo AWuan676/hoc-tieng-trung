@@ -24,7 +24,7 @@ PROJECT = "hoc-tieng-trung-9ea09"
 API_KEY = "AIzaSyAixefXYIFp0AY7lxykxH2JjkTZ30IJHUk"
 # Thử lần lượt; model đầu hết lượt hoặc im quá 9 giây thì sang model sau.
 BOT = "Bot Lão Gà Khô"
-MODELS = "gemini-3.6-flash,gemini-3.5-flash-lite,gemini-3.8-flash,gemini-3.1-flash-lite"
+MODELS = "gemini-3.5-flash-lite,gemini-3.6-flash,gemini-3.8-flash,gemini-3.1-flash-lite"
 
 [[d1_databases]]
 binding = "DB"
