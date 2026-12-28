@@ -4,6 +4,7 @@ mod cloud;
 mod config;
 mod desk;
 mod dom;
+mod hanzii;
 mod hear;
 mod home;
 mod ink;
@@ -78,6 +79,8 @@ fn start() {
     on(&d, "keydown", false, |e: KeyboardEvent| {
         if e.key() == "Enter" && inside(&e, "#invite") { return admin::invite(); }
         if e.key() == "Enter" && !e.shift_key() && !e.is_composing() && inside(&e, "#ask-sifu") { e.prevent_default(); return teacher::tell(); }
+        if e.key() == "Enter" && !e.is_composing() && inside(&e, "#q") { return hanzii::open(&get_str(&e, "target/value").unwrap_or_default()); }
+        if e.key() == "Escape" && hanzii::is_open() { hanzii::close(); return e.prevent_default(); }
         if e.key() == "Enter" && inside(&e, "#yt-link") { return sound::paste(); }
         if e.key() == "Escape" && q("#am-thanh.open").is_some() { return sound::close(); }
         if e.key() == "Escape" && (q("#nghe.open").is_some() || teacher::is_open()) { if q("#nghe.open").is_some() { hear::close() } else { teacher::toggle() } return e.prevent_default(); }
@@ -172,6 +175,9 @@ fn act(name: &str, arg: &str) {
         "leave" => learn::leave(),
         "upload" => pack::upload(),
         "tell" => teacher::tell(),
+        "hanzii" => hanzii::open(arg),
+        "hanzii-q" => hanzii::open(&q("#q").and_then(|e| get_str(&e, "value")).unwrap_or_default()),
+        "hanzii-close" => hanzii::close(),
         "spot-ask" => wipe::spot_ask(),
         "spot-go" => wipe::spot_go(),
         "wipe-at" => wipe::at(arg),

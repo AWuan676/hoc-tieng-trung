@@ -66,6 +66,7 @@ pub fn go() {
     let stays = desk(&next).is_some() && desk(&next) == desk(&current());
     NOW.with_borrow_mut(|r| *r = Some(next));
     hear::close();
+    crate::hanzii::drop_now();
     // Menu đang mở làm ảnh chụp thanh đầu cao thêm, chuyển cảnh sẽ kéo giãn nó.
     if let Some(m) = q("#account details[open]") { let _ = m.remove_attribute("open"); }
     let draw = move || {

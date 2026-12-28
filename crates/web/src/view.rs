@@ -15,6 +15,7 @@ pub fn icon(name: &str) -> String {
         "pause" => "M8.500 6v12M15.500 6v12",
         "check" => "M5 12.500l4.500 4.500L19 7.500",
         "again" => "M5 12a7 7 0 1 0 2.300-5.200M5 4.500V8.500h4",
+        "out" => "M10 5.500H5.500v13h13V14M13.500 5h5.500v5.500M19 5l-8 8",
         "note" => "M9 18V6l10-2v11.500M9 18a2.500 2.500 0 1 1-5 0 2.500 2.500 0 0 1 5 0zM19 15.500a2.500 2.500 0 1 1-5 0 2.500 2.500 0 0 1 5 0z",
         "prev" => "M18 6v12l-9-6zM6.500 6v12",
         "skip" => "M6 6v12l9-6zM17.500 6v12",
@@ -236,9 +237,9 @@ pub fn pick(word: &str) {
     let memory = match level { None => "Chưa học".into(), Some(0) => "Cần học lại".into(), Some(l) => format!("Mức nhớ {l}/{TOP}") };
     html("#sheet", &format!(r##"<button class="btn icon shut" data-act="shut" aria-label="Đóng">{}</button>
       <div class="glyphs n{}">{glyphs}</div><h2>{}</h2><p class="read"><span>{}</span> {}</p><p class="note">{}</p>
-      <div class="row"><button class="btn main" data-act="say" data-arg="A{}">{}Nghe</button><a class="btn" href="#/bai/{}/viet/{}">{}Tập viết</a></div>
+      <div class="row"><button class="btn main" data-act="say" data-arg="A{}">{}Nghe</button><a class="btn" href="#/bai/{}/viet/{}">{}Tập viết</a>{}</div>
       <div class="eg"><p>{}<button class="btn icon" data-act="say" data-arg="A{}" aria-label="Nghe câu ví dụ">{}</button></p><p>{}</p><p>{}</p></div><p class="memory" data-level="{}">{memory}</p>"##,
-        icon("close"), chars.len(), w.vi, w.py, w.hv, mixed(w.note), w.zh, icon("sound"), w.lesson, encode(w.zh), icon("brush"),
+        icon("close"), chars.len(), w.vi, w.py, w.hv, mixed(w.note), w.zh, icon("sound"), w.lesson, encode(w.zh), icon("brush"), crate::hanzii::button(w.zh, "Hanzii"),
         zh(w.ex), w.ex, icon("sound"), w.ex_py, w.ex_vi, level.unwrap_or(0)));
     class("#sheet", "open", true);
     pad::play_glyphs(".glyphs svg");
@@ -266,7 +267,8 @@ pub fn review() -> String {
 
 pub fn search() -> String {
     format!(r#"<header class="banner"><img src="assets/scroll-07.webp" alt=""><div class="wrap"><h1>Tra từ</h1><label class="lead" for="q">Gõ chữ Hán, pinyin, âm Hán Việt hoặc nghĩa, không cần dấu.</label>
-      <input id="q" type="search" autocomplete="off" placeholder="hoc sinh, xuesheng, 学生"></div></header><div class="wrap page"><div class="found"><p id="found" role="status"></p>{TONES}</div><div class="browse"><div class="cells" id="hits"></div>{SHEET}</div></div>"#)
+      <input id="q" type="search" autocomplete="off" placeholder="hoc sinh, xuesheng, 学生">
+      <div class="row"><button class="btn gold" id="hz-tra" data-act="hanzii-q">Tra trên Hanzii</button><button class="btn line" data-act="hanzii" data-arg="">Dịch câu</button></div></div></header><div class="wrap page"><div class="found"><p id="found" role="status"></p>{TONES}</div><div class="browse"><div class="cells" id="hits"></div>{SHEET}</div></div>"#)
 }
 pub fn filter() {
     use wasm_bindgen::JsCast;
@@ -278,7 +280,7 @@ pub fn filter() {
         if hay.contains(&format!("|{value}")) { head.push(w) } else if hay.contains(&value) { rest.push(w) }
     });
     head.append(&mut rest);
-    text("#found", &if head.is_empty() { "Không có từ này trong HSK 1 tới 3. Thử gõ ngắn hơn.".into() } else { format!("{} từ", head.len()) });
+    text("#found", &if head.is_empty() { "Không có từ này trong HSK 1 tới 3. Bấm Tra trên Hanzii để tìm trong từ điển lớn.".into() } else { format!("{} từ", head.len()) });
     // Chưa gõ gì thì bày các từ như kệ sách; gõ rồi thì hiện kèm giải thích.
     class("#hits", "list", !value.is_empty());
     let shown = head.into_iter().take(if value.is_empty() { 120 } else { 40 });

@@ -95,7 +95,8 @@ fn think() {
 fn act() {
     look();
     if q("#lao.says").is_none() && now() - QUIP.get() > 240_000.0 && !studying() { if QUIP.replace(now()) > 0.0 { return say(&quip(), 9000); } }
-    if studying() || calm() { return; }
+    // Đang nói thì đứng yên cho người ta đọc.
+    if studying() || calm() || q("#lao.says").is_some() { return; }
     let (w, h) = screen();
     let roll = random();
     if roll < 0.62 { fly(random() * (w - size() - 40.0) + 20.0, floor() + random() * 26.0) }

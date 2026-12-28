@@ -1,7 +1,7 @@
 //! Lớp chữ nằm trên ảnh trang sách: bấm một từ thì ra thẻ, tô một đoạn thì hỏi được.
 //! Dữ liệu là tài liệu `y{s|b}{trang}` trong kho sách. Dòng chữ: `y0 y1|x0 x1 x2 …|chữ` (phần vạn bề ngang, bề cao);
 //! `@bài x0 y0 x1 y1` là chỗ có biểu tượng loa; `>bài giây giây x0 y0 x1 y1` là một dòng và khoảng được đọc trong băng.
-use crate::{desk, dom::*, hear, learn, pack, state, teacher, view::{self, icon, mixed, toned, zh}};
+use crate::{desk, dom::*, hanzii, hear, learn, pack, state, teacher, view::{self, icon, mixed, toned, zh}};
 use hoc_core::words::{Word, book};
 use std::{cell::{Cell, RefCell}, collections::HashMap};
 use wasm_bindgen::JsCast;
@@ -133,7 +133,7 @@ fn show_line(i: Option<usize>) {
     let words: Vec<char> = words.into_iter().filter(|c| ('\u{3400}'..='\u{9fff}').contains(c)).collect();
     let chips: String = segment(&words).into_iter().map(|(at, _, w)| match w {
         Some(w) => format!(r#"<button data-act="word" data-arg="{}">{}<small>{}</small></button>"#, w.zh, toned(w), w.vi.split([',', ';']).next().unwrap_or(w.vi)),
-        None => format!("<span>{}</span>", zh(&words[at].to_string())),
+        None => format!(r#"<button data-act="hanzii" data-arg="{0}">{1}<small>Tra Hanzii</small></button>"#, words[at], zh(&words[at].to_string())),
     }).collect();
     // Đọc theo đúng dòng vừa nghe.
     let mic = if words.is_empty() { String::new() } else { hear::mic(&words.iter().collect::<String>()) };
@@ -150,9 +150,9 @@ pub fn word(arg: &str) {
 pub fn reveal(arg: &str) {
     let Some(w) = book().find(arg) else { return };
     panel(&format!(r##"<div class="flash open"><div class="big n{}">{}</div><div><h2>{}</h2><p class="read"><span>{}</span> {}</p><p class="note">{}</p></div></div>
-        <div class="row"><button class="btn icon" data-act="say" data-arg="A{z}" aria-label="Nghe">{sound}</button>{mic}<button class="btn nope" data-act="know" data-arg="0{z}">Chưa nhớ</button><button class="btn yes" data-act="know" data-arg="1{z}">Đã nhớ</button></div>
+        <div class="row"><button class="btn icon" data-act="say" data-arg="A{z}" aria-label="Nghe">{sound}</button>{mic}<button class="btn nope" data-act="know" data-arg="0{z}">Chưa nhớ</button><button class="btn yes" data-act="know" data-arg="1{z}">Đã nhớ</button>{hz}</div>
         <div class="eg"><p>{ex}<button class="btn icon" data-act="say" data-arg="A{exs}" aria-label="Nghe câu ví dụ">{sound}</button>{micx}</p><p>{expy}</p><p>{exvi}</p></div>"##,
-        w.zh.chars().count(), toned(w), w.vi, w.py, w.hv, mixed(w.note), z = w.zh, sound = icon("sound"), mic = hear::mic(w.zh), micx = hear::mic(w.ex), ex = zh(w.ex), exs = w.ex, expy = w.ex_py, exvi = w.ex_vi));
+        w.zh.chars().count(), toned(w), w.vi, w.py, w.hv, mixed(w.note), z = w.zh, sound = icon("sound"), mic = hear::mic(w.zh), hz = hanzii::button(w.zh, "Hanzii"), micx = hear::mic(w.ex), ex = zh(w.ex), exs = w.ex, expy = w.ex_py, exvi = w.ex_vi));
 }
 /// Ghi nhận nhớ hay chưa, để từ quay lại đúng lúc ở mục Ôn tập.
 pub fn know(arg: &str) {
@@ -235,10 +235,10 @@ fn explain() {
     let known = book().words.iter().find(|w| whole.chars().count() > 2 && bare(w.ex) == whole).map(|w| format!(r#"<p class="py">{}</p><p>{}</p>"#, w.ex_py, w.ex_vi)).unwrap_or_default();
     panel(&format!(r#"<p class="passage">{}<button class="btn icon" data-act="aloud" aria-label="Đọc đoạn này">{}</button></p>{known}<ul class="gist">{rows}</ul>{}
         <div class="question-box"><label for="wonder">Bạn chưa hiểu chỗ nào?</label><input id="wonder" autocomplete="off" placeholder="Để trống thì hỏi nghĩa và ngữ pháp cả đoạn"></div>
-        <div class="row" id="ask-row">{}<button class="btn" data-act="ask-ai" data-arg="claude">Hỏi Claude</button><button class="btn" data-act="ask-ai" data-arg="chatgpt">Hỏi ChatGPT</button><button class="btn" data-act="ask-ai" data-arg="copy">Chép câu hỏi</button></div>"#,
+        <div class="row" id="ask-row">{}{}<button class="btn" data-act="ask-ai" data-arg="claude">Hỏi Claude</button><button class="btn" data-act="ask-ai" data-arg="chatgpt">Hỏi ChatGPT</button><button class="btn" data-act="ask-ai" data-arg="copy">Chép câu hỏi</button></div>"#,
         if chars.is_empty() { escape(&t) } else { zh(&escape(&t)) }, icon("sound"),
         if unknown.is_empty() { String::new() } else { format!(r#"<p class="hint">Chưa có trong từ vựng HSK 1 tới 3: {}</p>"#, zh(&unknown.chars().map(String::from).collect::<Vec<_>>().join(" "))) },
-        if teacher::here() { r#"<button class="btn main" data-act="ask-ai" data-arg="teacher">Hỏi Lão Gà Khô</button>"# } else { "" }));
+        if teacher::here() { r#"<button class="btn main" data-act="ask-ai" data-arg="teacher">Hỏi Lão Gà Khô</button>"# } else { "" }, hanzii::button(&t, "Dịch trên Hanzii")));
 }
 pub fn aloud() { crate::speak_aloud(&PICKED.with_borrow(|t| t.clone())); }
 /// Mở trợ lý ở tab mới với câu hỏi soạn sẵn; người học tự bấm gửi.

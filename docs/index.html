@@ -9,8 +9,8 @@
 <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/alegreya.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/alegreya-sans.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="app_bg.wasm?v=59f9571b" as="fetch" type="application/wasm" crossorigin>
-<link rel="stylesheet" href="style.css?v=59f9571b">
+<link rel="preload" href="app_bg.wasm?v=678d02b2" as="fetch" type="application/wasm" crossorigin>
+<link rel="stylesheet" href="style.css?v=678d02b2">
 </head>
 <body data-mode="home" data-pig="1">
 <div id="thanh-nhac" aria-label="Nhạc đang phát"></div>
@@ -35,12 +35,13 @@
 <div id="yt"></div><aside id="am-thanh" aria-label="Âm thanh và nhạc nền"></aside>
 <section id="khung" aria-label="Trò chuyện với Lão Gà Khô"></section>
 <div id="lao" class="hidden"><button id="lao-loi" data-act="lao" aria-live="polite"></button><button id="lao-nguoi" data-act="lao" aria-label="Lão Gà Khô, mở khung chat"><span id="lao-hinh"></span><b id="lao-so"></b></button></div>
+<aside id="hanzii" aria-label="Từ điển Hanzii"></aside>
 <aside id="nghe" aria-label="Chấm phát âm"></aside>
 <p id="toast" role="status"></p>
 <noscript><p class="boot">Trang này cần bật JavaScript để chạy WebAssembly.</p></noscript>
 <script type="module">
-  import init from "./app.js?v=59f9571b";
-  init({ module_or_path: "app_bg.wasm?v=59f9571b" }).catch(() => {
+  import init from "./app.js?v=678d02b2";
+  init({ module_or_path: "app_bg.wasm?v=678d02b2" }).catch(() => {
     document.querySelector(".boot").textContent = "Chưa mở được trang. Kiểm tra mạng rồi tải lại; nếu vẫn lỗi, hãy cập nhật trình duyệt.";
   });
 </script>
