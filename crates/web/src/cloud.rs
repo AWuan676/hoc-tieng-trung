@@ -189,11 +189,11 @@ pub async fn set_members(emails: &[String]) -> Result<(), u16> {
     request("POST", &format!("https://firestore.googleapis.com/v1/{}:commit", documents()), "application/json", Some(&body), Some(&token)).await.map(|_| ()).map_err(|e| { web_sys_warn(&format!("thành viên {} {}", e.0, e.1)); e.0 })
 }
 
-/// Gọi máy chủ của lão sư bằng phiên đăng nhập hiện tại.
+/// Gọi máy chủ của Lão Gà Khô bằng phiên đăng nhập hiện tại.
 pub async fn teacher(base: &str, path: &str, body: &str) -> Result<JsValue, u16> {
     let user = state::user().ok_or(401u16)?;
     let token = bearer(&user).await.map_err(|e| e.0)?;
-    request("POST", &format!("{base}/{path}"), "application/json", Some(body), Some(&token)).await.map_err(|e| { web_sys_warn(&format!("lão sư {} {}", e.0, e.1)); e.0 })
+    request("POST", &format!("{base}/{path}"), "application/json", Some(body), Some(&token)).await.map_err(|e| { web_sys_warn(&format!("Lão Gà Khô {} {}", e.0, e.1)); e.0 })
 }
 /// Ghi nhiều tài liệu vào kho; mỗi mục là (tên, các trường dạng JSON của Firestore).
 pub async fn library_put(items: &[(String, String)]) -> Result<(), u16> {

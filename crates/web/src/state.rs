@@ -49,7 +49,7 @@ fn change(f: impl FnOnce(&mut Progress)) {
 pub fn mark(zh: &str, remembered: bool) {
     change(|p| { p.mark(zh, remembered, now()); });
 }
-/// Ghi nhận câu làm đúng hay sai của từ `zh`, để lão sư biết chỗ hay nhầm.
+/// Ghi nhận câu làm đúng hay sai của từ `zh`, để Lão Gà Khô biết chỗ hay nhầm.
 pub fn answered(zh: &str, ok: bool) {
     if !zh.is_empty() && (!ok || progress(|p| hoc_core::teacher::mistakes(p).iter().any(|m| m.0.zh == zh))) { change(|p| hoc_core::teacher::note_answer(p, zh, ok, now())); }
 }

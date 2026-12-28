@@ -1,4 +1,4 @@
-//! Lão sư: máy chủ nhỏ trên Cloudflare Workers. Giữ khóa AI và khóa Zalo, tự nhắn đúng giờ, giao bài và chấm bài.
+//! Lão Gà Khô: máy chủ nhỏ trên Cloudflare Workers. Giữ khóa AI và khóa Zalo, tự nhắn đúng giờ, giao bài và chấm bài.
 //! Chỉ lưu tiến trình học và tin nhắn; không lưu tên hay email, và không gửi hai thứ đó cho AI.
 use hoc_core::{progress::Progress, teacher::{self, Moment, Report}, words::{Word, book}};
 use serde::Deserialize;
@@ -59,7 +59,7 @@ async fn learner(env: &Env, uid: &str) -> Result<Learner> {
     if let Some(l) = first::<Learner>(env, "SELECT uid, chat, code, progress, slot FROM learner WHERE uid = ?", &[s(uid)]).await? { return Ok(l); }
     let code = format!("{:06}", (js_sys::Math::random() * 1e6) as u32);
     run(env, "INSERT OR IGNORE INTO learner (uid, code) VALUES (?, ?)", &[s(uid), s(&code)]).await?;
-    say(env, uid, "t", "你好！Thầy là lão sư của bạn. Từ giờ thầy xem tiến độ mỗi ngày, nhắc bạn đúng giờ và giao bài theo đúng chỗ bạn hay sai. Có gì chưa hiểu cứ hỏi thầy.").await?;
+    say(env, uid, "t", "你好！Lão Gà Khô đây. Từ giờ lão xem tiến độ mỗi ngày, nhắc bạn đúng giờ và giao bài theo đúng chỗ bạn hay sai. Có gì chưa hiểu cứ hỏi lão.").await?;
     first::<Learner>(env, "SELECT uid, chat, code, progress, slot FROM learner WHERE uid = ?", &[s(uid)]).await?.ok_or_else(|| Error::RustError("không tạo được người học".into()))
 }
 async fn say(env: &Env, uid: &str, who: &str, text: &str) -> Result<()> { run(env, "INSERT INTO msg (uid, who, text, t) VALUES (?, ?, ?, ?)", &[s(uid), s(who), s(text), n(now())]).await }
@@ -76,7 +76,7 @@ async fn zalo(env: &Env, act: &str, body: Value) -> Result<Value> {
     if v["ok"] != true { console_error!("zalo {act} {code} {}", v["description"]); }
     Ok(v)
 }
-/// Lão sư nói: lưu lại để hiện trên web, và gửi qua Zalo nếu đã nối.
+/// Lão Gà Khô nói: lưu lại để hiện trên web, và gửi qua Zalo nếu đã nối.
 async fn speak(env: &Env, l: &Learner, text: &str) -> Result<()> {
     say(env, &l.uid, "t", text).await?;
     if let Some(chat) = &l.chat {
@@ -87,8 +87,8 @@ async fn speak(env: &Env, l: &Learner, text: &str) -> Result<()> {
 }
 
 // ---------- AI ----------
-const VOICE: &str = "Bạn là lão sư dạy tiếng Trung cho người Việt, dạy theo giáo trình New HSK Course 1, 2, 3. Xưng \"thầy\", gọi học viên là \"bạn\". \
-Tính cách: nghiêm nhưng thương học trò, nói thẳng việc cần làm, thỉnh thoảng hài hước, không nịnh. \
+const VOICE: &str = "Bạn là Lão Gà Khô, ông lão dạy tiếng Trung cho người Việt theo giáo trình New HSK Course 1, 2, 3. Xưng \"lão\", gọi học viên là \"bạn\", không tự gọi mình là thầy hay lão sư. \
+Tính cách: khô khan, cà khịa nhẹ, hài tỉnh bơ, nhưng thương học trò và giảng bài rất kỹ; nói thẳng việc cần làm, không nịnh, không xúc phạm. \
 Luôn viết tiếng Việt; từ tiếng Trung kèm pinyin và nghĩa. Ngắn gọn như tin nhắn Zalo: tối đa 120 từ, không dùng bảng, không dùng tiêu đề. \
 Chỉ dùng số liệu trong phần HỒ SƠ, không bịa tiến độ. Không chắc thì nói không chắc. \
 Chỉ nói chuyện học tiếng Trung; bị hỏi chuyện khác thì kéo về bài học. \
@@ -141,7 +141,7 @@ async fn assign(env: &Env, uid: &str, words: &[&Word]) -> Result<()> {
     let list = words.iter().map(|w| w.zh).collect::<Vec<_>>().join(" ");
     run(env, "INSERT INTO task (uid, made, words) VALUES (?, ?, ?)", &[s(uid), n(now()), s(&list)]).await
 }
-fn where_to(env: &Env) -> String { format!("{}/hoc-tieng-trung/#/lao-su", var(env, "SITE")) }
+fn where_to(env: &Env) -> String { format!("{}/hoc-tieng-trung/#/lao-ga-kho", var(env, "SITE")) }
 
 /// Trả lời một tin của học viên. `extra` là ảnh hay tiếng nói gửi kèm.
 async fn answer(env: &Env, l: &Learner, text: &str, extra: Vec<Value>) -> Result<()> {
@@ -152,11 +152,11 @@ async fn answer(env: &Env, l: &Learner, text: &str, extra: Vec<Value>) -> Result
     let reply = if may_ask(env, &l.uid).await? { let talk = history(env, &l.uid, 14).await?; think(env, &facts(env, l, &r).await?, &talk, extra).await } else { None };
     let Some(reply) = reply else {
         let words = teacher::pick(&p, &r, now(), 8);
-        let more = if !words.is_empty() && pending(env, &l.uid).await?.is_none() { assign(env, &l.uid, &words).await?; format!(" Trong lúc chờ, thầy giao bài này: {}. Làm ở {}", title(&words), where_to(env)) } else { String::new() };
-        return speak(env, l, &format!("Hôm nay thầy hết lượt trả lời rồi, mai bạn hỏi lại nhé. Từ nào chưa rõ thì tra ở mục Tra từ, có giải thích sẵn.{more}")).await;
+        let more = if !words.is_empty() && pending(env, &l.uid).await?.is_none() { assign(env, &l.uid, &words).await?; format!(" Trong lúc chờ, lão giao bài này: {}. Làm ở {}", title(&words), where_to(env)) } else { String::new() };
+        return speak(env, l, &format!("Hôm nay lão hết lượt trả lời rồi, mai bạn hỏi lại nhé. Từ nào chưa rõ thì tra ở mục Tra từ, có giải thích sẵn.{more}")).await;
     };
     let (mut text, words) = teacher::orders(&reply);
-    if !words.is_empty() { assign(env, &l.uid, &words).await?; text += &format!("\n\nBài thầy giao: {}. Làm ở {}", title(&words), where_to(env)); }
+    if !words.is_empty() { assign(env, &l.uid, &words).await?; text += &format!("\n\nBài lão giao: {}. Làm ở {}", title(&words), where_to(env)); }
     speak(env, l, &text).await
 }
 async fn facts(env: &Env, l: &Learner, r: &Report) -> Result<String> {
@@ -240,7 +240,7 @@ async fn main(mut req: Request, env: Env, ctx: Context) -> Result<Response> {
     let path = req.path();
     if req.method() == Method::Options { return cors(&env, &req, Response::empty()); }
     match (req.method(), path.as_str()) {
-        (Method::Get, "/") => Response::ok("Lão sư đang trực."),
+        (Method::Get, "/") => Response::ok("Lão Gà Khô đang trực."),
         (Method::Post, "/zalo") => {
             let key = secret(&env, "ZALO_SECRET");
             if key.len() < 8 || req.headers().get("X-Bot-Api-Secret-Token")?.as_deref() != Some(&key) { return Response::error("không hợp lệ", 403); }
@@ -278,7 +278,7 @@ async fn incoming(env: &Env, v: Value) -> Result<()> {
     let Some(chat) = m["chat"]["id"].as_str().filter(|_| m["chat"]["chat_type"] == "PRIVATE" && m["from"]["is_bot"] != true) else { return Ok(()) };
     let text = m["text"].as_str().or(m["caption"].as_str()).unwrap_or("").trim().to_string();
     let known: Option<Learner> = first(env, "SELECT uid, chat, code, progress, slot FROM learner WHERE chat = ?", &[s(chat)]).await?;
-    // Sáu chữ số là mã nối tài khoản, lấy ở trang Lão sư.
+    // Sáu chữ số là mã nối tài khoản, lấy ở trang Lão Gà Khô.
     let code: String = text.chars().filter(char::is_ascii_digit).collect();
     if code.len() == 6 {
         if let Some(l) = first::<Learner>(env, "SELECT uid, chat, code, progress, slot FROM learner WHERE code = ?", &[s(&code)]).await? {
@@ -288,11 +288,11 @@ async fn incoming(env: &Env, v: Value) -> Result<()> {
             run(env, "UPDATE learner SET chat = ?, code = ? WHERE uid = ?", &[s(chat), s(&fresh), s(&l.uid)]).await?;
             let l = Learner { chat: Some(chat.into()), ..l };
             let r = teacher::report(&Progress::decode(&l.progress), now(), ZONE);
-            return speak(env, &l, &format!("Nối xong rồi. Từ giờ thầy nhắn ở đây.\n\n{}", teacher::message(&r, Moment::Morning, None))).await;
+            return speak(env, &l, &format!("Nối xong rồi. Từ giờ lão nhắn ở đây.\n\n{}", teacher::message(&r, Moment::Morning, None))).await;
         }
     }
     let Some(l) = known else {
-        zalo(env, "sendMessage", json!({"chat_id": chat, "text": format!("Chào bạn. Thầy chưa biết bạn là ai. Mở {} , đăng nhập, rồi gửi cho thầy mã 6 số ở đó nhé.", where_to(env))})).await?;
+        zalo(env, "sendMessage", json!({"chat_id": chat, "text": format!("Chào bạn. Lão chưa biết bạn là ai. Mở {} , đăng nhập, rồi gửi cho lão mã 6 số ở đó nhé.", where_to(env))})).await?;
         return Ok(());
     };
     let file = |uri: &Value, mime: &str| uri.as_str().map(|u| json!({"fileData": {"fileUri": u, "mimeType": mime}}));
@@ -300,7 +300,7 @@ async fn incoming(env: &Env, v: Value) -> Result<()> {
         "message.image.received" => (format!("(gửi một ảnh) {text}"), file(&m["photo_url"], "image/jpeg").map(|f| vec![f, json!({"text": "(Hệ thống: nếu là ảnh vở viết chữ Hán, hãy xem từng chữ: chữ nào sai nét, thiếu nét, lệch bộ thì chỉ ra và nói cách sửa; chữ đẹp thì khen. Không đọc được thì nói thẳng và xin ảnh rõ hơn.)"})])),
         "message.voice.received" => ("(gửi một đoạn tiếng nói)".to_string(), file(&m["voice_url"], "audio/aac").map(|f| vec![f, json!({"text": "(Hệ thống: học viên gửi giọng đọc. Ghi lại câu nghe được, nhận xét thanh điệu và âm khó, chỉ một hai chỗ cần sửa nhất.)"})])),
         "message.text.received" if !text.is_empty() => (text, None),
-        _ => return speak(env, &l, "Thầy chỉ đọc được chữ, ảnh và tin thoại thôi. Bạn chụp vở hoặc gõ câu hỏi cho thầy nhé.").await,
+        _ => return speak(env, &l, "Lão chỉ đọc được chữ, ảnh và tin thoại thôi. Bạn chụp vở hoặc gõ câu hỏi cho lão nhé.").await,
     };
     answer(env, &l, &said, extra.unwrap_or_default()).await
 }

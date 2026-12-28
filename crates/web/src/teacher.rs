@@ -1,5 +1,5 @@
-//! Trang Lão sư: trò chuyện, bài thầy giao, và nối Zalo. Phần suy nghĩ nằm ở máy chủ `crates/teacher`.
-use crate::{cloud, config::TEACHER, dom::*, learn, pack, route::{self, Route}, state, view::{self, icon, mixed}};
+//! Trang Lão Gà Khô: trò chuyện, bài lão giao, và nối Zalo. Phần suy nghĩ nằm ở máy chủ `crates/teacher`.
+use crate::{cloud, dom::*, learn, pack, route::{self, Route}, state, view::{self, icon, mixed}};
 use hoc_core::words::{Word, book};
 use std::cell::{Cell, RefCell};
 use wasm_bindgen::JsCast;
@@ -12,6 +12,8 @@ struct Room { msgs: Vec<Msg>, task: Option<(u32, String)>, zalo: bool, code: Str
 thread_local! {
     static ROOM: RefCell<Option<Room>> = const { RefCell::new(None) };
     static WAIT: Cell<bool> = const { Cell::new(false) };
+    /// Địa chỉ máy chủ, lấy từ tài liệu `library/teacher` trong kho riêng nên không nằm trong mã công khai.
+    static BASE: RefCell<String> = const { RefCell::new(String::new()) };
     static SAYING: RefCell<Option<String>> = const { RefCell::new(None) };
 }
 const SEEN: &str = "hoc:laosu";
@@ -19,7 +21,15 @@ const SEEN: &str = "hoc:laosu";
 /// Địa chỉ máy chủ; ở máy phát triển có thể trỏ sang bản chạy thử.
 pub fn base() -> String {
     if win().location().hostname().is_ok_and(|h| h == "localhost") { if let Some(u) = load("hoc:laosu-thu") { return u; } }
-    TEACHER.into()
+    BASE.with_borrow(|b| b.clone())
+}
+/// Gọi khi kho sách vừa mở.
+pub fn find() {
+    spawn_local(async {
+        if let Some(u) = cloud::library_get("teacher").await.ok().and_then(|d| get_str(&d, "fields/d/stringValue")) { BASE.replace(u); }
+        if route::current() == Route::Teacher && !here() { route::redraw(); }
+        push();
+    });
 }
 pub fn here() -> bool { ROOM.with_borrow(|r| r.is_some()) }
 
@@ -44,7 +54,7 @@ fn badge() {
 /// Tin mới nhất chưa đọc, để hiện ở trang chủ.
 pub fn latest() -> Option<String> { if unread() == 0 { return None; } ROOM.with_borrow(|r| r.as_ref()?.msgs.iter().rev().find(|m| !m.mine).map(|m| plain(&m.text))) }
 
-/// Gửi tiến trình cho lão sư sau mỗi lần đồng bộ; gom các lần sát nhau làm một.
+/// Gửi tiến trình cho Lão Gà Khô sau mỗi lần đồng bộ; gom các lần sát nhau làm một.
 pub fn push() {
     if base().is_empty() || !pack::is_member() || WAIT.replace(true) { return; }
     after(if here() { 6000 } else { 200 }, || {
@@ -56,12 +66,12 @@ pub fn push() {
         });
     });
 }
-pub fn forget() { ROOM.take(); badge(); }
+pub fn forget() { ROOM.take(); BASE.take(); badge(); }
 
 fn words(list: &str) -> Vec<&'static Word> { list.split(' ').filter_map(|w| book().find(w)).collect() }
 /// Đường dẫn làm bài chỉ cần cho Zalo; trên web đã có nút ngay bên cạnh.
 fn plain(text: &str) -> String {
-    let cut = text.find("https://").filter(|_| text.contains("#/lao-su")).map_or(text, |i| text[..i].trim_end_matches("Làm bài: ").trim_end_matches(" Làm ở "));
+    let cut = text.find("https://").filter(|_| text.contains("#/lao-ga-kho")).map_or(text, |i| text[..i].trim_end_matches("Làm bài: ").trim_end_matches(" Làm ở "));
     cut.replace("**", "").trim().to_string()
 }
 fn bubble(text: &str) -> String { mixed(&escape(&plain(text))).replace('\n', "<br>") }
@@ -69,22 +79,22 @@ fn stamp(t: f64) -> String { let d = js_sys::Date::new(&t.into()); format!("{:02
 
 fn thread(r: &Room) -> String {
     let mut out: String = r.msgs.iter().map(|m| format!(r#"<li class="{}"><p>{}</p><small>{}</small></li>"#, if m.mine { "me" } else { "sifu" }, bubble(&m.text), stamp(m.t))).collect();
-    if let Some(s) = SAYING.with_borrow(|s| s.clone()) { out += &format!(r#"<li class="me"><p>{}</p></li><li class="sifu thinking"><p>Thầy đang nghĩ<i></i><i></i><i></i></p></li>"#, bubble(&s)); }
+    if let Some(s) = SAYING.with_borrow(|s| s.clone()) { out += &format!(r#"<li class="me"><p>{}</p></li><li class="sifu thinking"><p>Lão đang nghĩ<i></i><i></i><i></i></p></li>"#, bubble(&s)); }
     out
 }
 pub fn page() -> String {
     let Some(r) = ROOM.with_borrow(|r| r.clone()) else {
-        return view::banner(15, &format!("<h1>Lão sư</h1><p class=\"lead\">{}</p>", if state::user().is_none() { "Đăng nhập để lão sư biết bạn học tới đâu." } else if base().is_empty() { "Lão sư chưa tới lớp. Chủ trang cần bật máy chủ của lão sư trước." } else { "Đang gọi lão sư." }));
+        return view::banner(15, &format!("<h1>Lão Gà Khô</h1><p class=\"lead\">{}</p>", if state::user().is_none() { "Đăng nhập để Lão Gà Khô biết bạn học tới đâu." } else if base().is_empty() { "Lão Gà Khô chưa tới lớp. Chủ trang cần bật máy chủ của Lão Gà Khô trước." } else { "Đang gọi Lão Gà Khô." }));
     };
     let task = match &r.task {
-        Some((id, list)) => { let w = words(list); format!(r#"<section class="slip"><h2>Thầy giao</h2><p>{} từ, khoảng {} phút</p><p class="run-on">{}</p><button class="btn main" data-act="do-task" data-arg="{id}">Làm bài{}</button></section>"#, w.len(), (w.len() / 2).max(2), w.iter().map(|w| view::toned(w)).collect::<Vec<_>>().join(" "), icon("next")) }
-        None => r#"<section class="slip done"><h2>Hết bài thầy giao</h2><p>Muốn luyện thêm thì nhắn “cho em bài tập”.</p></section>"#.into(),
+        Some((id, list)) => { let w = words(list); format!(r#"<section class="slip"><h2>Lão giao</h2><p>{} từ, khoảng {} phút</p><p class="run-on">{}</p><button class="btn main" data-act="do-task" data-arg="{id}">Làm bài{}</button></section>"#, w.len(), (w.len() / 2).max(2), w.iter().map(|w| view::toned(w)).collect::<Vec<_>>().join(" "), icon("next")) }
+        None => r#"<section class="slip done"><h2>Hết bài lão giao</h2><p>Muốn luyện thêm thì nhắn “cho em bài tập”.</p></section>"#.into(),
     };
-    let zalo = if r.zalo { r#"<section class="slip linked"><h2>Zalo</h2><p>Đã nối. Thầy nhắn cho bạn cả khi không mở trang này. Gửi ảnh vở hoặc tin thoại, thầy xem và sửa cho.</p></section>"#.to_string() }
-        else { format!(r#"<section class="slip"><h2>Nối Zalo</h2><p>Mở bot {} trên Zalo rồi gửi mã này. Mã chỉ dùng được một lần.</p><p class="code">{}</p></section>"#, if r.bot.is_empty() { "của lão sư".into() } else { format!("<b>{}</b>", escape(&r.bot)) }, r.code) };
-    format!(r#"<div class="wrap page class-room"><section class="talk-room" aria-label="Trò chuyện với lão sư"><h1>Lão sư</h1><ol class="thread" id="thread" tabindex="0" aria-live="polite">{}</ol>
-        <div class="compose"><textarea id="ask-sifu" rows="1" maxlength="1500" placeholder="Hỏi thầy" aria-label="Nhắn cho lão sư"></textarea><button class="btn main" data-act="tell">Gửi</button></div>{}</section>
-        <aside>{task}{zalo}</aside></div>"#, thread(&r), if r.ai { "" } else { r#"<p class="hint">Phần trò chuyện chưa bật. Thầy vẫn nhắc hạn và giao bài.</p>"# })
+    let zalo = if r.zalo { r#"<section class="slip linked"><h2>Zalo</h2><p>Đã nối. Lão nhắn cho bạn cả khi không mở trang này. Gửi ảnh vở hoặc tin thoại, lão xem và sửa cho.</p></section>"#.to_string() }
+        else { format!(r#"<section class="slip"><h2>Nối Zalo</h2><p>Mở bot {} trên Zalo rồi gửi mã này. Mã chỉ dùng được một lần.</p><p class="code">{}</p></section>"#, if r.bot.is_empty() { "của Lão Gà Khô".into() } else { format!("<b>{}</b>", escape(&r.bot)) }, r.code) };
+    format!(r#"<div class="wrap page class-room"><section class="talk-room" aria-label="Trò chuyện với Lão Gà Khô"><h1>Lão Gà Khô</h1><ol class="thread" id="thread" tabindex="0" aria-live="polite">{}</ol>
+        <div class="compose"><textarea id="ask-sifu" rows="1" maxlength="1500" placeholder="Hỏi lão" aria-label="Nhắn cho Lão Gà Khô"></textarea><button class="btn main" data-act="tell">Gửi</button></div>{}</section>
+        <aside>{task}{zalo}</aside></div>"#, thread(&r), if r.ai { "" } else { r#"<p class="hint">Phần trò chuyện chưa bật. Lão vẫn nhắc hạn và giao bài.</p>"# })
 }
 pub fn mounted() { seen(); badge(); if let Some(t) = q("#thread") { t.set_scroll_top(t.scroll_height()); } if !here() { push(); } }
 /// Vẽ lại mà giữ chữ đang gõ dở.
@@ -105,10 +115,10 @@ pub fn tell() {
     ask(said, |r| {
         SAYING.take();
         if route::current() == Route::Teacher { draw(); focus("#ask-sifu"); }
-        if r.is_none() { toast("Chưa gửi được cho thầy. Kiểm tra mạng rồi thử lại."); }
+        if r.is_none() { toast("Chưa gửi được cho lão. Kiểm tra mạng rồi thử lại."); }
     });
 }
-/// Hỏi lão sư từ bất kỳ đâu; `then` nhận câu trả lời.
+/// Hỏi Lão Gà Khô từ bất kỳ đâu; `then` nhận câu trả lời.
 pub fn ask(said: String, then: impl FnOnce(Option<String>) + 'static) {
     spawn_local(async move {
         let r = cloud::teacher(&base(), "chat", &format!(r#"{{"text":{}}}"#, cloud::quote(&said))).await;
@@ -120,12 +130,12 @@ pub fn ask(said: String, then: impl FnOnce(Option<String>) + 'static) {
         then(reply);
     });
 }
-pub fn answer_html(text: &str) -> String { format!(r#"<div class="told-by"><b>Lão sư</b><p>{}</p></div>"#, bubble(text)) }
+pub fn answer_html(text: &str) -> String { format!(r#"<div class="told-by"><b>Lão Gà Khô</b><p>{}</p></div>"#, bubble(text)) }
 pub fn do_task(arg: &str) {
     let list = ROOM.with_borrow(|r| r.as_ref().and_then(|r| r.task.clone())).filter(|t| t.0.to_string() == arg).map(|t| words(&t.1)).unwrap_or_default();
     if !list.is_empty() { learn::start_task(arg, &list); }
 }
-/// Nộp bài: ghi vào tiến trình, lần đồng bộ sau lão sư sẽ thấy và nhận xét.
+/// Nộp bài: ghi vào tiến trình, lần đồng bộ sau Lão Gà Khô sẽ thấy và nhận xét.
 pub fn hand_in(id: &str, good: usize, size: usize, missed: &[String]) {
     state::set_note(&format!("@g{id}"), &format!("{good}/{size}|{}", missed.join(" ")));
     ROOM.with_borrow_mut(|r| if let Some(r) = r { r.task = None; });

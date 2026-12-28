@@ -235,7 +235,7 @@ fn explain() {
         <div class="row" id="ask-row">{}<button class="btn" data-act="ask-ai" data-arg="claude">Hỏi Claude</button><button class="btn" data-act="ask-ai" data-arg="chatgpt">Hỏi ChatGPT</button><button class="btn" data-act="ask-ai" data-arg="copy">Chép câu hỏi</button></div>"#,
         if chars.is_empty() { escape(&t) } else { zh(&escape(&t)) }, icon("sound"),
         if unknown.is_empty() { String::new() } else { format!(r#"<p class="hint">Chưa có trong từ vựng HSK 1 tới 3: {}</p>"#, zh(&unknown.chars().map(String::from).collect::<Vec<_>>().join(" "))) },
-        if teacher::here() { r#"<button class="btn main" data-act="ask-ai" data-arg="teacher">Hỏi lão sư</button>"# } else { "" }));
+        if teacher::here() { r#"<button class="btn main" data-act="ask-ai" data-arg="teacher">Hỏi Lão Gà Khô</button>"# } else { "" }));
 }
 pub fn aloud() { crate::speak_aloud(&PICKED.with_borrow(|t| t.clone())); }
 /// Mở trợ lý ở tab mới với câu hỏi soạn sẵn; người học tự bấm gửi.
@@ -243,8 +243,8 @@ pub fn ask(who: &str) {
     let t = PICKED.with_borrow(|t| t.trim().to_string());
     let more = q("#wonder").and_then(|e| get_str(&e, "value")).map(|s| s.trim().to_string()).unwrap_or_default();
     if who == "teacher" {
-        html("#ask-row", r#"<p class="hint" role="status">Thầy đang nghĩ</p>"#);
-        return teacher::ask(format!("Trong sách có đoạn: 「{t}」\n{}", if more.is_empty() { "Thầy dịch và giải thích ngữ pháp giúp em." } else { &more }), |r| html("#ask-row", &r.map_or(r#"<p class="hint">Chưa hỏi được thầy. Kiểm tra mạng rồi thử lại.</p>"#.into(), |r| teacher::answer_html(&r))));
+        html("#ask-row", r#"<p class="hint" role="status">Lão đang nghĩ</p>"#);
+        return teacher::ask(format!("Trong sách có đoạn: 「{t}」\n{}", if more.is_empty() { "Lão dịch và giải thích ngữ pháp giúp em." } else { &more }), |r| html("#ask-row", &r.map_or(r#"<p class="hint">Chưa hỏi được lão. Kiểm tra mạng rồi thử lại.</p>"#.into(), |r| teacher::answer_html(&r))));
     }
     let mut said = format!("Mình là người Việt đang học tiếng Trung HSK {}. Trong sách có đoạn này:\n\n「{t}」\n\n", state::volume());
     said += if more.is_empty() { "Hãy dịch sang tiếng Việt, ghi pinyin, giải thích từng từ và ngữ pháp thật dễ hiểu, rồi cho mình 2 câu ví dụ tương tự." } else { &more };

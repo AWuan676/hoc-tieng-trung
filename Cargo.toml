@@ -1,7 +1,7 @@
 [workspace]
 members = ["crates/core", "crates/web", "xtask"]
 resolver = "2"
-# Lão sư chạy trên Cloudflare, có thư viện và Cargo.lock riêng.
+# Lão Gà Khô chạy trên Cloudflare, có thư viện và Cargo.lock riêng.
 exclude = ["crates/teacher"]
 
 [profile.release]

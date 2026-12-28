@@ -41,7 +41,7 @@ fn read() -> Route {
         ("lich", _, _) => Route::Plan,
         ("sach", _, _) => Route::Books,
         ("quan-ly", _, _) => Route::Admin,
-        ("lao-su", _, _) => Route::Teacher,
+        ("lao-ga-kho" | "lao-su", _, _) => Route::Teacher,
         ("bai", Some(n), _) => Route::Lesson(n),
         ("bai", None, _) => Route::Lessons,
         ("on-tap", _, _) if at(1) == "the" => Route::Cards(None),
@@ -100,11 +100,11 @@ fn show(from_study: bool) {
         Route::Plan => "Lịch học".into(),
         Route::Books => "Sách của tôi".into(),
         Route::Admin => "Quản lý".into(),
-        Route::Teacher => "Lão sư".into(),
+        Route::Teacher => "Lão Gà Khô".into(),
         Route::Mock(v) => format!("Thi thử HSK {v}"),
         Route::Lesson(n) | Route::Cards(Some(n)) | Route::Write(n, _) | Route::Quiz(n) | Route::Step(n, _) => { let l = b.lesson(*n); format!("HSK {} bài {}: {}", l.book, l.no, l.name) }
     };
-    doc().set_title(&format!("{title} - Học tiếng Trung HSK"));
+    doc().set_title(&format!("{title} - Học tiếng Tung Quổ Rẩn HSK"));
     match &r {
         Route::Home => { html("#app", &view::home()); home::mount(from_study); }
         Route::Lessons => html("#app", &view::lessons()),

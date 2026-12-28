@@ -557,7 +557,7 @@ fn homework_intro(n: usize) -> String {
     format!(r#"<h1>Bài tập chấm điểm</h1><p class="lead">{count} câu theo dạng đề HSK: nghe chọn nghĩa, nghe câu, điền từ, chọn câu đáp, xếp câu.{}</p><p>Đúng từ {} câu trở lên là đạt và mở bài tiếp theo. Chưa đạt thì làm lại, mỗi lần đề khác nhau.</p>{best}<div class="row"><button class="btn gold" data-act="run" data-arg="{n}.1">{}Làm bài</button></div>"#,
         if course::is_review(n) { " Bài này tổng kết cả ba bài vừa học." } else { "" }, (count as f64 * course::PASS).ceil(), icon("quiz"))
 }
-/// Bài lão sư giao.
+/// Bài Lão Gà Khô giao.
 pub fn start_task(id: &str, words: &[&'static Word]) {
     stop();
     R.with_borrow_mut(|r| *r = Run { task: Some(id.into()), tasks: hoc_core::teacher::exercise(words, random), ..Default::default() });
@@ -684,8 +684,8 @@ fn handed_in(id: &str) {
     missed.dedup();
     crate::teacher::hand_in(id, good, size, &missed);
     let list: String = missed.iter().filter_map(|w| book().find(w)).map(|w| format!("<li><div>{}<small>{} {}</small></div></li>", zh(w.zh), w.py, w.vi)).collect();
-    html("#stage", &format!(r##"<div class="end"><h1>Đúng {good} trên {size} câu</h1><p>{}</p>{}<div class="row"><a class="btn gold" href="#/lao-su" data-act="leave">Về chỗ lão sư{}</a></div></div>"##,
-        if missed.is_empty() { "Không sai câu nào. Đã nộp cho thầy." } else { "Đã nộp cho thầy. Những từ cần xem lại:" }, if list.is_empty() { String::new() } else { format!(r#"<ul class="missed wide">{list}</ul>"#) }, icon("next")));
+    html("#stage", &format!(r##"<div class="end"><h1>Đúng {good} trên {size} câu</h1><p>{}</p>{}<div class="row"><a class="btn gold" href="#/lao-ga-kho" data-act="leave">Về chỗ Lão Gà Khô{}</a></div></div>"##,
+        if missed.is_empty() { "Không sai câu nào. Đã nộp cho lão." } else { "Đã nộp cho lão. Những từ cần xem lại:" }, if list.is_empty() { String::new() } else { format!(r#"<ul class="missed wide">{list}</ul>"#) }, icon("next")));
 }
 /// Rời bài đang làm, về trang của bước.
 pub fn leave() { route::redraw(); }

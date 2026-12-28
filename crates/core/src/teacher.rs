@@ -1,4 +1,4 @@
-//! Lão sư: đọc tiến trình, tìm chỗ yếu, chọn bài giao, soạn lời nhắn. Không cần AI, nên luôn đúng và dùng được cả khi hết lượt hỏi.
+//! Lão Gà Khô: đọc tiến trình, tìm chỗ yếu, chọn bài giao, soạn lời nhắn. Không cần AI, nên luôn đúng và dùng được cả khi hết lượt hỏi.
 use crate::{course::{DAY, Kind, Line, Plan, Task, next_step, order_of, single, steps}, progress::Progress, words::{Word, book, shuffle}};
 
 /// Lỗi gần đây, lưu ở ghi chú `@loi`: `từ:số lần:lúc sai`, cách nhau bằng dấu cách, mới nhất đứng đầu.
@@ -134,7 +134,7 @@ pub fn moment(r: &Report, hour: u32) -> Option<Moment> {
 /// Lời nhắn soạn sẵn, dùng khi hết lượt AI. `task` là bài đang chờ làm.
 pub fn message(r: &Report, m: Moment, task: Option<&str>) -> String {
     let what = r.lesson.map_or_else(|| format!("đề thi thử HSK {}", r.volume), |n| format!("{}, bước {}", lesson_name(n), r.step));
-    let extra = task.map(|t| format!("\nBài thầy giao đang chờ: {t}.")).unwrap_or_default();
+    let extra = task.map(|t| format!("\nBài lão giao đang chờ: {t}.")).unwrap_or_default();
     let weak = if r.weak.is_empty() { String::new() } else { format!("\nHôm nay để ý mấy từ này: {}.", list(&r.weak[..r.weak.len().min(3)])) };
     match m {
         Moment::Morning if r.idle.is_none() => format!("你好！Hôm nay mình bắt đầu nhé: {what}. Học bước đầu chỉ mất khoảng 10 phút."),

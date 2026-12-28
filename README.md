@@ -1,4 +1,4 @@
-# Học tiếng Trung HSK 1, 2, 3
+# Học tiếng Tung Quổ Rẩn HSK 1, 2, 3
 
 Trang web dẫn người Việt học theo bộ sách *New HSK Course* (HSK 3.0), 48 bài. Mỗi bài đi đúng trình tự trong sách: khởi động, từ mới, các bài khóa (nghe hai lần, chọn đáp án, đọc, phân vai), ngữ pháp, luyện tập tổng hợp, viết chữ, sách bài tập, rồi bài chấm điểm. Đạt 60% mới mở bài sau. Có lịch hạn cho từng bài, báo trễ, nhắc trên trình duyệt và xuất lịch cho điện thoại.
 
@@ -49,7 +49,7 @@ Cấu hình nằm ở `crates/web/src/config.rs` (được phép công khai), qu
 - Phông: Alegreya, Alegreya Sans, LXGW WenKai (SIL OFL, xem `web/fonts/`).
 - Danh sách từ, tên điểm ngữ pháp và số trang theo bộ New HSK Course 1, 2, 3.
 
-## Lão sư
+## Lão Gà Khô
 
 `crates/teacher` là máy chủ nhỏ viết bằng Rust, chạy trên Cloudflare Workers (gói miễn phí). Mỗi giờ nó xem tiến trình của từng người, nhắn qua Zalo Bot khi tới giờ học hoặc trễ hạn, giao bài theo từ hay sai, và trả lời câu hỏi bằng Gemini. Hết lượt AI thì dùng lời nhắn soạn sẵn trong `crates/core/src/teacher.rs`.
 

@@ -189,7 +189,7 @@ pub fn open_library() {
         }
         if matches!(route::current(), Route::Step(..) | Route::Mock(_) | Route::Books | Route::Lesson(_)) { route::redraw(); }
         crate::admin::check();
-        crate::teacher::push();
+        crate::teacher::find();
     });
 }
 /// Đăng xuất thì đóng kho và xóa phần đã tải về từ kho.
