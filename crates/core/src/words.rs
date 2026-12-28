@@ -1,5 +1,5 @@
 //! Từ vựng được nhúng thẳng vào chương trình từ `words.txt`.
-use std::sync::OnceLock;
+use std::{collections::HashMap, sync::OnceLock};
 
 pub struct Word {
     pub lesson: usize,
@@ -87,6 +87,39 @@ impl Book {
     }
 }
 
+/// Tra một từ gặp trên trang sách: từ vựng của khóa trước, rồi tới `more.txt`. Từ thêm có `lesson` bằng 0 và không có câu ví dụ.
+pub fn look(zh: &str) -> Option<&'static Word> {
+    static ALL: OnceLock<HashMap<&'static str, &'static Word>> = OnceLock::new();
+    static MORE: OnceLock<Vec<Word>> = OnceLock::new();
+    ALL.get_or_init(|| {
+        let more = MORE.get_or_init(|| include_str!("../more.txt").lines().filter(|l| !l.starts_with('#')).filter_map(|l| {
+            let mut f = l.trim_end().split('|');
+            Some(Word { lesson: 0, zh: f.next()?, py: f.next()?, tone: f.next()?, vi: f.next()?, hv: "", ex: "", ex_py: "", ex_vi: "", note: "", strokes: 0 })
+        }).collect());
+        more.iter().chain(&book().words).map(|w| (w.zh, w)).collect()
+    }).get(zh).copied()
+}
+pub fn han(c: char) -> bool { ('\u{3400}'..='\u{9fff}').contains(&c) }
+/// Cắt một dãy chữ thành từ sao cho ít mảnh nhất, ngang nhau thì chuộng từ vựng của khóa. Trả về (vị trí, số chữ, từ).
+pub fn cut(chars: &[char]) -> Vec<(usize, usize, Option<&'static Word>)> {
+    let n = chars.len();
+    let mut best = vec![(0u32, 1usize, None); n + 1];
+    for i in (0..n).rev() {
+        best[i] = (best[i + 1].0 + 40, 1, None);
+        if !han(chars[i]) { continue; }
+        let mut s = String::new();
+        for k in 1..=5.min(n - i) {
+            s.push(chars[i + k - 1]);
+            let Some(w) = look(&s) else { continue };
+            let cost = best[i + k].0 + if w.lesson > 0 { 10 } else { 12 };
+            if cost <= best[i].0 { best[i] = (cost, k, Some(w)); }
+        }
+    }
+    let (mut out, mut i) = (vec![], 0);
+    while i < n { let (_, k, w) = best[i]; out.push((i, k, w)); i += k; }
+    out
+}
+
 /// Bỏ dấu để tra từ. Nhận chuỗi đã tách dấu (NFD).
 pub fn fold(nfd: &str) -> String {
     nfd.chars()
@@ -131,6 +164,35 @@ mod tests {
             let text = std::fs::read_to_string(dir.join(format!("{:x}.txt", c as u32))).unwrap_or_default();
             assert!(!crate::stroke::parse(&text).is_empty(), "thiếu nét của {c}");
         }
+    }
+
+    #[test]
+    fn every_page_word_has_a_meaning() {
+        for l in include_str!("../more.txt").lines().filter(|l| !l.starts_with('#')) {
+            let f: Vec<&str> = l.split('|').collect();
+            assert!(f.len() == 4 && f.iter().all(|x| !x.trim().is_empty()) && f[2].len() == f[0].chars().count(), "{l}");
+            assert!(book().find(f[0]).is_none(), "{} đã có trong từ vựng", f[0]);
+        }
+        let words = |s: &str| cut(&s.chars().collect::<Vec<_>>()).into_iter().map(|(_, _, w)| w.map_or("?", |w| w.zh)).collect::<Vec<_>>().join(" ");
+        assert_eq!(words("我不想去"), "我 不想 去");
+        assert_eq!(words("王一飞，你好"), "王一飞 ? 你好");
+        assert_eq!(look("你好").unwrap().lesson, 1);
+        assert_eq!(look("教程").unwrap().lesson, 0);
+    }
+    /// Chạy tay: `TRANG=tệp cargo test -p hoc-core pages -- --ignored --nocapture`, mỗi dòng của tệp là một dòng chữ trên trang.
+    #[test]
+    #[ignore]
+    fn pages_are_covered() {
+        let text = std::fs::read_to_string(std::env::var("TRANG").unwrap()).unwrap();
+        let (mut all, mut lost) = (0, HashMap::<char, usize>::new());
+        for l in text.lines() {
+            let c: Vec<char> = l.chars().collect();
+            for (i, _, w) in cut(&c) { if w.is_none() && han(c[i]) { *lost.entry(c[i]).or_default() += 1; } }
+            all += c.iter().filter(|c| han(**c)).count();
+        }
+        let mut l: Vec<_> = lost.into_iter().collect();
+        l.sort_by_key(|x| std::cmp::Reverse(x.1));
+        println!("{all} chữ, thiếu {}: {}", l.iter().map(|x| x.1).sum::<usize>(), l.iter().map(|x| format!("{}{}", x.0, x.1)).collect::<Vec<_>>().join(" "));
     }
 
     #[test]

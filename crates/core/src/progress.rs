@@ -1,4 +1,5 @@
 //! Lịch ôn giãn cách và việc gộp tiến trình giữa các máy.
+use crate::habit;
 use std::collections::BTreeMap;
 
 const DAY: f64 = 86_400_000.0;
@@ -121,12 +122,18 @@ impl Progress {
         )
     }
     pub fn merge(&mut self, other: &Progress) {
+        // Chuỗi ngày học của hai máy thì cộng lại, không phải máy nào ghi sau thì thắng.
+        let both = self.1.get(habit::STREAK).cloned().zip(other.1.get(habit::STREAK).cloned());
         let fresh = other.newer_than(self);
         for k in fresh.0.keys().chain(fresh.1.keys()) { self.2.remove(k); }
         for k in fresh.2.keys() { self.0.remove(k); self.1.remove(k); }
         self.0.extend(fresh.0);
         self.1.extend(fresh.1);
         self.2.extend(fresh.2);
+        if let Some((a, b)) = both {
+            let (text, t) = (habit::join(&a.text, &b.text), a.t.max(b.t));
+            if let Some(n) = self.1.get_mut(habit::STREAK) { if n.text != text { *n = Note { text, t: t + 1.0 }; } }
+        }
     }
     pub fn encode(&self) -> String {
         self.entries().map(|(k, v)| format!("{k}={v}\n")).collect()

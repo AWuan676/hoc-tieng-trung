@@ -1,6 +1,6 @@
 //! Tiến trình đang dùng và chủ của nó (khách, hoặc tài khoản Google).
 use crate::{cloud::{self, Sync, User}, dom::*, route, view};
-use hoc_core::{course::{self, Plan}, progress::Progress, words::{Word, book}};
+use hoc_core::{course::{self, Plan}, habit::{self, Fire, Settings, Streak}, progress::Progress, words::{Word, book}};
 use std::cell::RefCell;
 
 struct State {
@@ -52,8 +52,19 @@ pub fn edit<R>(f: impl FnOnce(&mut Progress) -> R) -> R {
     change(|p| out = Some(f(p)));
     out.expect("change luôn gọi hàm")
 }
+/// Múi giờ của máy, tính bằng mili giây.
+pub fn zone() -> f64 { -js_sys::Date::new_0().get_timezone_offset() * 60_000.0 }
+/// Vừa học xong một việc: giữ lửa cho hôm nay. Mốc đẹp thì ăn mừng.
+fn study(f: impl FnOnce(&mut Progress)) {
+    let mut lit = None;
+    change(|p| { f(p); lit = habit::touch(p, now(), zone()); });
+    if let Some(n) = lit { if settings().streak { crate::teacher::kindled(n); } }
+}
+pub fn settings() -> Settings { progress(Settings::of) }
+pub fn set_settings(s: Settings) { set_note(habit::SETTINGS, &s.encode()); }
+pub fn streak() -> (Streak, Fire, i64) { let today = habit::day(now(), zone()); let s = progress(|p| habit::streak(p, zone())); (s, s.fire(today), today) }
 pub fn mark(zh: &str, remembered: bool) {
-    change(|p| { p.mark(zh, remembered, now()); });
+    study(|p| { p.mark(zh, remembered, now()); });
 }
 /// Ghi nhận câu làm đúng hay sai của từ `zh`, để Lão Gà Khô biết chỗ hay nhầm.
 pub fn answered(zh: &str, ok: bool) {
@@ -63,7 +74,8 @@ pub fn note(key: &str) -> Option<String> {
     progress(|p| p.note(key).map(str::to_string))
 }
 pub fn set_note(key: &str, text: &str) {
-    if note(key).as_deref() != Some(text) { change(|p| p.set_note(key, text, now())); }
+    if note(key).as_deref() == Some(text) { return; }
+    if habit::is_study(key) { study(|p| p.set_note(key, text, now())) } else { change(|p| p.set_note(key, text, now())) }
 }
 
 /// Các bước đã xong của bài `n`, mỗi bit một bước.

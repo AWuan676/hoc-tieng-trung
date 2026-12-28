@@ -388,7 +388,7 @@ fn text_step(n: usize, k: usize) -> String {
     if pack::has(l.book) {
         let (main, new) = (format!("t{}-{}", l.no, 2 * k - 1), format!("t{}-{}", l.no, 2 * k));
         out += &if on_page(l.book, 's', place(n).texts[k - 1].0) {
-            format!(r#"<div class="row">{}{}</div><ol class="todo-list"><li>Nghe trọn bài <b>hai lần</b>. Dòng đang đọc sẽ sáng lên trên trang.</li><li>Chạm vào từng câu trên trang để nghe lại đúng câu đó, rồi bấm micro dưới trang, đọc to theo và xem chữ nào chưa đúng.</li><li>Che lời một nhân vật, tự nói phần của người đó.</li></ol>"#, listen_button(&main, "Nghe bài khóa", true), if pack::contains(l.book, &new) { listen_button(&new, "Nghe từ mới", false) } else { String::new() })
+            format!(r#"<div class="row">{}{}</div><ol class="todo-list"><li>Nghe trọn bài <b>hai lần</b>. Dòng đang đọc sẽ sáng lên trên trang.</li><li>Chạm vào chữ nào cũng ra nghĩa và tiếng của chữ đó. Muốn nghe lại cả câu thì chạm loa nhỏ ở đầu câu, rồi bấm micro dưới trang, đọc to theo và xem chữ nào chưa đúng.</li><li>Che lời một nhân vật, tự nói phần của người đó.</li></ol>"#, listen_button(&main, "Nghe bài khóa", true), if pack::contains(l.book, &new) { listen_button(&new, "Nghe từ mới", false) } else { String::new() })
         } else {
             format!(r#"<ol class="todo-list"><li>Đọc câu hỏi trong sách, rồi nghe trọn bài <b>hai lần</b> và chọn đáp án.</li><li>Nghe lại, đọc to theo từng câu.</li><li>Phân vai: che lời một nhân vật và tự nói phần đó.</li><li>Đọc phần giải thích của Tiểu Ngữ (小语讲堂) ngay sau bài.</li></ol>{}{}"#,
             player(l.book, &format!("t{}-{}", l.no, 2 * k - 1), "Bài khóa", true), player(l.book, &format!("t{}-{}", l.no, 2 * k), "Từ mới của bài này", false))

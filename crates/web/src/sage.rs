@@ -1,6 +1,6 @@
 //! Lão Gà Khô bằng xương bằng thịt: chibi tu tiên cưỡi phi kiếm bay quanh trang, nói bằng bong bóng, bấm vào thì mở khung chat.
 use crate::{dom::*, route::{self, Route}, state, teacher};
-use hoc_core::words::book;
+use hoc_core::{habit::Fire, words::book};
 use js_sys::Math::random;
 use std::cell::{Cell, RefCell};
 use web_sys::PointerEvent;
@@ -26,7 +26,7 @@ fn screen() -> (f64, f64) { let w = win(); let f = |v: Result<wasm_bindgen::JsVa
 fn small() -> bool { screen().0 < 760.0 }
 fn size() -> f64 { if small() { 74.0 } else { 116.0 } }
 /// Đang làm việc cần nhìn kỹ thì lão nép một góc, không bay ngang mặt chữ.
-fn studying() -> bool { !matches!(route::current(), Route::Home | Route::Roadmap | Route::Lessons | Route::Plan | Route::Books | Route::Admin | Route::Review | Route::Search | Route::Teacher | Route::Wipe) || q(".ask-box").is_some() }
+fn studying() -> bool { !matches!(route::current(), Route::Home | Route::Roadmap | Route::Lessons | Route::Plan | Route::Books | Route::Admin | Route::Review | Route::Search(_) | Route::Teacher | Route::Wipe) || q(".ask-box").is_some() }
 /// Khoảng cách với đáy màn hình, để không đứng lên thanh nút.
 fn floor() -> f64 {
     if let Some(m) = qh(".map") { m.offset_height() as f64 + 6.0 } else if q(".dock").is_none() { 8.0 } else if small() { screen().1 * 0.44 + 66.0 } else { 74.0 }
@@ -94,7 +94,7 @@ fn think() {
 }
 fn act() {
     look();
-    if q("#lao.says").is_none() && now() - QUIP.get() > 240_000.0 && !studying() { if QUIP.replace(now()) > 0.0 { return say(&quip(), 9000); } }
+    if q("#lao.says").is_none() && now() - QUIP.get() > [f64::MAX, 600_000.0, 240_000.0, 120_000.0][state::settings().talk.min(3) as usize] && !studying() { if QUIP.replace(now()) > 0.0 { return say(&quip(), 9000); } }
     // Đang nói thì đứng yên cho người ta đọc.
     if studying() || calm() || q("#lao.says").is_some() { return; }
     let (w, h) = screen();
@@ -117,6 +117,7 @@ pub fn look() {
 fn quip() -> String {
     if teacher::overdue() { return ["Bài đâu? Lão đếm tới ba!", "Còn lướt nữa à? Bài quá hạn rồi kìa!", "Phất trần của lão ngứa rồi đấy."][(random() * 3.0) as usize % 3].into(); }
     if let Some(d) = teacher::due_text() { if random() < 0.5 { return format!("Nhớ bài lão giao, hạn {d}."); } }
+    if let (true, (_, Fire::Fading(n), _)) = (state::settings().streak, state::streak()) { if n >= 2 && random() < 0.5 { return format!("Lửa {n} ngày của bạn hôm nay chưa thắp. Học một việc là giữ được."); } }
     let due = state::due().len();
     if due > 0 && random() < 0.5 { return format!("{due} từ tới hạn ôn rồi. Ôn đi kẻo tẩu hỏa nhập ma."); }
     // Đố một từ đã học.

@@ -24,7 +24,7 @@ pub fn keys(p: &Progress, scope: Scope, part: Part) -> Vec<String> {
         match (part, kind) {
             (Part::Steps, "@s" | "@v" | "@k") | (Part::Work, "@w" | "@h" | "@c") => scope.covers(n),
             (Part::Work, "@m") | (Part::Plan, "@plan" | "@xin") => scope.covers_book(n),
-            (Part::Work, "@g") | (Part::Steps, "@o") => scope == Scope::All,
+            (Part::Work, "@g") | (Part::Steps, "@o" | "@lua") => scope == Scope::All,
             _ => false,
         }
     }).cloned().collect()

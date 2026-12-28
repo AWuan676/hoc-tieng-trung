@@ -21,7 +21,7 @@ pub enum Route {
     Teacher,
     Wipe,
     Review,
-    Search,
+    Search(String),
 }
 thread_local!(static NOW: RefCell<Option<Route>> = const { RefCell::new(None) });
 
@@ -50,7 +50,7 @@ fn read() -> Route {
         ("bai", None, _) => Route::Lessons,
         ("on-tap", _, _) if at(1) == "the" => Route::Cards(None),
         ("on-tap", _, _) => Route::Review,
-        ("tra-tu", _, _) => Route::Search,
+        ("tra-tu", _, _) => Route::Search(at(1).to_string()),
         _ => Route::Home,
     }
 }
@@ -94,7 +94,7 @@ fn show(from_study: bool) {
     let r = current();
     // Mở bài của quyển nào thì quyển đó thành quyển đang học.
     if let Route::Lesson(n) | Route::Step(n, _) = r { crate::state::set_volume(book().lesson(n).book); }
-    let mode = match r { Route::Home => "home", Route::Cards(_) | Route::Quiz(_) => "focus", Route::Write(..) => "desk", Route::Step(..) | Route::Mock(_) => "learn", Route::Lesson(n) if pack::has(book().lesson(n).book) => "learn", _ => "page" };
+    let mode = match r { Route::Search(_) => "hanzii", Route::Home => "home", Route::Cards(_) | Route::Quiz(_) => "focus", Route::Write(..) => "desk", Route::Step(..) | Route::Mock(_) => "learn", Route::Lesson(n) if pack::has(book().lesson(n).book) => "learn", _ => "page" };
     if let Some(b) = doc().body() { let _ = b.set_attribute("data-mode", mode);
         // Mỗi trang một sắc; trang của bài thì theo sắc của bài.
         let pig = match r { Route::Lesson(n) | Route::Step(n, _) | Route::Write(n, _) | Route::Quiz(n) | Route::Cards(Some(n)) => view::pigment(n), Route::Lessons => 0, Route::Plan | Route::Mock(_) => 2, Route::Review | Route::Cards(None) => 3, Route::Books | Route::Teacher => 4, _ => 1 };
@@ -106,7 +106,7 @@ fn show(from_study: bool) {
         Route::Roadmap => "Lộ trình chi tiết".into(),
         Route::Lessons => "Bài học".into(),
         Route::Review | Route::Cards(None) => "Ôn tập".into(),
-        Route::Search => "Tra từ".into(),
+        Route::Search(_) => "Tra từ".into(),
         Route::Plan => "Lịch học".into(),
         Route::Books => "Sách của tôi".into(),
         Route::Admin => "Quản lý".into(),
@@ -129,7 +129,7 @@ fn show(from_study: bool) {
         Route::Wipe => html("#app", &wipe::page()),
         Route::Teacher => { html("#app", &teacher::page()); teacher::mounted(); }
         Route::Review => html("#app", &view::review()),
-        Route::Search => { html("#app", &view::search()); view::filter(); }
+        Route::Search(w) => html("#app", &crate::hanzii::page(w)),
         Route::Cards(n) => study::cards(*n),
         Route::Quiz(n) => study::quiz(*n),
         Route::Write(n, zh) => pad::open(*n, zh),

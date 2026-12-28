@@ -47,6 +47,7 @@ Cấu hình nằm ở `crates/web/src/config.rs` (được phép công khai), qu
 - Tranh: Vương Hy Mạnh, *Thiên Lý Giang Sơn đồ* (1113), Bảo tàng Cố Cung, qua Wikimedia Commons, phạm vi công cộng.
 - Nét chữ: [Hanzi Writer](https://hanziwriter.org) (MIT) là nguồn của cách chấm nét; dữ liệu từ Make Me a Hanzi (Arphic Public License, xem `web/strokes/ARPHICPL.txt`).
 - Phông: Alegreya, Alegreya Sans, LXGW WenKai (SIL OFL, xem `web/fonts/`).
+- Nghĩa của từ ngoài danh sách khóa (`crates/core/more.txt`): rút gọn và chỉnh lại từ [CVDICT](https://github.com/ph0ngp/CVDICT) của Phong Phan, CC BY-SA 4.0; tệp đó cũng theo giấy phép này.
 - Danh sách từ, tên điểm ngữ pháp và số trang theo bộ New HSK Course 1, 2, 3.
 
 ## Lão Gà Khô

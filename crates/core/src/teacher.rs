@@ -1,5 +1,5 @@
 //! Lão Gà Khô: đọc tiến trình, tìm chỗ yếu, chọn bài giao, soạn lời nhắn. Không cần AI, nên luôn đúng và dùng được cả khi hết lượt hỏi.
-use crate::{course::{DAY, Kind, Line, Plan, Task, next_step, order_of, single, steps}, place, progress::Progress, words::{Word, book, shuffle}};
+use crate::{course::{DAY, Kind, Line, Plan, Task, next_step, order_of, single, steps}, habit::{self, Fire, Settings}, place, progress::Progress, words::{Word, book, shuffle}};
 
 /// Lỗi gần đây, lưu ở ghi chú `@loi`: `từ:số lần:lúc sai`, cách nhau bằng dấu cách, mới nhất đứng đầu.
 pub const MISTAKES: &str = "@loi";
@@ -35,6 +35,9 @@ pub struct Report {
     pub today: usize,
     pub idle: Option<i64>,
     pub hour: u32,
+    pub set: Settings,
+    /// Chuỗi ngày học, đã tính theo hôm nay.
+    pub fire: Fire,
 }
 /// 0 giờ địa phương của ngày chứa `t`; `zone` là độ lệch múi giờ tính bằng mili giây.
 pub fn midnight(t: f64, zone: f64) -> f64 { ((t + zone) / DAY).floor() * DAY - zone }
@@ -70,6 +73,8 @@ pub fn report(p: &Progress, now: f64, zone: f64) -> Report {
         today: stamps.iter().filter(|t| **t >= day).count(),
         idle: (last > 0.0).then(|| ((day - midnight(last, zone)) / DAY).round() as i64),
         hour: plan(volume).map_or(20, |x| x.hour),
+        set: Settings::of(p),
+        fire: habit::streak(p, zone).fire(habit::day(now, zone)),
     }
 }
 
@@ -124,8 +129,9 @@ pub fn clock(t: f64, now: f64, zone: f64) -> String {
 #[derive(Clone, Copy, PartialEq, Debug)]
 pub enum Nag { Warn, Scold(u32) }
 /// Có cần giục hay mắng về bài đang chờ không. `stage` là số lần đã giục; trả về mốc mới. Mắng tăng dần rồi thôi, không nhắn đêm.
-pub fn nag(stage: u32, made: f64, due: f64, now: f64, hour: u32) -> Option<(u32, Nag)> {
-    if due <= 0.0 || !(7..=22).contains(&hour) { return None; }
+pub fn nag(stage: u32, made: f64, due: f64, now: f64, hour: u32, talk: u8) -> Option<(u32, Nag)> {
+    // Chọn im lặng thì không giục; chọn ít thì chỉ mắng đúng một lần khi vừa trễ.
+    if talk == 0 || (talk == 1 && (now < due || stage >= 2)) || due <= 0.0 || !(7..=22).contains(&hour) { return None; }
     if now < due { return (stage == 0 && due - now <= 1.3 * HOUR && now - made >= 0.9 * HOUR).then_some((1, Nag::Warn)); }
     let over = (now - due) / HOUR;
     match stage {
@@ -136,7 +142,7 @@ pub fn nag(stage: u32, made: f64, due: f64, now: f64, hour: u32) -> Option<(u32,
     }
 }
 /// Lúc sẽ giao bài đột xuất kế tiếp; bỏ học lâu thì thưa đi.
-pub fn next_surprise(now: f64, idle: i64, roll: f64) -> f64 { let gap = if idle > 5 { 60.0 + 36.0 * roll } else { 10.0 + 28.0 * roll }; now + gap * HOUR }
+pub fn next_surprise(now: f64, idle: i64, roll: f64, set: Settings) -> Option<f64> { let (a, b) = set.gap()?; let gap = if idle > 5 { 60.0 + 36.0 * roll } else { a + (b - a) * roll }; Some(now + gap * HOUR) }
 /// Lời mắng soạn sẵn, dùng khi hết lượt AI.
 pub fn scolding(level: Nag, task: &str, due: &str, roll: f64) -> String {
     let pick = |list: [&str; 3]| list[((roll * 3.0) as usize).min(2)].to_string();
@@ -195,19 +201,24 @@ pub fn brief(r: &Report) -> String {
     s += &match (r.due, r.late) { (None, _) => "Chưa đặt lịch học nên chưa có hạn.\n".to_string(), (_, l) if l > 0 => format!("Trễ hạn {l} ngày.\n"), (Some(_), _) => "Đang kịp hạn.\n".into() };
     s += &match r.idle { None => "Chưa học buổi nào.\n".to_string(), Some(0) => format!("Hôm nay có học ({} mục).\n", r.today), Some(d) => format!("Đã {d} ngày không học.\n") };
     s += &format!("Đã nhớ {} từ, {} từ tới hạn ôn.\n", r.known, r.to_review);
+    if r.set.streak { s += &match r.fire { Fire::Lit(n) => format!("Chuỗi ngày học: {n} ngày, hôm nay đã giữ được.\n"), Fire::Fading(n) => format!("Chuỗi ngày học: {n} ngày, hôm nay CHƯA học nên sắp đứt.\n"), Fire::Out => "Chưa có chuỗi ngày học.\n".into() }; }
     if !r.weak.is_empty() { s += &format!("Từ hay sai hoặc chưa nhớ: {}.\n", list(&r.weak[..r.weak.len().min(10)])); }
     for (n, x) in &r.scores { s += &format!("Điểm {}: {x}.\n", lesson_name(*n)); }
     s
 }
 
 #[derive(Clone, Copy, PartialEq, Debug)]
-pub enum Moment { Morning, Noon, Evening }
+pub enum Moment { Morning, Noon, Evening, /** Hỏi han ngẫu nhiên, chỉ khi người học chọn nhắn nhiều. */ Hello, /** Tối rồi mà chuỗi ngày học sắp đứt. */ Streak }
 /// Giờ này có nên nhắn không. Bỏ học lâu thì thưa dần, để nhắc chứ không làm phiền.
 pub fn moment(r: &Report, hour: u32) -> Option<Moment> {
-    let idle = r.idle.unwrap_or(0);
-    if idle > 5 && idle % 3 != 0 { return None; }
+    let (idle, talk) = (r.idle.unwrap_or(0), r.set.talk);
+    if talk == 0 || (idle > 5 && idle % 3 != 0) { return None; }
     if hour == r.hour { return Some(Moment::Evening); }
     if idle > 5 { return None; }
+    // Nhắc giữ chuỗi: muộn hơn giờ học hai tiếng, nhưng không quá 22 giờ.
+    if r.set.streak && matches!(r.fire, Fire::Fading(n) if n >= 2) && hour == (r.hour + 2).clamp(20, 22) { return Some(Moment::Streak); }
+    if talk == 1 { return None; }
+    if talk == 3 && matches!(hour, 11 | 16 | 18) { return Some(Moment::Hello); }
     match hour { 8 if r.hour > 10 => Some(Moment::Morning), 13 if r.late > 0 && r.today == 0 && r.hour > 15 => Some(Moment::Noon), _ => None }
 }
 /// Lời nhắn soạn sẵn, dùng khi hết lượt AI. `task` là bài đang chờ làm.
@@ -220,6 +231,8 @@ pub fn message(r: &Report, m: Moment, task: Option<&str>) -> String {
         Moment::Morning => format!("早上好！Việc hôm nay: {what}.{}{weak}{extra}", if r.late > 0 { format!(" Đang trễ {} ngày, cố gỡ một bước nhé.", r.late) } else { String::new() }),
         Moment::Noon => format!("Bạn đang trễ {} ngày ở {what}. Tranh thủ 15 phút làm một bước thôi cũng được. Bận quá thì vào Lịch xin dời hạn.{extra}", r.late),
         Moment::Evening if r.today > 0 => format!("Hôm nay bạn học được {} mục, 很好！{}{extra}", r.today, if r.to_review > 0 { format!(" Còn {} từ tới hạn ôn, làm nốt trước khi ngủ thì nhớ lâu hơn.", r.to_review) } else { " Mai mình học tiếp.".into() }),
+        Moment::Hello => "Lão đang ngồi uống trà, nhớ ra bạn nên ghé hỏi một câu. Hôm nay thế nào?".into(),
+        Moment::Streak => { let n = match r.fire { Fire::Lit(n) | Fire::Fading(n) => n, Fire::Out => 0 }; format!("Lửa {n} ngày sắp tắt! Ôn vài từ thôi cũng giữ được, còn kịp trước nửa đêm.") }
         Moment::Evening => format!("Tới giờ học rồi. {} Việc cần làm: {what}.{weak}{extra}", match r.idle { Some(d) if d > 1 => format!("Đã {d} ngày bạn chưa mở sách."), _ => "Hôm nay bạn chưa học gì.".into() }),
     }
 }
@@ -319,13 +332,13 @@ mod tests {
         assert_eq!(deadline(at(21.0), 3.0, ZONE), at(33.0));
         assert_eq!(clock(at(33.0), at(21.0), ZONE), "9:00 ngày mai");
         assert_eq!(clock(at(14.5), at(10.0), ZONE), "14:30 hôm nay");
-        assert_eq!(nag(0, at(10.0), at(14.0), at(11.0), 11), None);
-        assert_eq!(nag(0, at(10.0), at(14.0), at(13.0), 13), Some((1, Nag::Warn)));
-        assert_eq!(nag(1, at(10.0), at(14.0), at(14.1), 14), Some((2, Nag::Scold(1))));
-        assert_eq!(nag(2, at(10.0), at(14.0), at(15.0), 15), None);
-        assert_eq!(nag(2, at(10.0), at(14.0), at(17.0), 17), Some((3, Nag::Scold(2))));
-        assert_eq!(nag(2, at(10.0), at(14.0), at(23.5), 23), None);
-        assert_eq!(nag(7, at(10.0), at(14.0), at(990.0), 9), None);
+        assert_eq!(nag(0, at(10.0), at(14.0), at(11.0), 11, 2), None);
+        assert_eq!(nag(0, at(10.0), at(14.0), at(13.0), 13, 2), Some((1, Nag::Warn)));
+        assert_eq!(nag(1, at(10.0), at(14.0), at(14.1), 14, 2), Some((2, Nag::Scold(1))));
+        assert_eq!(nag(2, at(10.0), at(14.0), at(15.0), 15, 2), None);
+        assert_eq!(nag(2, at(10.0), at(14.0), at(17.0), 17, 2), Some((3, Nag::Scold(2))));
+        assert_eq!(nag(2, at(10.0), at(14.0), at(23.5), 23, 2), None);
+        assert_eq!(nag(7, at(10.0), at(14.0), at(990.0), 9, 2), None);
         let (rest, words) = orders("Nào! [[GIAO: 你好, 你好, 谢谢]]\n[[HAN: 5 giờ]]");
         assert_eq!((words.len(), hours(&rest)), (2, ("Nào!".to_string(), Some(5.0))));
         let mut seed = 0.3;
@@ -341,5 +354,33 @@ mod tests {
         for t in ["Cho em bài tập", "Lão ơi cho em bài ngắn thôi", "hôm nay em lười quá, cho em bài ngắn thôi", "giao bài đi lão", "cho tao thêm bài tập", "Em muốn xin thêm bài", "ra đề cho em làm", "cho mình vài bài tập nhé!", "cho em một bài đi"] { assert!(asks_for_task(t), "{t}"); }
         for t in ["吗 và 呢 khác gì", "bài này khó quá", "xin lỗi lão, bài hôm qua em quên", "đừng giao bài nữa", "bài 3 nói về gì", "cho em hỏi bài 3", "cho em bài 3 với", "cho em bài hát tiếng Trung", "sao lão cứ giao bài hoài", "em không muốn giao bài", "alo", "tối nay ăn gì", "em làm xong bài rồi", "giải thích bài khóa 2", "em khỏi cần giao bài", "lão đã giao bài gì"] { assert!(!asks_for_task(t), "{t}"); }
         assert!(asks_about_study("em học tới đâu rồi") && asks_about_study("lão đã giao bài tập gì") && !asks_about_study("hôm nay mệt quá"));
+    }
+
+    #[test]
+    fn settings_change_how_often_he_writes() {
+        let day = midnight(1.8e12, ZONE);
+        let mut p = Progress::default();
+        for d in 1..=4 { p.mark(["你好", "谢谢", "再见", "老师"][d - 1], true, day - d as f64 * DAY + 3.6e7); }
+        p.set_note("@plan1", "0,1,3,19", day - 9.0 * DAY);
+        let hours = |set: &str, p: &Progress| { let mut p = p.clone(); if !set.is_empty() { p.set_note(habit::SETTINGS, set, 1.0); } let r = report(&p, day + 8.0 * HOUR, ZONE); (0..24).filter_map(|h| moment(&r, h).map(|m| (h, m))).collect::<Vec<_>>() };
+        assert_eq!(hours("2,1,0,1", &p), []);
+        assert_eq!(hours("2,1,1,0", &p), [(19, Moment::Evening)]);
+        assert_eq!(hours("2,1,1,1", &p), [(19, Moment::Evening), (21, Moment::Streak)]);
+        assert_eq!(hours("", &p), hours("2,1,2,1", &p));
+        assert_eq!(hours("2,1,2,0", &p).iter().filter(|m| m.1 == Moment::Streak || m.1 == Moment::Hello).count(), 0);
+        assert_eq!(hours("2,1,3,1", &p).iter().filter(|m| m.1 == Moment::Hello).count(), 3);
+        // Hôm nay đã học thì không dọa đứt chuỗi.
+        p.mark("您", true, day + HOUR);
+        habit::touch(&mut p, day + HOUR, ZONE);
+        assert!(hours("2,1,2,1", &p).iter().all(|m| m.1 != Moment::Streak));
+        assert!(brief(&report(&p, day + 8.0 * HOUR, ZONE)).contains("Chuỗi ngày học: 5 ngày"));
+        let set = |t: u8| Settings { task: t, ..Settings::default() };
+        assert_eq!(next_surprise(0.0, 0, 0.5, set(0)), None);
+        assert!(next_surprise(0.0, 0, 1.0, set(3)).unwrap() < next_surprise(0.0, 0, 0.0, set(2)).unwrap() && next_surprise(0.0, 0, 1.0, set(2)).unwrap() < next_surprise(0.0, 0, 0.0, set(1)).unwrap());
+        // Mức nhắn tin cũng quyết định việc giục và mắng.
+        let (made, due) = (day + 8.0 * HOUR, day + 12.0 * HOUR);
+        assert_eq!([0, 1, 2].map(|k| nag(0, made, due, due - 1000.0, 11, k).is_some()), [false, false, true]);
+        assert_eq!([0, 1, 2].map(|k| nag(0, made, due, due + 1000.0, 12, k).is_some()), [false, true, true]);
+        assert_eq!([0, 1, 2].map(|k| nag(2, made, due, due + 4.0 * HOUR, 16, k).is_some()), [false, false, true]);
     }
 }

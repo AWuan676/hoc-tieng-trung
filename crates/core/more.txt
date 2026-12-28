@@ -1,0 +1,1951 @@
+# Từ có trong sách mà không nằm trong danh sách từ vựng của khóa: chữ|pinyin|thanh|nghĩa.
+# Nghĩa rút gọn và chỉnh lại từ CVDICT (Phong Phan, CC BY-SA 4.0, github.com/ph0ngp/CVDICT), nên tệp này cũng theo CC BY-SA 4.0.
+例如|lìrú|42|ví dụ, chẳng hạn như
+教程|jiàochéng|42|giáo trình, khóa học
+白家月|Bái Jiāyuè|214|Bạch Gia Nguyệt, nhân vật trong sách
+部分|bùfen|40|phần, bộ phận
+词语|cíyǔ|23|từ ngữ
+课文|kèwén|42|bài đọc
+王一雪|Wáng Yīxuě|213|Vương Nhất Tuyết, nhân vật trong sách
+正确|zhèngquè|44|đúng; chính xác; phải
+小语|Xiǎoyǔ|33|Tiểu Ngữ, trợ giảng AI trong sách
+朗读|lǎngdú|32|đọc to lên
+答案|dá'àn|24|câu trả lời; giải pháp
+李文|Lǐ Wén|32|Lý Văn, nhân vật trong sách
+学练手册|xuéliànshǒucè|2434|sách học và luyện tập (sách bài tập)
+图片|túpiàn|24|bức tranh; bức ảnh
+刘明|Liú Míng|22|Lưu Minh, nhân vật trong sách
+讲堂|jiǎngtáng|32|giảng đường
+生词|shēngcí|12|từ mới
+动词|dòngcí|42|động từ
+第一|dìyī|41|thứ nhất, đầu tiên
+中|zhōng|1|giữa, trong, bên trong
+表示|biǎoshì|34|biểu thị, cho thấy, bày tỏ
+角色|juésè|24|vai trò; vai (trong vở kịch hoặc phim,...)
+第二|dì'èr|44|thứ hai
+例|lì|4|ví dụ
+陈天中|Chén Tiānzhōng|211|Trần Thiên Trung, nhân vật trong sách
+并|bìng|4|và, đồng thời; (trước phủ định) hoàn toàn (không)
+杨同乐|Yáng Tónglè|224|Dương Đồng Lạc, nhân vật trong sách
+读后|dúhòu|24|sau khi đọc
+安妮|Ānnī|11|Annie, nhân vật trong sách
+每天|měitiān|31|mỗi ngày; hàng ngày
+匹配|pǐpèi|34|ghép cặp, nối cho khớp
+组|zǔ|3|nhóm, tổ
+王一飞|Wáng Yīfēi|211|Vương Nhất Phi, nhân vật trong sách
+王|wáng|2|họ Vương; vua
+填空|tiánkòng|24|điền vào chỗ trống
+使用|shǐyòng|34|sử dụng, dùng
+看看|kànkan|40|xem thử, ngó qua
+情况|qíngkuàng|24|tình hình, hoàn cảnh
+大声|dàshēng|41|giọng to; bằng giọng to; to tiếng
+李|lǐ|3|họ Lý; cây mận
+刘小雪|Liú Xiǎoxuě|233|Lưu Tiểu Tuyết, nhân vật trong sách
+家里|jiālǐ|13|ở nhà, trong nhà
+几个|jǐge|30|mấy cái, vài cái
+表达|biǎodá|32|diễn đạt; truyền tải
+用法|yòngfǎ|43|cách dùng
+模拟|mónǐ|23|mô phỏng, thi thử
+听懂|tīngdǒng|13|nghe hiểu
+补语|bǔyǔ|33|bổ ngữ
+拼音|pīnyīn|11|phiên âm (pinyin)
+活动|huódòng|24|hoạt động
+描述|miáoshù|24|mô tả; sự mô tả
+回家|huíjiā|21|trở về nhà
+吃饭|chīfàn|14|ăn cơm
+短语|duǎnyǔ|33|cụm từ
+结构|jiégòu|24|cấu trúc
+读一读|dúyīdú|212|đọc thử, đọc một lượt
+不能|bùnéng|42|không thể; không được; không nên
+两人|liǎngrén|32|hai người
+语言|yǔyán|32|ngôn ngữ
+动作|dòngzuò|44|chuyển động; cử động; hành động
+不是|bùshì|44|không phải; không phải là
+就要|jiùyào|44|sắp, sắp sửa
+读音|dúyīn|21|cách đọc, âm đọc
+还有|háiyǒu|23|còn có, ngoài ra
+掌握|zhǎngwò|34|nắm vững
+家月|Jiāyuè|14|Gia Nguyệt, tên nhân vật trong sách
+一次|yīcì|14|một lần
+阅读|yuèdú|42|đọc; việc đọc
+固定|gùdìng|44|cố định
+几天|jǐtiān|31|mấy ngày
+形容词|xíngróngcí|222|tính từ
+听力|tīnglì|14|nghe hiểu, kỹ năng nghe
+与|yǔ|3|và, cùng, với
+明|míng|2|sáng, rõ; (ngày, năm) sau
+不想|bùxiǎng|43|không muốn
+复句|fùjù|44|câu phức
+点儿|diǎnr|30|một chút, một ít
+助力|zhùlì|44|trợ giúp, tiếp sức
+宾语|bīnyǔ|13|tân ngữ
+搬|bān|1|chuyển, dọn (nhà, đồ)
+对应|duìyìng|44|tương ứng với; tương đương với; là đối tác của
+书写|shūxiě|13|viết
+韵母|yùnmǔ|43|vận mẫu (phần vần của âm tiết)
+几点|jǐdiǎn|33|mấy giờ
+小雪|Xiǎoxuě|33|Tiểu Tuyết, tên nhân vật trong sách
+课堂|kètáng|42|lớp học
+不好|bùhǎo|43|không tốt
+音节|yīnjié|12|âm tiết
+不会|bùhuì|44|không biết (làm gì), sẽ không
+聪明|cōngming|10|thông minh
+小猫|xiǎomāo|31|mèo con
+上海|Shànghǎi|43|Thượng Hải
+综合|zōnghé|12|tổng hợp
+话|huà|4|lời nói, câu chuyện
+测|cè|4|đo, kiểm tra
+基本|jīběn|13|cơ bản; nền tảng; chính
+热身|rèshēn|41|khởi động (thể thao); (bóng) chuẩn bị; làm nóng người
+儿|ér|2|con; (đuôi âm uốn lưỡi)
+年轻人|niánqīngrén|212|người trẻ
+认|rèn|4|nhận ra, nhận biết
+刘|liú|2|họ Lưu
+格式|géshì|24|hình thức; tiêu chuẩn; định dạng
+半个|bànge|40|một nửa của cái gì đó
+起来|qǐlai|30|đứng dậy, dậy; (bổ ngữ) lên
+看起来|kànqǐlai|430|hình như; rõ ràng; trông có vẻ
+星期六|Xīngqīliù|114|thứ Bảy
+副词|fùcí|42|trạng từ
+名词|míngcí|22|danh từ
+记住|jìzhu|40|nhớ kỹ, ghi nhớ
+程度|chéngdù|24|mức độ; trình độ; phạm vi
+主语|zhǔyǔ|33|chủ ngữ (trong ngữ pháp)
+录音|lùyīn|41|ghi âm, bản ghi âm
+出|chū|1|ra, đi ra
+二十|èrshí|42|hai mươi; 20
+多音字|duōyīnzì|114|chữ có nhiều cách đọc
+声母|shēngmǔ|13|thanh mẫu (phụ âm đầu)
+偏旁|piānpáng|12|bộ phận của chữ Hán (bộ thủ, thiên bàng)
+南京|Nánjīng|21|Nam Kinh, thành phố ở tỉnh Giang Tô
+下雪|xiàxuě|43|tuyết rơi
+不太好|bùtàihǎo|443|không tốt lắm
+就是|jiùshì|44|chính là; tức là
+理解|lǐjiě|33|hiểu
+扮演|bànyǎn|43|đóng vai; diễn
+实际|shíjì|24|thực tế
+疑问|yíwèn|24|thắc mắc, nghi vấn
+所|suǒ|3|(trợ từ trước động từ) cái mà; nơi, chỗ
+事物|shìwù|44|sự vật; đối tượng
+第一次|dìyīcì|414|lần đầu tiên
+募|mù|4|quyên góp, chiêu mộ
+越来越|yuèláiyuè|424|ngày càng...
+在家|zàijiā|41|ở nhà
+状态|zhuàngtài|44|tình trạng; trạng thái; tình hình
+形式|xíngshì|24|bề ngoài; hình thức; hình dáng
+助词|zhùcí|42|trợ từ
+节|jié|2|tiết (học); ngày lễ; đoạn
+旁|páng|2|bên cạnh; bộ phận bên của chữ Hán
+代词|dàicí|42|đại từ
+声调|shēngdiào|14|thanh điệu; nốt; một thanh (trong âm tiết tiếng Trung)
+唱歌|chànggē|41|hát một bài hát
+彩蛋|cǎidàn|34|phần thưởng bất ngờ cuối bài; trứng màu
+喝茶|hēchá|12|uống trà
+内容|nèiróng|42|nội dung; bản chất; chi tiết
+一家|yījiā|11|cả nhà; một (cửa hàng, công ty)
+重叠|chóngdié|22|chồng chéo; chồng lên; chéo nhau
+趋向|qūxiàng|14|xu hướng, chỉ hướng (bổ ngữ xu hướng)
+才能|cáinéng|22|mới có thể; tài năng
+方式|fāngshì|14|cách thức; kiểu; phong cách
+部件|bùjiàn|44|bộ phận, bộ kiện cấu tạo chữ
+例子|lìzi|40|trường hợp; (ví dụ); ví dụ
+性|xìng|4|tính chất; giới tính
+学会|xuéhuì|24|học được, học xong biết làm
+名称|míngchēng|21|tên (của một sự vật); tên (của một tổ chức)
+数字|shùzì|44|chữ số; số; hình
+形|xíng|2|hình, hình dạng
+愿|yuàn|4|mong muốn; điều ước
+爬山|páshān|21|leo núi; đi bộ đường dài; môn leo núi
+小狗|xiǎogǒu|33|chó con; cún
+进行|jìnxíng|42|tiến hành; thực hiện; đang tiến hành
+量词|liàngcí|42|lượng từ (trong ngữ pháp tiếng Trung); từ đo lường
+数量|shùliàng|44|số lượng; thuộc về số lượng; đại lượng vô hướng
+字词|zìcí|42|chữ hoặc từ; từ hoặc cụm từ
+看到|kàndào|44|nhìn thấy
+极了|jíle|20|cực kỳ; vô cùng
+听到|tīngdào|14|nghe thấy
+看书|kànshū|41|đọc sách
+作|zuò|4|làm; coi như
+老|lǎo|3|già; cũ; (trước họ) lão; luôn
+字句|zìjù|44|câu chữ; (trong 把字句, 被字句) câu có chữ
+英文|Yīngwén|12|tiếng Anh (ngôn ngữ)
+是不是|shìbùshì|444|có phải hay không; phải hoặc không; có hay không
+结果|jiéguǒ|23|kết quả; kết cục; kết luận
+专有名词|zhuānyǒumíngcí|1322|danh từ riêng
+否定|fǒudìng|34|phủ định; phủ nhận; từ chối
+谓语|wèiyǔ|43|vị ngữ
+日记|rìjì|44|nhật ký
+楼上|lóushàng|24|tầng trên, trên lầu
+熊猫|xióngmāo|21|gấu trúc
+什么样|shénmeyàng|204|như thế nào, kiểu gì
+以|yǐ|3|lấy, bằng, để
+构成|gòuchéng|42|cấu thành; hình thành; soạn
+谈论|tánlùn|24|thảo luận; nói về
+量|liàng|4|lượng, số lượng; (liáng) đo
+穿着|chuānzhe|12|đang mặc (chuānzhe); cách ăn mặc (chuānzhuó)
+晴天|qíngtiān|21|trời quang; ngày nắng
+出来|chūlái|12|đi ra, ra ngoài
+红|hóng|2|đỏ; phổ biến; cách mạng
+楼下|lóuxià|24|tầng dưới
+黄河|HuángHé|22|sông Hoàng Hà
+成|chéng|2|thành, trở thành
+描写|miáoxiě|23|miêu tả; khắc họa; phác họa
+测试|cèshì|44|kiểm tra, bài kiểm tra
+试卷|shìjuàn|44|bài thi; bài kiểm tra
+钟|zhōng|1|đồng hồ; (số) giờ
+询问|xúnwèn|24|hỏi thông tin
+双人|shuāngrén|12|hai người, theo đôi
+语气助词|yǔqìzhùcí|3442|trợ từ ngữ khí
+头疼|tóuténg|22|đau đầu
+回国|huíguó|22|trở về nước
+送给|sònggěi|43|tặng cho
+上次|shàngcì|44|lần trước
+找到|zhǎodào|34|tìm thấy
+图|tú|2|hình, tranh, sơ đồ
+搭配|dāpèi|14|kết hợp, ghép đôi
+英国|Yīngguó|12|nước Anh
+同|tóng|2|cùng, giống nhau
+十分|shífēn|21|rất; hoàn toàn; cực kỳ
+动态|dòngtài|44|chuyển động; chuyển dịch; phát triển
+天中|Tiānzhōng|11|Thiên Trung, tên nhân vật trong sách
+介词|jiècí|42|giới từ
+找出|zhǎochū|31|tìm ra
+例句|lìjù|44|câu ví dụ
+用词|yòngcí|42|cách dùng từ
+造句|zàojù|44|đặt câu
+汇聚|huìjù|44|tập hợp, tổng kết lại
+主题|zhǔtí|32|chủ đề; đề tài
+由|yóu|2|do, từ, bởi
+白|bái|2|trắng; (họ) Bạch
+有事|yǒushì|34|có việc, bận việc
+数词|shùcí|42|số từ
+以下|yǐxià|34|dưới đây; trở xuống
+不少|bùshǎo|43|nhiều; khá nhiều; không ít
+不到|bùdào|44|chưa tới, không đủ
+咖啡店|kāfēidiàn|114|quán cà phê; cửa hàng cà phê
+行李箱|xínglixiāng|201|va li
+语音|yǔyīn|31|ngữ âm
+相|xiāng|1|lẫn nhau
+离合|líhé|22|tách và hợp (离合词: từ ly hợp)
+说一说|shuōyīshuō|111|nói thử
+小结|xiǎojié|32|tổng kết ngắn
+知识|zhīshi|10|kiến thức; trí thức
+条件|tiáojiàn|24|điều kiện
+北京烤鸭|Běijīngkǎoyā|3131|Vịt quay Bắc Kinh
+一句|yījù|14|một câu
+下次|xiàcì|44|lần tới
+红茶|hóngchá|22|hồng trà (trà đen)
+点菜|diǎncài|34|gọi món
+等等|děngděng|33|vân vân; đợi một chút
+组成|zǔchéng|32|tạo thành, cấu thành
+标|biāo|1|đánh dấu, ký hiệu
+广|guǎng|3|rộng; nhiều; lan rộng
+觉|jué|2|cảm thấy (jué); giấc ngủ (jiào)
+木|mù|4|gỗ, cây
+姐|jiě|3|chị
+个人|gèrén|42|cá nhân; riêng tư; bản thân
+变调|biàndiào|44|biến điệu, đổi thanh
+意义|yìyì|44|ý nghĩa; tầm quan trọng; sự quan trọng
+十二|shí'èr|24|mười hai; 12
+一般来说|yībānláishuō|1121|nói chung
+文|wén|2|chữ viết, văn
+互相|hùxiāng|41|lẫn nhau; tương hỗ
+语|yǔ|3|ngôn ngữ, lời nói
+位置|wèizhi|40|vị trí; nơi; chỗ
+拓展|tuòzhǎn|43|mở rộng (nguồn khách hàng, tầm nhìn, v.v.)
+阴天|yīntiān|11|trời âm u
+下周|xiàzhōu|41|tuần sau
+好喝|hǎohē|31|ngon (đồ uống)
+尽可能|jǐnkěnéng|332|hết sức có thể
+语法|yǔfǎ|33|ngữ pháp
+说明|shuōmíng|12|giải thích; minh họa; chỉ ra
+学练|xuéliàn|24|học và luyện tập
+受|shòu|4|nhận, chịu
+信息|xìnxī|41|thông tin; tin tức; tin nhắn
+词性|cíxìng|24|từ loại
+口语|kǒuyǔ|33|khẩu ngữ, văn nói
+表|biǎo|3|bảng, biểu; đồng hồ đeo tay
+一种|yīzhǒng|13|một loại; một kiểu
+笔顺|bǐshùn|34|thứ tự nét (khi viết chữ Hán)
+并列|bìngliè|44|song song, ngang hàng
+胡|hú|2|họ Hồ; (trong 胡同) ngõ
+讨论|tǎolùn|34|thảo luận; bàn luận
+处所|chùsuǒ|43|nơi chốn
+判断|pànduàn|44|phán đoán; xác định; phán xét
+正误|zhèngwù|44|đúng sai
+冰激凌|bīngjīlíng|112|kem
+音乐会|yīnyuèhuì|144|buổi hòa nhạc
+会议室|huìyìshì|444|phòng họp; phòng hội nghị
+拼|pīn|1|ghép; đánh vần
+笔画|bǐhuà|34|nét của chữ Hán
+扫|sǎo|3|quét
+某|mǒu|3|nào đó
+饭菜|fàncài|44|đồ ăn
+有没有|yǒuméiyǒu|323|có hay không
+每次|měicì|34|mỗi lần
+一雪|Yīxuě|13|Nhất Tuyết, tên nhân vật trong sách
+黑|hēi|1|đen; tối; tà ác
+好几|hǎojǐ|33|một vài; khá nhiều
+看上去|kànshangqu|400|trông có vẻ
+写法|xiěfǎ|33|cách viết
+尾|wěi|3|đuôi, phần cuối
+轻声|qīngshēng|11|thanh nhẹ; nói khẽ
+指|zhǐ|3|ngón tay; chỉ vào hoặc đến; chỉ ra hoặc đề cập đến
+经历|jīnglì|14|trải qua, trải nghiệm
+生|shēng|1|sinh ra; sống, chưa chín
+太好了|tàihǎole|430|tuyệt quá
+一飞|Yīfēi|11|Nhất Phi, tên nhân vật trong sách
+早就|zǎojiù|34|từ lâu đã
+火车站|huǒchēzhàn|314|nhà ga
+高高兴兴|gāogāoxìngxìng|1144|vui vui vẻ vẻ
+鸡肉|jīròu|14|thịt gà
+好好|hǎohǎo|33|cho tốt, cẩn thận
+主|zhǔ|3|chủ, chính
+买票|mǎipiào|34|mua vé
+不一会|bùyīhuì|414|chẳng bao lâu
+关门|guānmén|12|đóng cửa
+奥运会|Àoyùnhuì|444|Thế vận hội Olympic
+规则|guīzé|12|quy tắc; quy định; quy tắc và quy định
+语气|yǔqì|34|giọng điệu; cách nói; ngữ khí
+疑问句|yíwènjù|244|câu hỏi; câu nghi vấn
+眼|yǎn|3|mắt
+法国人|Fǎguórén|322|người Pháp
+特色|tèsè|44|đặc trưng; nét đặc biệt hoặc chất lượng
+心|xīn|1|tim; tâm; trái tim
+非|fēi|1|không phải, phi
+不大|bùdà|44|không lớn; không ... lắm
+后边|hòubian|40|phía sau
+钩|gōu|1|nét móc; cái móc
+问答|wèndá|42|hỏi và đáp
+状语|zhuàngyǔ|43|trạng ngữ
+存|cún|2|còn, lưu giữ, gửi
+现|xiàn|4|hiện, hiện tại
+打球|dǎqiú|32|chơi bóng
+电影票|diànyǐngpiào|434|vé xem phim
+绿|lǜ|4|màu xanh lá
+吃完|chīwán|12|ăn xong
+画画|huàhuà|44|vẽ tranh
+下个星期|xiàgèxīngqī|4411|tuần sau
+绿茶|lǜchá|42|trà xanh
+慢慢|mànmàn|44|chậm rãi; dần dần
+真是|zhēnshi|10|thật là
+上衣|shàngyī|41|áo
+干什么|gànshénme|420|làm gì
+海边|hǎibiān|31|bờ biển; bãi biển
+合体|hétǐ|23|chữ hợp thể (ghép từ nhiều phần)
+疗|liáo|2|điều trị; chữa trị; liệu pháp
+填写|tiánxiě|23|điền vào biểu mẫu; viết dữ liệu vào ô (trong bảng câu hỏi hoặc biểu mẫu web)
+级|jí|2|cấp; hạng; bậc
+研|yán|2|nghiên cứu; nghiền
+社|shè|4|xã hội; tổ chức; cơ quan
+您好|nínhǎo|23|xin chào (lịch sự)
+竖|shù|4|dựng; thẳng đứng; nét sổ (trong chữ Hán)
+省略|shěnglüè|34|bỏ qua; một sự bỏ sót
+行为|xíngwéi|22|hành động; cách cư xử; hành vi
+范围|fànwéi|42|phạm vi; quy mô; giới hạn
+定语|dìngyǔ|43|định ngữ
+几年|jǐnián|32|mấy năm; vài năm; mấy năm?
+期|qī|1|kỳ, thời kỳ
+目的|mùdì|44|mục đích; đích; mục tiêu
+同时|tóngshí|22|đồng thời, cùng lúc
+样|yàng|4|cách; thứ; phương thức
+北大|BěiDà|34|Đại học Bắc Kinh
+没想到|méixiǎngdào|234|không ngờ
+手里|shǒulǐ|33|trong tay
+爸妈|bàmā|41|ba và mẹ
+有时候|yǒushíhou|320|đôi khi
+服|fú|2|quần áo; phục
+差别|chābié|12|sự khác biệt
+客厅|kètīng|41|phòng khách (phòng để đón khách); phòng sinh hoạt chung
+谓|wèi|4|nói, gọi là
+几次|jǐcì|34|một vài lần
+这种|zhèzhǒng|43|loại này
+京|jīng|1|kinh đô; Bắc Kinh
+雨伞|yǔsǎn|33|ô, dù
+信|xìn|4|thư; tin
+假设|jiǎshè|34|giả sử; phỏng đoán; giả định
+如|rú|2|như; như thể; chẳng hạn như
+二声|èrshēng|41|thanh hai (thanh sắc)
+表格|biǎogé|32|biểu mẫu; bảng
+一声|yīshēng|11|thanh một (thanh ngang); một tiếng
+辨析|biànxī|41|phân biệt và phân tích
+几岁|jǐsuì|34|bao nhiêu tuổi? (thân mật, hoặc hỏi trẻ em)
+吃药|chīyào|14|uống thuốc
+之间|zhījiān|11|(sau danh từ) giữa; trong số; giữa chừng
+计划|jìhuà|44|kế hoạch; dự án; chương trình
+同乐|Tónglè|24|Đồng Lạc, tên nhân vật trong sách
+坐车|zuòchē|41|đi ô tô, xe buýt, tàu hỏa, v.v.
+馆|guǎn|3|quán, nhà (thư viện, bảo tàng...)
+目|mù|4|mắt; mục
+西|xī|1|tây
+一块|yīkuài|14|một miếng; một đồng; cùng nhau
+重复|chóngfù|24|lặp lại; sao chép
+动量|dòngliàng|44|động lượng (từ chỉ số lần hành động)
+汽车|qìchē|41|xe hơi; xe ô tô; xe buýt
+衬衫|chènshān|41|áo sơ mi; áo blouse
+拍|pāi|1|vỗ; vỗ tay; tát
+爱人|àiren|40|vợ hoặc chồng
+走错|zǒucuò|34|đi sai đường; chọn nhầm (đường, lối ra,...)
+一遍|yībiàn|14|một lần (từ đầu đến cuối); một lần qua
+分句|fēnjù|14|mệnh đề
+蓝天|lántiān|21|bầu trời xanh
+翻译|fānyì|14|dịch; phiên dịch; biên dịch viên
+类型|lèixíng|42|loại; kiểu; loại hình
+抄写|chāoxiě|13|sao chép; chép lại
+写字|xiězì|34|viết chữ
+沟通|gōutōng|11|giao tiếp, trao đổi
+出版社|chūbǎnshè|134|nhà xuất bản
+西边|xībiān|11|phía tây; bên phía tây; phần phía tây
+及|jí|2|và; để đạt tới; lên đến
+四声|sìshēng|41|bốn thanh điệu; thanh bốn
+直接|zhíjiē|21|trực tiếp (đối lập: gián tiếp 间接); ngay lập tức; thẳng thắn
+星期二|Xīngqī'èr|114|Thứ Ba
+送气|sòngqì|44|bật hơi (âm bật hơi)
+草|cǎo|3|cỏ; rơm; bản thảo
+方|fāng|1|vuông; phương, phía
+另|lìng|4|khác; nữa; tách biệt
+顺序|shùnxù|44|trình tự; thứ tự
+东|dōng|1|phía đông
+热水|rèshuǐ|43|nước nóng
+确定|quèdìng|44|xác định, chắc chắn
+什|shén|2|(trong 什么) gì
+物品|wùpǐn|43|hàng hóa; hàng
+年龄|niánlíng|22|tuổi, tuổi tác
+三十|sānshí|12|ba mươi; 30
+做菜|zuòcài|44|nấu ăn; nấu nướng
+多个|duōge|10|nhiều (cái)
+里边|lǐbian|30|bên trong
+么|me|0|(trong 什么, 怎么) đuôi từ hỏi
+用于|yòngyú|42|sử dụng trong; sử dụng trên; sử dụng cho
+公交站|gōngjiāozhàn|114|trạm xe buýt
+回到|huídào|24|trở về
+立|lì|4|đứng; lập; thiết lập
+再说|zàishuō|41|nói lại; để sau hẵng nói; hơn nữa
+买好|mǎihǎo|33|mua xong
+二级|èrjí|42|cấp 2
+室|shì|4|phòng
+洗手|xǐshǒu|33|rửa tay
+桌|zhuō|1|bàn
+乐|lè|4|vui (lè); nhạc (yuè)
+对了|duìle|40|à phải rồi; đúng rồi
+不快|bùkuài|44|không vui; không nhanh
+达到|dádào|24|đạt tới; đạt được; đạt đến
+那天|nàtiān|41|ngày đó; hôm nọ
+紧缩|jǐnsuō|31|rút gọn (câu rút gọn); thắt chặt
+心理|xīnlǐ|13|tâm lý; tinh thần
+课本|kèběn|43|sách giáo khoa
+三级|sānjí|12|cấp 3
+一层|yīcéng|12|một tầng, một lớp
+下个月|xiàgèyuè|444|tháng sau
+而|ér|2|và; cũng như; và do đó
+球员|qiúyuán|22|cầu thủ; thành viên đội
+被动|bèidòng|44|bị động
+单独|dāndú|12|riêng lẻ, một mình
+陈述句|chénshùjù|244|câu trần thuật
+网|wǎng|3|lưới; mạng lưới
+约|yuē|1|hẹn; mời; xấp xỉ
+资源|zīyuán|12|tài nguyên
+记载|jìzǎi|43|ghi chép; ghi lại; tài liệu viết
+人类|rénlèi|24|nhân loại; chủng tộc loài người
+文明|wénmíng|22|văn minh; nền văn minh; văn hóa
+自|zì|4|tự, từ
+码|mǎ|3|mã, số
+几号|jǐhào|34|ngày mấy; số mấy
+儿化|érhuà|24|uốn lưỡi cuối vần (âm er)
+茶馆|cháguǎn|23|quán trà
+相关|xiāngguān|11|liên quan; tương ứng; thích hợp
+者|zhě|3|người (làm gì đó)
+选出|xuǎnchū|31|chọn ra; tuyển chọn; bầu chọn
+横|héng|2|ngang; qua; ngang qua
+独体字|dútǐzì|234|chữ đơn thể
+扌|shǒu|3|bộ thủ (tay)
+不在|bùzài|44|không có ở đây
+妈|mā|1|mẹ
+当|dāng|1|(từ tượng thanh) đong; đinh đong (chuông); làm
+顾客|gùkè|44|khách hàng; thân chủ
+对方|duìfāng|41|đối phương, người kia
+后缀|hòuzhuì|44|hậu tố (ngôn ngữ học)
+四十|sìshí|42|bốn mươi; 40
+有人|yǒurén|32|có người
+九十|jiǔshí|32|chín mươi
+连动|liándòng|24|liên động (câu có nhiều động từ nối nhau)
+角|jiǎo|3|hào (tiền); góc; sừng
+三次|sāncì|14|ba lần
+院|yuàn|4|sân; viện
+乡|xiāng|1|nông thôn; quê hương; quê nhà
+烤鸭|kǎoyā|31|vịt quay
+大大|dàdà|44|rất nhiều, vượt bậc
+员|yuán|2|nhân viên, thành viên
+穿过|chuānguò|14|đi qua
+强调|qiángdiào|24|nhấn mạnh (một tuyên bố); nhấn mạnh
+出行|chūxíng|12|đi lại, đi ra ngoài
+下列|xiàliè|44|sau đây
+想到|xiǎngdào|34|nghĩ đến
+高个子|gāogèzi|140|người cao
+持续|chíxù|24|tiếp tục; kiên trì; kéo dài
+全班|quánbān|21|cả lớp
+某种|mǒuzhǒng|33|một loại (nào đó)
+糖|táng|2|đường; kẹo
+字典|zìdiǎn|43|tự điển
+南|nán|2|phía nam
+牙|yá|2|răng; ngà
+十几|shíjǐ|23|mười mấy
+河边|hébiān|21|bờ sông
+围绕|wéirào|24|xoay quanh; tập trung vào (một vấn đề)
+父母|fùmǔ|43|cha và mẹ; phụ huynh
+递进|dìjìn|44|tiến triển dần dần; tiến lên từng bước một
+写作|xiězuò|34|viết; sáng tác; bài viết
+小雨|xiǎoyǔ|33|mưa nhỏ
+一级|yījí|12|cấp 1
+全部|quánbù|24|toàn bộ; tất cả
+多年|duōnián|12|nhiều năm; nhiều năm qua; lâu năm
+全面|quánmiàn|24|toàn diện; toàn bộ; tổng thể
+覆盖|fùgài|44|che phủ
+互|hù|4|lẫn nhau
+促|cù|4|thúc đẩy
+轮|lún|2|vòng, lượt; bánh xe
+驱动|qūdòng|14|điều khiển; đẩy; phương tiện truyền động
+情景|qíngjǐng|23|cảnh tượng; quang cảnh; tình huống
+沉浸|chénjìn|24|ngâm; thấm đẫm; đắm chìm
+科学|kēxué|12|khoa học; kiến thức khoa học; mang tính khoa học
+实用|shíyòng|24|thực tế; chức năng; thực dụng
+立体|lìtǐ|43|lập thể, đa chiều
+赋|fù|4|ban cho
+内部|nèibù|44|bên trong; phần bên trong; nội bộ
+防盗|fángdào|24|chống trộm, chống sao chép
+专用|zhuānyòng|14|chuyên dụng; dành riêng
+定价|dìngjià|44|định giá; ấn định giá
+开头|kāitóu|12|bắt đầu; khởi đầu
+加上|jiāshàng|14|cộng; thêm vào; thêm
+鼻音|bíyīn|21|âm mũi
+文字|wénzì|24|chữ viết
+其中|qízhōng|21|trong số; trong; bao gồm trong số này
+人们|rénmen|20|mọi người
+撇|piē|1|nét phẩy
+提|tí|2|nét hất; xách; nêu ra
+折|zhé|2|nét gập; bẻ gãy
+合|hé|2|hợp, khép lại
+体|tǐ|3|cơ thể; hình thức; phong cách
+怎|zěn|3|như thế nào
+通过|tōngguò|14|thông qua; thi đỗ
+简写|jiǎnxiě|33|viết ký tự dưới dạng giản thể; dạng giản thể của một ký tự
+前缀|qiánzhuì|24|tiền tố (ngôn ngữ học)
+教材|jiàocái|42|tài liệu giảng dạy
+末尾|mòwěi|43|cuối; đầu mút; điểm tận cùng
+六十|liùshí|42|sáu mươi; 60
+物|wù|4|vật
+街上|jiēshang|10|trên đường; phố
+法|fǎ|3|pháp luật; phương pháp; cách
+事件|shìjiàn|44|sự kiện; sự việc; sự cố
+一家人|yījiārén|112|cả gia đình; thành viên cùng một gia đình (nghĩa đen hoặc bóng)
+位于|wèiyú|42|nằm ở; toạ lạc ở; ở
+方位词|fāngwèicí|142|danh từ chỉ vị trí (ngôn ngữ học)
+某事|mǒushì|34|việc nào đó
+反问|fǎnwèn|34|hỏi lại (một câu hỏi); đáp lại bằng một câu hỏi; câu hỏi tu từ
+好不好|hǎobuhǎo|303|được không?; OK?
+铁|tiě|3|sắt
+地铁站|dìtiězhàn|434|ga tàu điện ngầm
+国外|guówài|24|nước ngoài
+多次|duōcì|14|nhiều lần; lặp đi lặp lại
+洗衣|xǐyī|31|giặt quần áo
+到时候|dàoshíhòu|424|khi thời điểm đó đến; vào lúc đó
+子|zi|0|(hậu tố danh từ)
+椅|yǐ|3|ghế
+没什么|méishénme|220|không sao; không có gì; đừng bận tâm
+没错|méicuò|24|đúng rồi; chắc chắn!; yên tâm!
+感受|gǎnshòu|34|cảm nhận; nhận thức; cảm thấy (qua giác quan)
+概数|gàishù|44|số ước chừng
+用来|yònglái|42|được dùng để
+相同|xiāngtóng|12|giống hệt; giống nhau
+早点|zǎodiǎn|33|sớm một chút; bữa sáng
+借给|jiègěi|43|cho ai đó mượn
+丽|lì|4|đẹp
+瓶子|píngzi|20|chai
+路边|lùbiān|41|lề đường; ven đường; vệ đường
+西南|xīnán|12|tây nam
+东北|dōngběi|13|đông bắc
+刷牙|shuāyá|12|đánh răng
+南边|nánbian|20|phía nam; mặt nam; phần phía nam
+安全|ānquán|12|an toàn; bảo mật; an ninh
+前年|qiánnián|22|năm kia
+几分|jǐfēn|31|mấy phần; mấy phút; đôi chút
+男人|nánrén|22|một người đàn ông; một nam giới; đàn ông
+女人|nǚrén|32|phụ nữ
+姐妹|jiěmèi|34|chị em gái
+银行卡|yínhángkǎ|223|thẻ ngân hàng; thẻ ATM
+没电|méidiàn|24|hết pin; hết điện; chết (pin)
+五毛|wǔmáo|32|năm hào
+铅笔|qiānbǐ|13|bút chì
+假|jiǎ|3|giả; sai; nhân tạo
+累坏|lèihuài|44|mệt lử
+身上|shēnshang|10|trên người
+做出|zuòchū|41|đưa ra; phát hành
+通常|tōngcháng|12|thông thường, thường
+星期五|Xīngqīwǔ|113|Thứ Sáu
+处|chù|4|nơi, chỗ
+共|gòng|4|tổng cộng, cùng
+作答|zuòdá|42|trả lời; phản hồi
+二维码|èrwéimǎ|423|mã QR
+方位|fāngwèi|14|phương hướng, vị trí
+另外|lìngwài|44|bổ sung; thêm vào; ngoài ra
+意|yì|4|ý tưởng; ý nghĩa; suy nghĩ
+序数|xùshù|44|số thứ tự
+需|xū|1|yêu cầu; cần; muốn
+化|huà|4|hóa, biến thành
+于|yú|2|ở, tại, vào
+音|yīn|1|âm thanh; tiếng; nốt (trong âm nhạc)
+其|qí|2|của nó, của họ; cái đó
+字头|zìtóu|42|chữ đầu mục; phần đầu chữ
+整|zhěng|3|tròn, đủ, cả
+捺|nà|4|nét mác
+运笔|yùnbǐ|43|cách đưa bút
+上边|shàngbian|40|phía trên; bên trên; trên đầu
+学医|xuéyī|21|học ngành y
+声旁|shēngpáng|12|thành phần biểu thị âm của chữ Hán
+打招呼|dǎzhāohu|310|chào hỏi
+咖啡馆|kāfēiguǎn|113|quán cà phê; tiệm cà phê
+旅行|lǚxíng|32|du lịch; hành trình; chuyến đi
+对象|duìxiàng|44|đối tượng; người yêu
+数量词|shùliàngcí|442|số từ kèm lượng từ
+妮|nī|1|(tên) Ni; cô bé
+星期一|Xīngqīyī|111|thứ Hai
+小组|xiǎozǔ|33|nhóm
+分享|fēnxiǎng|13|chia sẻ (để người khác cùng hưởng điều gì đó tốt)
+价格|jiàgé|42|giá
+购物|gòuwù|44|mua sắm
+出现|chūxiàn|14|xuất hiện; phát sinh; nổi lên
+身|shēn|1|thân, người
+泳|yǒng|3|bơi
+二十多|èrshíduō|421|hơn 20
+丝|sī|1|tơ, sợi
+阝|fù|4|bộ phụ hoặc bộ ấp
+脑|nǎo|3|não
+书名|shūmíng|12|tên sách
+场|chǎng|3|nơi, sân; (lượng từ) trận, buổi
+请进|qǐngjìn|34|"mời vào"
+竺|Zhú|2|họ Trúc
+看一看|kànyīkàn|414|xem thử
+前后|qiánhòu|24|trước và sau
+语素|yǔsù|34|ngữ tố
+十万|shíwàn|24|một trăm nghìn
+场景|chǎngjǐng|33|cảnh; kịch bản; tình huống
+考完|kǎowán|32|làm xong bài thi
+特征|tèzhēng|41|đặc điểm; tính chất chẩn đoán; nét đặc trưng
+语句|yǔjù|34|câu
+快点儿|kuàidiǎnr|430|nhanh lên
+庆祝|qìngzhù|44|ăn mừng
+转折|zhuǎnzhé|32|chuyển ý (nhưng, tuy nhiên)
+瓶|píng|2|chai; bình; ấm
+拿走|názǒu|23|mang đi
+北|běi|3|phía bắc; bị đánh bại
+东南|dōngnán|12|đông nam
+中国银行|ZhōngguóYínháng|1222|Ngân hàng Trung Quốc
+北边|běibiān|31|phía bắc; mặt bắc; phần phía bắc
+特点|tèdiǎn|43|đặc điểm (nét đặc trưng); phẩm chất; đặc tính
+地上|dìshang|40|trên mặt đất; trên sàn nhà
+丽丽|Lìlì|44|Lệ Lệ (tên người)
+哭|kū|1|khóc
+牙刷|yáshuā|21|bàn chải đánh răng
+名单|míngdān|21|danh sách tên
+产生|chǎnshēng|31|nảy sinh, sinh ra
+上周|shàngzhōu|41|tuần trước
+带有|dàiyǒu|43|có, mang theo
+好学|hàoxué|42|ham học (hàoxué); dễ học (hǎoxué)
+长春|Chángchūn|21|Trường Xuân, thủ phủ tỉnh Cát Lâm
+设计|shèjì|44|thiết kế; lập kế hoạch; kế hoạch
+交流|jiāoliú|12|trao đổi; sự trao đổi; giao tiếp
+店员|diànyuán|42|nhân viên cửa hàng; nhân viên bán hàng; người bán hàng
+类|lèi|4|loại; kiểu; lớp
+调|diào|4|thanh điệu (diào); điều chỉnh (tiáo)
+感叹句|gǎntànjù|344|câu cảm thán; cụm từ cảm thán
+使|shǐ|3|khiến; làm cho; cho phép
+事实|shìshí|42|sự thật
+请求|qǐngqiú|32|yêu cầu; hỏi; một yêu cầu
+大雨|dàyǔ|43|mưa to
+含|hán|2|ngậm trong miệng; chứa đựng
+轻|qīng|1|nhẹ; dễ; dịu dàng
+东边|dōngbian|10|hướng đông; phía đông; phần phía đông
+发音|fāyīn|11|phát âm; cách phát âm; phát ra âm thanh
+分辨|fēnbiàn|14|phân biệt; phân định; giải quyết
+包括|bāokuò|14|bao gồm; bao hàm; liên quan
+星期四|Xīngqīsì|114|Thứ Năm
+形声字|xíngshēngzì|214|chữ hình thanh
+式|shì|4|loại; hình thức; mẫu
+男孩子|nánháizi|220|con trai
+形旁|xíngpáng|22|phần chỉ nghĩa của chữ hình thanh
+推测|tuīcè|14|suy đoán; suy luận; phỏng đoán
+册|cè|4|sách; tập sách; lượng từ cho sách
+成分|chéngfèn|24|thành phần; nguyên liệu; yếu tố
+分别|fēnbié|12|lần lượt, riêng từng cái; chia tay
+国人|guórén|22|người trong nước
+连词|liáncí|22|liên từ
+语序|yǔxù|34|trật tự từ
+日期|rìqī|41|ngày tháng
+星期三|Xīngqīsān|111|thứ Tư
+提问|tíwèn|24|đặt câu hỏi; kiểm tra; chất vấn
+数|shù|4|con số; số liệu; một vài
+评价|píngjià|24|đánh giá
+黄|huáng|2|màu vàng
+敲|qiāo|1|đánh; đập; gõ
+建议|jiànyì|44|đề xuất; đề nghị; kiến nghị
+商量|shāngliang|10|trao đổi; bàn bạc; thảo luận
+福|fú|2|phúc lành; hạnh phúc; may mắn
+存在|cúnzài|24|tồn tại; là; sự tồn tại
+某人|mǒurén|32|một người nào đó; một người nhất định; một số người
+半年|bànnián|42|nửa năm
+商品|shāngpǐn|13|hàng hóa; sản phẩm; thương phẩm
+人民币|rénmínbì|224|Nhân dân tệ (NDT); Đồng Yuan Trung Quốc (CNY)
+休|xiū|1|nghỉ
+已|yǐ|3|đã; ngừng; rồi
+寸|cùn|4|tấc (3,33 cm)
+公交|gōngjiāo|11|giao thông công cộng, xe buýt
+土|tǔ|3|đất
+孝|xiào|4|hiếu, hiếu thảo
+开门|kāimén|12|mở cửa (nghĩa đen và bóng); mở cửa kinh doanh
+钱包|qiánbāo|21|ví; bóp tiền
+卖完|màiwán|42|bán hết
+占|zhàn|4|chiếm
+校|xiào|4|trường học; cao đẳng
+茶杯|chábēi|21|tách trà; cốc trà; cốc
+走出|zǒuchū|31|rời khỏi (phòng,...); đi ra qua (cửa,...)
+机|jī|1|máy, máy móc
+足|zú|2|chân; đủ
+鱼肉|yúròu|24|thịt cá
+饺|jiǎo|3|sủi cảo
+昨|zuó|2|hôm qua
+接到|jiēdào|14|nhận được (thư từ, v.v.)
+来得|láide|20|đến (sớm, muộn...); tỏ ra
+既|jì|4|đã; vừa (… vừa …)
+歌唱|gēchàng|14|hát
+差异|chāyì|14|sự khác biệt; chênh lệch
+最高|zuìgāo|41|cao nhất; tối cao; tối cao (tòa án, v.v.)
+花店|huādiàn|14|cửa hàng hoa
+猜|cāi|1|đoán
+复合|fùhé|42|phức hợp, ghép
+见到|jiàndào|44|nhìn thấy
+颐和园|Yíhéyuán|222|Di Hòa Viên ở Bắc Kinh
+小鸟|xiǎoniǎo|33|chim nhỏ
+原因|yuányīn|21|nguyên nhân; nguồn gốc; nguyên nhân gốc
+兼|jiān|1|kép; gấp đôi; đồng thời
+因果|yīnguǒ|13|nhân quả
+主人|zhǔrén|32|chủ; chủ nhà; người chủ
+西方|Xīfāng|11|phương Tây
+餐厅|cāntīng|11|phòng ăn; sảnh ăn; nhà hàng
+难听|nántīng|21|khó nghe
+不怕|bùpà|44|không sợ; không lo lắng (bởi thất bại hoặc khó khăn); dù cho
+吃饱|chībǎo|13|ăn no
+情绪|qíngxù|24|tâm trạng; trạng thái tinh thần; dễ xúc động
+那时|nàshí|42|lúc đó; vào thời điểm đó; những ngày đó
+每年|měinián|32|mỗi năm; hàng năm
+真的|zhēnde|10|thật, thật sự
+环|huán|2|vòng
+骑马|qímǎ|23|cưỡi ngựa
+交通|jiāotōng|11|giao thông
+往前|wǎngqián|32|di chuyển về phía trước
+洗澡|xǐzǎo|33|tắm; tắm vòi sen
+高烧|gāoshāo|11|sốt cao
+讲题|jiǎngtí|32|giảng bài tập
+职业|zhíyè|24|nghề nghiệp; chuyên nghiệp; công việc
+不行|bùxíng|42|không được; không thể chấp nhận; không tốt
+多久|duōjiǔ|13|(về thời gian) bao lâu?; (không) lâu
+改写|gǎixiě|33|sửa đổi; chỉnh sửa
+上个月|shànggèyuè|444|tháng trước
+反问句|fǎnwènjù|344|câu hỏi tu từ
+向前|xiàngqián|42|tiến lên; về phía trước
+状|zhuàng|4|trạng thái, hình dạng
+莱|lái|2|(trong tên riêng) Lai
+拼写|pīnxiě|13|đánh vần
+按照|ànzhào|44|theo; dựa theo; chiếu theo
+音调|yīndiào|14|cao độ của giọng (cao hoặc thấp); cao độ (của nốt nhạc); tông
+平|píng|2|phẳng; bằng; ngang
+提出|tíchū|21|nêu (vấn đề); đề xuất; đưa ra
+情感|qínggǎn|23|cảm giác; cảm xúc; xúc động (về mặt tình cảm)
+言字旁|yánzìpáng|242|bộ ngôn 讠
+明明|míngmíng|22|rõ ràng; một cách rõ ràng; không còn nghi ngờ gì
+艮|gěn|3|bộ cấn; quẻ Cấn
+答|dá|2|trả lời; phản hồi; đáp lại
+考生|kǎoshēng|31|thí sinh; học sinh được đề cử tham gia kỳ thi
+材|cái|2|vật liệu; gỗ; tài năng
+称为|chēngwéi|12|được gọi là; được biết đến như; gọi là "..."
+买卖|mǎimài|34|mua bán
+下方|xiàfāng|41|bên dưới; phía dưới; mặt dưới
+列举|lièjǔ|43|danh sách; liệt kê; liệt ra
+任何|rènhé|42|bất kỳ; bất cứ; nào cũng được
+义|yì|4|nghĩa, ý nghĩa
+原|yuán|2|trước đây; nguyên bản; chính
+唯一|wéiyī|21|chỉ; duy nhất
+记录|jìlù|44|ghi chép; bản ghi chép; người ghi chép
+左右|zuǒyòu|34|trái phải; khoảng chừng
+提示|tíshì|24|gợi ý, nhắc
+随着|suízhe|20|cùng với; theo sau; đi theo
+汉语拼音|HànyǔPīnyīn|4311|phiên âm tiếng Trung (pinyin)
+便|biàn|4|liền, thì; tiện lợi
+十一|shíyī|21|mười một; 11
+友|yǒu|3|bạn bè
+弯|wān|1|uốn cong; cong; một khúc cua
+丁|dīng|1|(họ) Đinh; can thứ tư
+有效|yǒuxiào|34|hiệu quả; có hiệu lực; hợp lệ
+未|wèi|4|chưa
+估|gū|1|ước lượng
+汉|hàn|4|Hán, tiếng Hán
+谢|xiè|4|cảm ơn; (họ) Tạ
+用语|yòngyǔ|43|cách chọn từ; cách diễn đạt; ngữ khí
+致谢|zhìxiè|44|bày tỏ lòng biết ơn; cảm ơn; thư cảm ơn
+告别|gàobié|42|tạm biệt
+礼仪|lǐyí|32|phép tắc; nghi thức
+属|shǔ|3|thuộc về
+是非|shìfēi|41|đúng và sai; cãi nhau
+餐|cān|1|bữa ăn; ăn; lượng từ cho bữa ăn
+升学|shēngxué|12|lên cấp học cao hơn
+指称|zhǐchēng|31|chỉ định; tham chiếu; để chỉ đến
+餐桌|cānzhuō|11|bàn ăn
+邀请|yāoqǐng|13|mời; thư mời
+对照表|duìzhàobiǎo|443|bảng so sánh
+叹词|tàncí|42|thán từ; cảm thán
+拟声词|nǐshēngcí|312|từ tượng thanh
+超|chāo|1|vượt quá; vượt mặt; vượt trội
+纲|gāng|1|đề cương, cương yếu
+绕口令|ràokǒulìng|434|câu nói líu lưỡi
+自我介绍|zìwǒjièshào|4344|tự giới thiệu; giới thiệu bản thân
+真实|zhēnshí|12|thật; chân thật
+读法|dúfǎ|23|cách đọc
+五十|wǔshí|32|năm mươi
+七十|qīshí|12|bảy mươi; 70
+八十|bāshí|12|tám mươi; 80
+能力|nénglì|24|năng lực; khả năng
+九月|Jiǔyuè|34|tháng Chín
+六月|Liùyuè|44|tháng Sáu
+全家|quánjiā|21|cả gia đình
+推荐|tuījiàn|14|đề xuất; khuyến nghị
+填|tián|2|lấp hoặc nhồi; (đối với biểu mẫu, v.v.) điền vào
+确认|quèrèn|44|xác nhận; xác minh
+具体|jùtǐ|43|cụ thể; chi tiết; rõ ràng
+十五|shíwǔ|23|mười lăm; 15
+每人|měirén|32|mỗi người
+称呼|chēnghu|10|gọi; xưng hô; cách gọi
+休闲|xiūxián|12|giải trí; thư giãn; không làm việc
+某物|mǒuwù|34|một vật gì đó
+整数|zhěngshù|34|số nguyên, số chẵn
+小店|xiǎodiàn|34|cửa hàng nhỏ
+状况|zhuàngkuàng|44|tình trạng; trạng thái; tình huống
+病情|bìngqíng|42|tình trạng bệnh; tình hình của bệnh nhân
+主谓句|zhǔwèijù|344|câu chủ-vị; mệnh đề chủ-vị
+情|qíng|2|tình cảm; tình hình
+减|jiǎn|3|hạ; thấp; giảm
+经|jīng|1|trải qua, kinh qua
+泳裤|yǒngkù|34|quần bơi
+习|xí|2|học tập, luyện tập
+红花|hónghuā|21|hoa đỏ
+大楼|dàlóu|42|toà nhà (khá lớn, nhiều tầng)
+距|jù|4|cách một khoảng ... từ; cách; khoảng cách
+舞|wǔ|3|nhảy múa; vung; vẩy
+甘|gān|1|(họ, tên đất) Cam; ngọt
+车票|chēpiào|14|vé (xe buýt hoặc tàu hỏa)
+高中生|gāozhōngshēng|111|học sinh trung học phổ thông
+衣|yī|1|quần áo
+宁|níng|2|yên bình; (tên) Ninh
+书桌|shūzhuō|11|bàn làm việc
+休息室|xiūxīshì|114|sảnh; chỗ ngồi chờ
+艾|ài|4|(họ) Ngải; cây ngải cứu
+拿来|nálái|22|mang đến; lấy đến; lấy
+拿出|náchū|21|lấy ra; đưa ra; cung cấp
+运动服|yùndòngfú|442|trang phục thể thao
+画师|huàshī|41|họa sĩ
+步|bù|4|một bước; nhịp bước; đi
+饣|shí|2|bộ thực (ăn)
+饮|yǐn|3|uống
+妻|qī|1|vợ
+栏|lán|2|cột, mục; hàng rào
+计|jì|4|tính toán; tính; cộng
+外国人|wàiguórén|422|người nước ngoài
+这位|zhèwèi|44|người này
+次数|cìshù|44|số lần; tần suất; số thứ tự (trong một chuỗi)
+园|yuán|2|vườn, công viên
+激活|jīhuó|12|kích hoạt
+问路|wènlù|44|hỏi đường; hỏi đường đến đâu đó
+思|sī|1|suy nghĩ
+单音节|dānyīnjié|112|đơn âm tiết; một âm tiết
+结|jié|2|nút; bền chặt; kết nối
+听话|tīnghuà|14|nghe lời, ngoan
+不满|bùmǎn|43|không hài lòng; chưa đủ
+性质|xìngzhì|44|bản chất; đặc tính
+食物|shíwù|24|thực phẩm
+补充|bǔchōng|31|bổ sung; bổ trợ; thêm vào
+喜好|xǐhào|34|thích; ưa; thích hơn
+形容|xíngróng|22|miêu tả; dung mạo; diện mạo
+肯定|kěndìng|34|khẳng định, chắc chắn
+一部分|yībùfen|140|phần; một phần; tập hợp con
+所有|suǒyǒu|33|tất cả; có; sở hữu
+小孩子|xiǎoháizi|320|trẻ con
+明早|míngzǎo|23|sáng mai; ngày mai
+市里|shìlǐ|43|trong thành phố
+下山|xiàshān|41|xuống núi
+老朋友|lǎopéngyou|320|bạn cũ
+感|gǎn|3|cảm, cảm giác
+骑车|qíchē|21|đạp xe
+安|ān|1|yên ổn; lắp đặt
+大河|dàhé|42|sông lớn
+收下|shōuxià|14|chấp nhận; nhận
+放进|fàngjìn|44|bỏ vào
+运动鞋|yùndòngxié|442|giày thể thao; giày sneakers
+人物|rénwù|24|người; nhân vật; nhân vật (đặc biệt là người quan trọng)
+纸箱|zhǐxiāng|31|thùng cát-tông; hộp bìa cứng
+飞机票|fēijīpiào|114|vé máy bay
+羊肉|yángròu|24|thịt cừu; thịt dê
+久等|jiǔděng|33|đợi lâu
+上个星期|shànggèxīngqī|4411|tuần trước
+挺好|tǐnghǎo|33|rất tốt
+低烧|dīshāo|11|sốt nhẹ (đến 38°C)
+怎么回事|zěnmehuíshì|3024|có chuyện gì vậy?; chuyện gì đang xảy ra?; sao có thể như vậy?
+听课|tīngkè|14|tham dự lớp học; nghe giảng
+项|xiàng|4|mục, hạng mục
+观点|guāndiǎn|13|quan điểm; góc nhìn; lập trường
+某地|mǒudì|34|một nơi; nơi nào đó
+引|yǐn|3|dẫn, kéo
+申|shēn|1|nêu, trình bày
+引申|yǐnshēn|31|nghĩa mở rộng
+承接|chéngjiē|21|tiếp nhận; chấp nhận; tiếp nối
+任|rèn|4|bất kể; đảm nhiệm
+尽量|jǐnliàng|34|càng nhiều càng tốt; đến mức tối đa
+内|nèi|4|bên trong; nội bộ; trong
+同一|tóngyī|21|giống hệt; như nhau
+当前|dāngqián|12|thời điểm hiện tại; đối mặt với
+实现|shíxiàn|24|đạt được; thực hiện; nhận ra
+句首|jùshǒu|43|đầu câu hoặc cụm từ
+图书|túshū|21|sách (trong thư viện hoặc hiệu sách)
+版|bǎn|3|bản, phiên bản
+印|yìn|4|in; dấu
+印刷|yìnshuā|41|in ấn
+官方|guānfāng|11|chính phủ; chính thức (được phê duyệt hoặc ban hành bởi cơ quan có thẩm quyền)
+完全|wánquán|22|hoàn chỉnh; toàn bộ; hoàn toàn
+排除|páichú|22|loại bỏ; gỡ bỏ; loại trừ
+交通工具|jiāotōnggōngjù|1114|phương tiện giao thông; xe cộ
+态|tài|4|trạng thái, thái độ
+十八|shíbā|21|mười tám; 18
+考上|kǎoshàng|34|đậu kỳ thi tuyển sinh đại học
+短跑|duǎnpǎo|33|chạy nước rút
+爸|bà|4|bố
+辨|biàn|4|phân biệt; nhận ra
+分为|fēnwéi|12|chia thành (các phần); phân chia
+叙述|xùshù|44|kể (một câu chuyện hoặc thông tin); nói về; thuật lại
+下降|xiàjiàng|44|giảm; sụt; rơi
+祈使句|qíshǐjù|234|câu mệnh lệnh
+辨别|biànbié|42|phân biệt; phân định; nhận ra
+包围|bāowéi|12|bao vây; vây quanh; bủa vây
+苹|píng|2|(trong 苹果) táo
+春|chūn|1|mùa xuân
+村|cūn|1|ngôi làng
+及其|jíqí|22|(liên từ nối hai danh từ) và của...; và của họ...; và của anh ấy...
+单人|dānrén|12|một người; đơn (phòng, giường, v.v.)
+入|rù|4|đi vào; tham gia; trở thành thành viên
+日日|rìrì|44|mỗi ngày
+连读|liándú|22|nối âm (trong ngữ âm học)
+即|jí|2|tức là; ngay
+回回|huíhuí|22|lần nào cũng
+活|huó|2|sống; còn sống; đang sống
+孙子|sūnzi|10|cháu trai; con trai của con trai
+人名|rénmíng|22|tên cá nhân
+古代|gǔdài|34|thời cổ đại
+而是|érshì|24|mà là
+作为|zuòwéi|42|làm, với tư cách là
+第三声|dìsānshēng|411|thanh thứ ba trong tiếng Quan Thoại; thanh điệu lên xuống
+称|chēng|1|gọi là; cân
+单用|dānyòng|14|sử dụng (cái gì đó) một mình
+不对|bùduì|44|không chính xác; sai; sai lầm
+色彩|sècǎi|43|màu sắc; tô màu; sự tô màu
+改变|gǎibiàn|34|thay đổi; sửa đổi; biến đổi
+相应|xiāngyìng|14|tương ứng; trả lời (lẫn nhau); đồng ý (giữa các bên)
+名牌|míngpái|22|thương hiệu nổi tiếng; bảng tên; thẻ tên
+隔音符号|géyīnfúhào|2124|dấu tách âm trong pinyin (')
+避免|bìmiǎn|43|ngăn chặn; ngăn ngừa; tránh
+天安门|Tiān'ānmén|112|Thiên An Môn ở Bắc Kinh
+结尾|jiéwěi|23|kết thúc; đoạn kết; kết luận
+简介|jiǎnjiè|34|tóm tắt; giới thiệu ngắn gọn
+古老|gǔlǎo|33|cổ xưa; già; cổ kính
+至今|zhìjīn|41|cho đến nay; đến ngày hôm nay; cho đến bây giờ
+符号|fúhào|24|ký hiệu; dấu; biểu tượng
+楷书|kǎishū|31|chữ Khải (phong cách thư pháp Trung Quốc)
+仍|réng|2|vẫn
+现代|xiàndài|44|thời hiện đại; kỷ nguyên hiện đại
+表明|biǎomíng|32|làm rõ; cho biết; nói rõ
+借助|jièzhù|44|nhờ vào
+识|shí|2|biết, nhận biết
+三分|sānfēn|11|ba phần; ba điểm; ba phút
+单位|dānwèi|14|đơn vị (đo lường); đơn vị (nhóm người)
+能够|nénggòu|24|có khả năng; có thể
+人人|rénrén|22|mọi người; mỗi người
+横折|héngzhé|22|nét ngang gập
+狗狗|gǒugōu|31|(thân mật) chó; cún
+类别|lèibié|42|phân loại; loại
+奶|nǎi|3|sữa; bà nội
+姥|lǎo|3|bà ngoại
+妹|mèi|4|em gái
+女性|nǚxìng|34|phụ nữ; giới tính nữ
+乃|nǎi|3|là; vì vậy; nên
+且|qiě|3|và; hơn nữa; tuy nhiên
+仁|rén|2|nhân, nhân ái
+礼貌|lǐmào|34|lịch sự; lễ phép; tác phong
+人称|rénchēng|21|ngôi (ngôi thứ nhất, ngôi thứ hai, v.v. trong ngữ pháp); gọi là; biết đến như
+敬称|jìngchēng|41|xưng hô hoặc nhắc đến (ai đó) một cách tôn trọng (là...)
+等同|děngtóng|32|đồng nhất; tương đương với
+相遇|xiāngyù|14|gặp; gặp gỡ; tình cờ gặp
+特殊|tèshū|41|đặc biệt; cụ thể; khác thường
+则|zé|2|thì, còn (chỉ đối lập); quy tắc
+插入|chārù|14|chèn vào; cắm vào; đặt vào
+总括|zǒngkuò|34|tóm lại; toàn diện
+所指|suǒzhǐ|33|đối tượng được chỉ ra; như đã chỉ ra
+中心语|zhōngxīnyǔ|113|trung tâm ngữ (từ chính trong cụm)
+领|lǐng|3|dẫn, nhận; cổ áo
+商|shāng|1|thương mại; nhà buôn; người bán
+待|dài|4|đợi; đối xử; xử lý
+客|kè|4|khách hàng; khách thăm; khách
+中式|zhòngshì|44|kiểu Trung Quốc
+关联|guānlián|12|có liên quan; được kết nối; mối quan hệ
+国菜|guócài|24|món ăn quốc gia đặc trưng
+激|jī|1|khơi dậy; kích động; kích thích
+展示|zhǎnshì|34|tiết lộ; trưng bày; trình diễn
+十四|shísì|24|mười bốn; 14
+招呼|zhāohu|10|gọi; chào; hỏi thăm
+致歉|zhìqiàn|44|xin lỗi; bày tỏ sự tiếc nuối
+以及|yǐjí|32|cũng như; cũng; và
+家庭|jiātíng|12|gia đình
+一月|Yīyuè|14|tháng Một
+二月|Èryuè|44|tháng Hai
+抢答|qiǎngdá|32|tranh trả lời câu hỏi (như trong chương trình đố vui)
+最少|zuìshǎo|43|ít nhất; tối thiểu; ít nhất (số lượng)
+拨打|bōdǎ|13|gọi; quay số
+菜品|càipǐn|43|món ăn
+查看|chákàn|24|kiểm tra; tra cứu; tìm ra
+排队|páiduì|24|xếp hàng
+必|bì|4|nhất định; phải; sẽ
+尼|ní|2|(phiên âm tên riêng) Ni
+整点|zhěngdiǎn|33|đúng giờ (chẵn giờ)
+一点|yīdiǎn|13|một chút; một giờ
+组合|zǔhé|32|lắp ráp; kết hợp; cấu thành
+公|gōng|1|công, chung
+上方|shàngfāng|41|nơi phía trên (nó); phần trên (của nó)
+玩儿|wánr|20|chơi
+仿照|fǎngzhào|34|bắt chước
+篇|piān|1|tờ; mảnh viết; tập thẻ tre dùng để ghi chép (xưa)
+在读|zàidú|42|đang học (tại một trường hoặc viện nghiên cứu)
+好处|hǎochǔ|33|lợi ích, điểm tốt
+深|shēn|1|sâu (cả nghĩa đen và bóng)
+给予|jǐyǔ|33|dành cho, trao cho
+扩|kuò|4|mở rộng
+董|dǒng|3|(họ) Đổng
+裤|kù|4|quần
+之|zhī|1|của (văn viết); nó
+耳|ěr|3|tai; tay cầm (khảo cổ học); và đó là tất cả (Văn học cổ điển Trung Quốc)
+刀|dāo|1|dao; lưỡi dao; kiếm một lưỡi
+火车票|huǒchēpiào|314|vé tàu hỏa
+工|gōng|1|công, thợ, công việc
+色|sè|4|màu sắc
+士|shì|4|người có học; (trong 护士, 博士) sĩ
+井|jǐng|3|giếng
+备|bèi|4|chuẩn bị; trang bị; đầy đủ
+竹|zhú|2|tre, trúc
+小小|xiǎoxiǎo|33|rất nhỏ; rất ít; rất nhỏ nhặt
+舒舒服服|shūshufufu|1000|thoải mái; dễ chịu
+师|shī|1|giáo viên; sư phụ; chuyên gia
+加拿大|Jiānádà|124|Canada
+执|zhí|2|thực hiện (kế hoạch); nắm bắt
+夫|fū|1|chồng; đàn ông
+各|gè|4|mỗi; từng
+产|chǎn|3|sinh đẻ; sinh sản; sản xuất
+订|dìng|4|đặt trước
+证|zhèng|4|giấy tờ, chứng nhận
+旷|kuàng|4|bỏ (học, làm)
+优|yōu|1|xuất sắc; vượt trội
+揣测|chuǎicè|34|phỏng đoán; suy đoán
+估计|gūjì|14|ước tính; đánh giá; tính toán
+吃法|chīfǎ|13|cách ăn
+著名|zhùmíng|42|nổi tiếng; được biết đến; rất quen thuộc
+学府|xuéfǔ|23|trường đại học, học phủ
+调查|diàochá|42|điều tra; cuộc điều tra; khảo sát
+提前|tíqián|22|dời lên ngày sớm hơn; làm gì đó trước thời hạn; trước thời hạn
+对比|duìbǐ|43|so sánh; tương phản; tỉ lệ
+参观|cānguān|11|tham quan; đi dạo quanh; thăm
+买回|mǎihuí|32|mua lại; chuộc lại; mua về
+杨|yáng|2|họ Dương; cây dương
+兴|xīng|1|hứng thú (xìng); hưng thịnh (xīng)
+缺点|quēdiǎn|13|điểm yếu; lỗi; khuyết điểm
+宾|bīn|1|khách; tân ngữ
+走过|zǒuguò|34|đi qua; đi ngang qua
+倍|bèi|4|(hai, ba, v.v.) lần; gấp bội; tăng hoặc nhân lên
+尝试|chángshì|24|thử; cố gắng
+帮帮忙|bāngbangmáng|102|giúp một tay
+想起|xiǎngqǐ|33|nhớ lại; nghĩ đến; nhớ ra
+花茶|huāchá|12|trà ướp hương
+构|gòu|4|cấu tạo
+下边|xiàbian|40|ở dưới; mặt dưới; bên dưới
+前一天|qiányītiān|211|ngày hôm trước
+习俗|xísú|22|phong tục; truyền thống; truyền thống địa phương
+祝福|zhùfú|42|lời chúc; phù hộ
+愿望|yuànwàng|44|khát vọng; ước muốn
+接连|jiēlián|12|liên tục; liên tiếp; kế tiếp
+加深|jiāshēn|11|làm sâu sắc hơn
+讲述|jiǎngshù|34|kể về; thuật lại; trình bày
+味道|wèidao|40|hương vị; mùi vị; (nghĩa bóng) cảm giác (về...)
+距离|jùlí|42|khoảng cách; cách xa
+补|bǔ|3|sửa; chắp vá; vá
+加时|jiāshí|12|thêm giờ, hiệp phụ
+第二次|dì'èrcì|444|lần thứ hai; thứ hai; số hai
+属性|shǔxìng|34|thuộc tính; đặc tính
+超过|chāoguò|14|vượt qua; vượt quá; vượt trội
+同类|tónglèi|24|tương tự; cùng loại; giống nhau
+长发|chángfà|24|tóc dài
+今晚|jīnwǎn|13|tối nay
+季|jì|4|mùa, quý
+一年四季|yīniánsìjì|1244|suốt cả năm
+春夏秋冬|chūnxiàqiūdōng|1411|bốn mùa; xuân, hạ, thu, đông
+刮风|guāfēng|11|trời gió
+好几年|hǎojǐnián|332|một vài năm
+山上|Shānshàng|14|trên núi
+口渴|kǒukě|33|khát
+老城|lǎochéng|32|phố cổ; khu phố cũ của thành phố
+西方人|Xīfāngrén|112|người phương Tây; Người Occidental
+一周|yīzhōu|11|một tuần; vòng quanh một lượt; một chu kỳ hoàn chỉnh
+诉|sù|4|kêu ca; kiện; kể
+景观|jǐngguān|31|cảnh quan
+高山|gāoshān|11|núi cao
+熊|xióng|2|gấu
+做事|zuòshì|44|làm việc; xử lý công việc; có việc làm
+变得|biànde|40|trở nên
+周五|Zhōuwǔ|13|Thứ Sáu
+片|piàn|4|tấm, miếng, viên; phim
+大城市|dàchéngshì|424|thành phố lớn; đô thị
+学到|xuédào|24|học được
+制|zhì|4|hệ thống; kiểm soát; điều chỉnh
+教育|jiàoyù|44|giáo dục; dạy học
+居家|jūjiā|11|sống ở nhà; ở nhà; học tại nhà, v.v.
+体验|tǐyàn|34|trải nghiệm
+大海|dàhǎi|43|biển; đại dương
+特|tè|4|đặc biệt; độc đáo; xuất sắc
+写信|xiěxìn|34|viết thư
+下车|xiàchē|41|xuống (xe buýt, tàu, ô tô,...)
+急事|jíshì|24|vấn đề khẩn cấp
+挑选|tiāoxuǎn|13|chọn; lựa chọn
+五角|wǔjiǎo|33|năm hào
+澡|zǎo|3|tắm
+分给|fēngěi|13|chia ra (và đưa cho người khác)
+看不懂|kànbudǒng|403|không thể hiểu được những gì đang nhìn
+天天|tiāntiān|11|mỗi ngày
+记错|jìcuò|44|nhớ không đúng
+炼|liàn|4|luyện; chế luyện
+晨|chén|2|buổi sáng; bình minh; tảng sáng
+史|shǐ|3|lịch sử; sử sách; chức danh sử quan thời cổ đại ở Trung Quốc
+市|shì|4|thành phố; chợ
+北京市|BěijīngShì|314|thành phố Bắc Kinh
+指明|zhǐmíng|32|chỉ ra rõ ràng; chỉ định; chỉ ra
+做错|zuòcuò|44|mắc lỗi
+说出|shuōchū|11|nói ra; tuyên bố (quan điểm của mình)
+例外|lìwài|44|ngoại lệ; là một ngoại lệ
+选项|xuǎnxiàng|34|tùy chọn; phương án; lựa chọn
+散步|sànbù|44|đi dạo; đi bộ
+长跑|chángpǎo|23|chạy cự ly dài
+代表|dàibiǎo|43|đại diện; đại biểu; tượng trưng
+结论|jiélùn|24|kết luận; phán quyết; đưa ra phán quyết
+具有|jùyǒu|43|có; sở hữu
+新词|xīncí|12|từ mới
+音乐家|yīnyuèjiā|141|nhạc sĩ
+负面|fùmiàn|44|tiêu cực; mặt tiêu cực
+反驳|fǎnbó|32|phản bác; bác bỏ
+呼应|hūyìng|14|hô ứng, đi cặp với nhau
+倒霉|dǎoméi|32|gặp xui; xui xẻo
+群体|qúntǐ|23|nhóm người, tập thể
+引出|yǐnchū|31|rút ra; kéo ra
+理由|lǐyóu|32|lý do; cơ sở; sự biện minh
+千年|qiānnián|12|thiên niên kỷ
+河水|héshuǐ|23|nước sông
+几千|jǐqiān|31|vài nghìn
+谈|tán|2|nói; trò chuyện; đàm thoại
+两者|liǎngzhě|33|hai bên
+没用|méiyòng|24|vô ích; chưa dùng
+充分|chōngfèn|14|đầy đủ; phù hợp; đầy
+传统|chuántǒng|23|truyền thống; tập quán
+红包|hóngbāo|21|tiền mừng tuổi; bưu kiện thưởng; lại quả
+过程|guòchéng|42|quá trình sự kiện; quá trình
+数据|shùjù|44|dữ liệu
+主编|zhǔbiān|31|chủ biên
+解|jiě|3|giải, cởi, hiểu
+教学|jiàoxué|42|giảng dạy; hướng dẫn
+研究|yánjiū|21|nghiên cứu; một nghiên cứu; tìm hiểu kỹ lưỡng
+出版|chūbǎn|13|xuất bản
+乔|qiáo|2|(họ) Kiều
+剑|jiàn|4|kiếm
+址|zhǐ|3|địa điểm; vị trí; nền móng của tòa nhà (biến thể của 址)
+顺利|shùnlì|44|một cách suôn sẻ; không gặp trở ngại
+投票|tóupiào|24|bỏ phiếu; bầu chọn
+投|tóu|2|ném (thứ gì theo hướng cụ thể: bóng, lao, lựu đạn, v.v.); bỏ phiếu
+消失|xiāoshī|11|biến mất; phai nhạt
+箱|xiāng|1|hộp; rương; rương lớn
+厅|tīng|1|phòng (tiếp khách); phòng khách; văn phòng
+方面|fāngmiàn|14|khía cạnh; phương diện; lĩnh vực
+打折|dǎzhé|32|giảm giá
+连接|liánjiē|21|liên kết; nối; kết nối
+续|xù|4|tiếp tục; bổ sung
+接球|jiēqiú|12|đỡ bóng
+听得见|tīngdéjiàn|124|có thể nghe thấy
+熟悉|shúxī|21|quen thuộc; biết rõ
+体系|tǐxì|34|hệ thống
+第五|dìwǔ|43|thứ năm (số thứ tự)
+分析|fēnxī|11|phân tích; việc phân tích
+拔|bá|2|nhổ lên; rút ra; hút ra
+阿|ā|1|(tiền tố gọi thân mật) a
+表述|biǎoshù|34|diễn đạt; trình bày; công thức hóa
+功能|gōngnéng|12|chức năng; khả năng
+划分|huàfēn|41|phân chia; phân khu; phân biệt
+祈|qí|2|cầu khẩn; cầu nguyện; yêu cầu
+略|lüè|4|ngắn gọn; sơ lược; phác thảo
+特指|tèzhǐ|43|chỉ đến cụ thể
+尾音|wěiyīn|31|âm cuối
+上扬|shàngyáng|42|lên cao (giọng), đi lên
+强烈|qiángliè|24|mạnh mẽ; dữ dội
+拉长|lācháng|12|kéo dài; kéo cái gì đó cho dài ra
+加重|jiāzhòng|14|làm nặng hơn; nhấn mạnh; (về bệnh tình, v.v.) trở nên nghiêm trọng hơn
+发出|fāchū|11|ban hành (mệnh lệnh, sắc lệnh, v.v.); gửi đi; phái đi
+命令|mìnglìng|44|mệnh lệnh; lệnh
+上下|shàngxià|44|lên xuống; trên dưới; già trẻ
+采|cǎi|3|hái; ngắt; thu thập
+穴|xué|2|hang; không gian trống; lỗ
+疾|jí|2|bệnh; nhanh, gấp
+冈|gāng|1|đồi, gò
+伙|huǒ|3|bọn, nhóm; bạn
+杖|zhàng|4|một cây gậy; một cái roi; gậy
+娟|juān|1|đẹp; duyên dáng
+拼读|pīndú|12|phát âm một từ sau khi xử lý chính tả trong đầu; đánh vần tổng hợp (phonics)
+外用|wàiyòng|44|dùng ngoài da
+道|dào|4|đường; (lượng từ) món, câu hỏi; nói
+救|jiù|4|cứu; cứu giúp; cứu thoát
+除|chú|2|loại bỏ; gỡ bỏ; loại trừ
+不做声|bùzuòshēng|441|giữ im lặng; không nói một lời
+标记|biāojì|14|ký hiệu; đánh dấu; biểu tượng
+军事家|jūnshìjiā|141|nhà quân sự
+生意|shēngyì|14|buôn bán, việc làm ăn
+拼合|pīnhé|12|ghép lại; lắp ráp
+第一声|dìyīshēng|411|thanh thứ nhất trong tiếng Quan Thoại; thanh cao, ngang
+第二声|dì'èrshēng|441|thanh thứ hai trong tiếng Quan Thoại; thanh ngang lên
+第四声|dìsìshēng|441|thanh thứ tư trong tiếng Quan Thoại; thanh xuống
+元音|yuányīn|21|nguyên âm
+词尾|cíwěi|23|hậu tố
+细小|xìxiǎo|43|nhỏ bé; mịn; nhỏ nhặt
+感情|gǎnqíng|32|cảm xúc; tình cảm; tình cảm giữa hai người
+词义|cíyì|24|nghĩa của một từ
+画儿|huàr|40|bức tranh
+盖|gài|4|nắp; đỉnh; che
+盖儿|gàir|40|nắp; vung
+个儿|gèr|40|kích cỡ; chiều cao; dáng vóc
+相接|xiāngjiē|11|hợp nhất; liên kết; gia nhập
+界限|jièxiàn|44|ranh giới
+区分|qūfēn|11|phân biệt; vạch ra sự khác nhau; chia thành các loại
+发祥|fāxiáng|12|khởi phát (điều tốt); bắt nguồn từ
+之一|zhīyī|11|một trong (cái gì đó); một trong nhiều; một (phần ba, phần tư, phần trăm, v.v.)
+演变|yǎnbiàn|34|biến đổi, diễn biến
+从未|cóngwèi|24|chưa từng
+间断|jiànduàn|44|bị ngắt quãng; bị gián đoạn; tạm ngừng
+甲骨文|jiǎgǔwén|332|chữ giáp cốt; chữ khắc trên xương và mai rùa (một dạng chữ Hán cổ)
+金文|jīnwén|12|kim văn, chữ khắc trên đồ đồng
+篆书|zhuànshū|41|chữ triện (phong cách thư pháp Trung Quốc)
+隶书|lìshū|41|chữ lệ; lệ thư (phong cách thư pháp Trung Quốc)
+草书|cǎoshū|31|thảo thư; lối chữ viết thảo (phong cách thư pháp Trung Quốc)
+行书|xíngshū|21|chữ hành (hành thư)
+书法|shūfǎ|13|thư pháp
+艺术|yìshù|44|nghệ thuật
+标准|biāozhǔn|13|tiêu chuẩn; chuẩn mực; tiêu chí
+字体|zìtǐ|43|phong cách thư pháp; phông chữ; kiểu chữ
+象形字|xiàngxíngzì|424|chữ tượng hình (một trong Lục Thư 六书 của việc hình thành chữ Hán)
+基础|jīchǔ|13|nền; nền tảng; cơ sở
+主体|zhǔtǐ|33|phần chính; phần lớn; cơ thể
+比例|bǐlì|34|tỷ lệ; quy mô
+达|dá|2|đạt tới; đạt được; lên tới
+提供|tígōng|21|cung cấp
+便利|biànlì|44|thuận tiện; dễ dàng; tạo điều kiện
+一体|yītǐ|13|một thể thống nhất; tất cả những người liên quan; mọi người
+推知|tuīzhī|11|suy luận
+花草|huācǎo|13|hoa và cây cỏ
+植物|zhíwù|24|thực vật; cây cối
+时代|shídài|24|thời đại; kỷ nguyên; thời kỳ
+到来|dàolái|42|đến; sự đến; sự xuất hiện
+途径|tújìng|24|cách; phương pháp; kênh
+更加|gèngjiā|41|hơn (so với cái gì đó); càng hơn
+丰富|fēngfù|14|làm phong phú; giàu có; phong phú
+进一步|jìnyībù|414|tiến thêm một bước; (phát triển, hiểu, cải thiện, v.v.) hơn nữa; thêm
+提升|tíshēng|21|nâng cao
+叠|dié|2|gấp; gấp lại thành lớp; cuộn
+字形|zìxíng|42|hình dạng của một chữ Hán
+特定|tèdìng|44|đặc biệt; cụ thể; được chỉ định
+线|xiàn|4|chỉ; sợi; dây
+独立|dúlì|24|độc lập; sự độc lập; đứng một mình
+扑打|pūdǎ|13|đập; (cánh) vỗ
+白白|báibái|22|uổng công; trắng trẻo
+东京|Dōngjīng|11|Tokyo
+女孩子|nǚháizi|320|cô gái
+斜|xié|2|nghiêng; xéo; chếch
+卧|wò|4|nằm; cuộn mình
+封口|fēngkǒu|13|nét đóng khung; đóng kín
+凡|fán|2|bình thường; tầm thường; phàm tục
+桨|jiǎng|3|mái chèo; tay chèo
+乍|zhà|4|lúc đầu; đột nhiên; đột ngột
+丨|gǔn|3|nét sổ
+两边|liǎngbiān|31|mỗi bên; cả hai bên
+韵|yùn|4|vần (của âm tiết) (ngữ âm học Trung Quốc); vần điệu; sức hấp dẫn
+母|mǔ|3|mẹ; (trong 字母) chữ cái
+拆|chāi|1|xé mở; tháo dỡ; xé ra
+字音|zìyīn|41|giá trị ngữ âm của một chữ
+多数|duōshù|14|đa số; phần lớn
+快速|kuàisù|44|nhanh; tốc độ cao; mau lẹ
+字义|zìyì|44|nghĩa của một chữ
+辅助|fǔzhù|34|hỗ trợ; giúp đỡ; phụ trợ
+记忆|jìyì|44|nhớ; nhớ lại; ký ức
+禾|hé|2|ngũ cốc; lúa
+亻|rén|2|bộ "nhân" trong chữ Hán (bộ Khang Hy số 9)
+人儿|rénr|20|người (cách nói thân mật)
+弟|dì|4|em trai
+学弟|xuédì|24|em trai khóa dưới
+交际|jiāojì|14|giao tiếp; quan hệ xã hội
+助教|zhùjiào|44|trợ giảng
+生成|shēngchéng|12|tạo ra; sản xuất; hình thành
+想要|xiǎngyào|34|muốn; cảm thấy thích; thích
+课外|kèwài|44|ngoại khoá
+一类|yīlèi|14|một loại
+在一起|zàiyīqǐ|413|cùng nhau
+分离|fēnlí|12|tách rời
+有限|yǒuxiàn|34|hạn chế; hữu hạn
+大病|dàbìng|44|bệnh nặng
+部|bù|4|bộ; phòng; ban
+近似|jìnsì|44|tương tự; khoảng như; xấp xỉ
+若干|ruògān|41|một số, vài
+不止|bùzhǐ|43|không chỉ
+亲属|qīnshǔ|13|người thân; thân quyến
+称谓|chēngwèi|14|danh xưng; cách xưng hô; cách gọi
+意愿|yìyuàn|44|nguyện vọng; mong muốn (về); khát khao
+首都|shǒudū|31|thủ đô
+品尝|pǐncháng|32|nếm một chút; nếm thử
+中餐|zhōngcān|11|món Trung Quốc; bữa trưa
+劝|quàn|4|khuyên; giục; cố gắng thuyết phục
+体现|tǐxiàn|34|thể hiện; phản ánh; hiện thân
+好客|hàokè|44|hiếu khách; đối đãi khách tốt; thích có khách
+逻辑|luóji|20|logic (từ mượn)
+对称|duìchèn|44|đối xứng; cân đối
+模仿|mófǎng|23|bắt chước; sao chép; mô phỏng
+如何|rúhé|22|như thế nào; cách gì; cái gì
+领有|lǐngyǒu|33|sở hữu; có
+年长|niánzhǎng|23|lớn tuổi
+尊敬|zūnjìng|14|tôn trọng; tôn kính; kính trọng
+阿拉伯数字|Ālābóshùzì|11244|Chữ số Ả Rập 0, 1, 2, 3, 4, 5, 6, 7, 8, 9
+十九|shíjiǔ|23|mười chín; 19
+以内|yǐnèi|34|trong vòng; ít hơn
+末|mò|4|cuối
+提到|tídào|24|đề cập; nêu (một chủ đề); nhắc đến
+偶遇|ǒuyù|34|gặp tình cờ
+不问|bùwèn|44|không chú ý đến; phớt lờ; bỏ qua
+人口|rénkǒu|23|dân số; con người
+虚拟|xūnǐ|13|ảo, giả định
+星|xīng|1|sao
+三月|Sānyuè|14|tháng Ba
+四月|Sìyuè|44|tháng Tư
+五月|Wǔyuè|34|tháng Năm
+七月|Qīyuè|14|tháng Bảy
+八月|Bāyuè|14|tháng Tám
+十月|Shíyuè|24|tháng Mười
+十一月|Shíyīyuè|214|tháng Mười Một
+十二月|Shí'èryuè|244|tháng Mười Hai
+日程|rìchéng|42|lịch trình; hành trình
+卡片|kǎpiàn|34|thẻ
+成为|chéngwéi|22|trở thành; biến thành
+一轮|yīlún|12|một vòng, một lượt
+美食|měishí|32|món ngon; món ăn tinh tế; ẩm thực hảo hạng
+代|dài|4|thay thế; làm thay cho người khác; thế hệ
+晚餐|wǎncān|31|bữa tối; bữa ăn tối
+安排|ānpái|12|sắp xếp; lên kế hoạch; tổ chức
+口味|kǒuwèi|34|khẩu vị
+优惠|yōuhuì|14|ưu đãi; điều kiện thuận lợi; đối xử ưu đãi
+网友|wǎngyǒu|33|bạn online; người dùng Internet
+羊肉串|yángròuchuàn|244|thịt cừu xiên nướng
+层楼|cénglóu|22|tầng lầu
+包间|bāojiān|11|phòng riêng (nhà hàng)
+拌面|bànmiàn|44|mì trộn với nước tương, bơ mè v.v.
+匿名|nìmíng|42|ẩn danh
+用户|yònghù|44|người dùng; khách hàng; thuê bao
+地道|dìdao|44|chuẩn, đúng chất bản địa (dìdao)
+麻|má|2|cây gai; tên gọi chung cho cây gai, lanh, v.v.; sợi gai hoặc lanh dùng làm vật liệu dệt
+骂|mà|4|mắng, chửi
+惊喜|jīngxǐ|13|bất ngờ thú vị; vui mừng bất ngờ
+劝告|quàngào|44|khuyên nhủ; thúc giục; khuyên răn
+歉意|qiànyì|44|lời xin lỗi; sự hối tiếc
+回应|huíyìng|24|phản hồi; đáp ứng
+指示|zhǐshì|34|chỉ ra; chỉ dẫn; hướng dẫn
+姓氏|xìngshì|44|họ
+年纪|niánjì|24|tuổi
+亲切|qīnqiè|14|thân thiện; ấm áp; gần gũi
+敬辞|jìngcí|42|lời lẽ kính trọng; cách diễn đạt lễ phép
+现时|xiànshí|42|hiện tại
+当代|dāngdài|14|thời đại hiện tại; kỷ nguyên đương đại
+高处|gāochù|14|nơi cao; độ cao
+次序|cìxù|44|trình tự; thứ tự
+上半年|shàngbànnián|442|nửa đầu (của một năm)
+中常|zhōngcháng|12|bình thường; trung bình; vừa phải
+午|wǔ|3|trưa
+认错|rèncuò|44|thừa nhận sai lầm; công nhận sai sót
+货币|huòbì|44|tiền tệ; thuộc về tiền tệ; tiền
+菜市场|càishìchǎng|443|chợ thực phẩm
+征求|zhēngqiú|12|thu thập; tìm kiếm; yêu cầu (ý kiến, phản hồi,...)
+意见|yìjiàn|44|ý kiến; quan điểm; đề xuất
+此外|cǐwài|34|ngoài ra; thêm vào đó; hơn nữa
+加班|jiābān|11|làm thêm giờ
+停顿|tíngdùn|24|tạm dừng; ngừng lại; tạm ngừng (trong lời nói)
+况|kuàng|4|tình hình
+等于|děngyú|32|bằng; tương đương với
+各国|gèguó|42|mỗi quốc gia; mọi quốc gia; các quốc gia khác nhau
+感叹|gǎntàn|34|thở dài (vì cảm xúc); than thở
+或许|huòxǔ|43|có lẽ; có thể
+早餐|zǎocān|31|bữa sáng
+餐馆|cānguǎn|13|nhà hàng
+提手|tíshǒu|23|bộ thủ 扌
+两点水|liǎngdiǎnshuǐ|333|bộ băng 冫
+拉拉|lālā|11|kéo kéo; Lala (tên)
+汰|tài|4|loại bỏ; loại trừ
+冷冷|lěnglěng|33|một cách lạnh lùng
+纟|sī|1|bộ "mịch" trong chữ Hán (bộ Khang Hy số 120), xuất hiện trong 红, 绿, 累 vv
+欠|qiàn|4|nợ; thiếu; bị thiếu
+昔|xī|1|thời xưa; quá khứ
+疯|fēng|1|điên
+厂|chǎng|3|nhà máy; sân; kho
+框|kuàng|4|khung (ví dụ: khung cửa); vỏ; bóng: khuôn khổ
+讨|tǎo|3|hỏi xin; thảo (luận)
+冬|dōng|1|mùa đông
+空|kōng|1|trống (kòng, kōng); rảnh
+钊|zhāo|1|khích lệ; cắt; căng thẳng
+金字|jīnzì|14|chữ kim (金)
+气|qì|4|khí; không khí; mùi
+钓|diào|4|câu cá bằng lưỡi câu và mồi
+钙|gài|4|canxi (hóa học)
+队|duì|4|phi đội; đội; nhóm
+远远|yuǎnyuǎn|33|xa; rất xa; cách biệt rõ ràng
+娄|Lóu|2|(họ) Lâu
+候|hòu|4|đợi; thời gian
+反文旁|fǎnwénpáng|322|thành phần chữ 攵 (dạng biến thể của bộ Khang Hy số 66, 攴)
+老者|lǎozhě|33|người đàn ông già; người lớn tuổi
+教会|jiàohuì|44|dạy cho biết
+班会|bānhuì|14|họp lớp (trong trường học)
+告|gào|4|nói; bảo; thông báo
+斥|chì|4|trách móc; khiển trách; quở trách
+望|wàng|4|nhìn xa; mong
+日月|rìyuè|44|mặt trời và mặt trăng; ngày và tháng; mỗi ngày mỗi tháng
+青|qīng|1|màu xanh lá; xanh dương; đen
+兆|zhào|4|điềm báo; triệu (đơn vị)
+孩儿|háir|20|trẻ con
+廿|niàn|4|hai mươi
+肘|zhǒu|3|khuỷu tay; thịt vai heo
+哥|gē|1|anh trai
+夕|xī|1|chiều tối
+示|shì|4|cho thấy; bộc lộ
+巾|jīn|1|khăn
+邦|bāng|1|quốc gia, bang
+旦|dàn|4|bình minh; rạng đông
+澈|chè|4|trong (nước); kỹ lưỡng
+以次|yǐcì|34|theo thứ tự
+三点水|sāndiǎnshuǐ|133|bộ thủy 氵
+宝盖|bǎogài|34|bộ miên 宀 (mái nhà)
+氵|shuǐ|3|bộ "thuỷ" trong chữ Hán (bộ Khang Hy số 85), xuất hiện trong 没, 法, 流 v.v.
+江汉|Jiānghàn|14|Giang Hán (vùng sông Trường Giang và Hán Thủy)
+沙|shā|1|cát
+宇|yǔ|3|mái nhà; vũ trụ
+绞|jiǎo|3|vặn (sợi thành chỉ); làm rối; vắt
+纪|jì|4|trật tự; kỷ luật; tuổi
+纽|niǔ|3|nút, khuy
+巧|qiǎo|3|khéo; thật trùng hợp
+切|qiē|4|cắt (qiē)
+扛|káng|2|vác trên vai; (nghĩa bóng) gánh vác (gánh nặng, nhiệm vụ,...)
+礻|shì|4|bộ thị
+库|kù|4|nhà kho; kho lưu trữ; thư viện (tập tin)
+芡|qiàn|4|cây súng gai (khiếm thực); bột năng
+艺|yì|4|kỹ năng; nghệ thuật
+户|hù|4|một hộ gia đình; cửa; gia đình
+庄|zhuāng|1|nông trại; làng; trang viên
+热茶|rèchá|42|trà nóng
+寺|sì|4|chùa
+隹|zhuī|1|chim đuôi ngắn
+州|zhōu|1|châu; (cũ) tỉnh; (cũ) đơn vị hành chính
+笃|dǔ|3|chân thành, vững
+讠|yán|2|bộ "ngôn" trong chữ Hán (bộ Khang Hy số 149)
+舒|shū|1|thoải mái, dễ chịu
+往往|wǎngwǎng|33|thường, hay
+篮|lán|2|cái rổ (đồ đựng); rổ (trong bóng rổ)
+求|qiú|2|tìm kiếm; tìm; thỉnh cầu
+足球场|zúqiúchǎng|223|sân bóng đá; sân bóng
+食|shí|2|ăn, thức ăn
+火|huǒ|3|lửa
+底|dǐ|3|đáy; cuối
+点点|diǎndiǎn|33|chấm chấm; gọi (món), bấm thử
+抄|chāo|1|sao chép; đạo văn; khám xét
+万年|Wànnián|42|vạn năm, muôn đời
+反|fǎn|3|ngược; lộn ngược; lộn trái
+校样|jiàoyàng|44|bản in thử (in ấn)
+吃喝|chīhē|11|ăn uống; đồ ăn thức uống
+木村|Mùcūn|41|Kimura (họ người Nhật)
+术|shù|4|phương pháp; kỹ thuật
+枞|cōng|1|cây thông
+吩|fēn|1|(trong 吩咐) dặn dò
+亡|wáng|2|chết; mất; không còn
+以此|yǐcǐ|33|với điều này; do đó; vì vậy
+名菜|míngcài|24|món ăn nổi tiếng; món đặc sản
+回忆|huíyì|24|hồi tưởng; ký ức
+调查表|diàochábiǎo|423|bảng câu hỏi; danh sách kiểm kê
+项目|xiàngmù|44|mục; dự án; sự kiện (thể thao)
+关键词|guānjiàncí|142|từ khóa
+同伴|tóngbàn|24|bạn đồng hành; đồng chí; đồng đội
+玉|yù|4|ngọc
+真爱|zhēn'ài|14|tình yêu đích thực
+晴朗|qínglǎng|23|trời nắng và không mây
+前台|qiántái|22|quầy lễ tân
+咨询|zīxún|12|tư vấn; xin ý kiến; tham vấn
+上楼|shànglóu|42|đi lên lầu
+下楼|xiàlóu|42|đi xuống lầu
+指事|zhǐshì|34|chữ chỉ sự
+倾向性|qīngxiàngxìng|144|khuynh hướng; xu hướng; định hướng
+赠送|zèngsòng|44|tặng quà
+聚会|jùhuì|44|tiệc họp mặt; gặp gỡ; tụ họp
+某处|mǒuchù|34|một nơi nào đó
+画面|huàmiàn|44|cảnh; quang cảnh; bức tranh
+门外|ménwài|24|ngoài cửa
+确|què|4|xác thực, đúng
+一来|yīlái|12|thứ nhất là; vừa đến
+优点|yōudiǎn|13|ưu điểm; lợi ích; điểm mạnh
+频率|pínlǜ|24|tần số
+地名|dìmíng|42|tên địa danh; địa danh
+颐|yí|2|(trong 颐和园) Di; nuôi dưỡng
+带动|dàidòng|44|thúc đẩy; tạo động lực; dẫn động
+过境|guòjìng|44|quá cảnh
+免签|miǎnqiān|31|miễn thị thực; miễn visa; được miễn visa
+政策|zhèngcè|44|chính sách
+零头|língtóu|22|số lẻ
+实际上|shíjìshàng|244|thực ra; trên thực tế; thực tế là
+周年|zhōunián|12|tròn năm, kỷ niệm năm
+纪念|jìniàn|44|tưởng niệm; tôn vinh ký ức của; quà lưu niệm
+播放|bōfàng|14|phát sóng; truyền tải (qua radio hoặc TV)
+惊讶|jīngyà|14|kinh ngạc; ngạc nhiên; làm ngạc nhiên
+去掉|qùdiào|44|loại bỏ; loại trừ; loại ra
+强|qiáng|2|mạnh; mạnh mẽ; tốt hơn
+轻松|qīngsōng|11|nhẹ nhàng; êm dịu; thư giãn
+随意|suíyì|24|theo ý muốn; theo mong muốn; tùy ý
+话题|huàtí|42|chủ đề (của cuộc nói chuyện); đề tài
+圈|quān|1|hình tròn; cái vòng; vòng lặp
+曾经|céngjīng|21|một lần; đã; từng
+四次|sìcì|44|bốn lần
+曾|céng|2|đã; từng; đã từng (trong quá khứ)
+相当|xiāngdāng|11|tương đương; phù hợp; khá
+价钱|jiàqian|40|giá cả
+朝着|cháozhe|20|hướng tới
+背离|bèilí|42|rời xa; lệch khỏi; lệch lạc
+向上|xiàngshàng|44|lên; trên; tiến lên
+肯定句|kěndìngjù|344|câu khẳng định
+否定句|fǒudìngjù|344|câu phủ định
+爷|yé|2|ông; ngài
+谷|gǔ|3|ngũ cốc; bắp; thung lũng
+并且|bìngqiě|43|và; bên cạnh đó; hơn nữa
+含有|hányǒu|23|chứa; bao gồm
+家庭成员|jiātíngchéngyuán|1222|thành viên gia đình
+招待|zhāodài|14|tổ chức tiệc; tiếp đãi; chiêu đãi (khách)
+拉|lā|1|kéo; chơi (nhạc cụ dùng vĩ kéo); kéo lê
+尽|jǐn|3|hết, tận cùng (jìn); cố hết sức (jǐn)
+漂|piāo|1|(trong 漂亮) đẹp; nổi
+亮|liàng|4|sáng; ánh; soi rọi
+之类|zhīlèi|14|vân vân; tương tự
+寓意|yùyì|44|bài học đạo đức (của một câu chuyện); bài học cần rút ra; ngụ ý
+长寿|chángshòu|24|trường thọ; sống lâu
+拿到|nádào|24|lấy được; đạt được
+上床|shàngchuáng|42|lên giường, đi ngủ
+说好|shuōhǎo|13|hẹn trước, nói rồi
+紧跟|jǐngēn|31|theo sát; chấp hành đúng
+报告|bàogào|44|thông báo; báo cáo; cho biết
+语义|yǔyì|34|nghĩa của từ; ngữ nghĩa
+反义词|fǎnyìcí|342|từ phản nghĩa
+有意|yǒuyì|34|có ý định; cố ý; quan tâm đến
+气温|qìwēn|41|nhiệt độ không khí
+偏好|piānhào|14|có sự yêu thích đặc biệt (đối với gì đó)
+不如|bùrú|42|không bằng; không tốt bằng; kém hơn
+不及|bùjí|42|không đạt; kém hơn; quá muộn
+一个半|yīgebàn|104|một cái rưỡi
+此处|cǐchù|34|nơi này; ở đây
+反复|fǎnfù|34|lặp đi lặp lại
+孩|hái|2|trẻ con
+即将|jíjiāng|21|sắp; sắp sửa; sớm
+提醒|tíxǐng|23|nhắc nhở; gợi chú ý; cảnh báo
+深究|shēnjiū|11|điều tra sâu
+询|xún|2|hỏi về; tìm hiểu về
+将要|jiāngyào|14|sẽ; sắp; sắp sửa
+重|zhòng|4|nặng; nghiêm trọng; coi trọng
+看望|kànwàng|44|thăm
+亦|yì|4|cũng
+变换|biànhuàn|44|biến đổi; chuyển đổi; đa dạng
+冬季|dōngjì|14|mùa đông
+春季|chūnjì|14|mùa xuân
+秋季|qiūjì|14|mùa thu
+多变|duōbiàn|14|hay thay đổi
+小船|xiǎochuán|32|thuyền nhỏ
+大风|dàfēng|41|gió lớn
+冰水|bīngshuǐ|13|nước đá
+长裤|chángkù|24|quần dài
+区域|qūyù|14|khu vực; vùng; quận
+老夫|lǎofū|31|lão già này (tự xưng)
+东西方|dōngxīfāng|111|đông và tây; từ đông sang tây
+饮品|yǐnpǐn|33|đồ uống
+红酒|hóngjiǔ|23|rượu vang đỏ
+用餐|yòngcān|41|ăn bữa
+凌|líng|2|(trong 冰激凌) kem; băng
+文艺|wényì|24|văn học và nghệ thuật
+电子|diànzǐ|43|điện tử; elektron (vật lý hạt)
+多种语言|duōzhǒngyǔyán|1332|đa ngôn ngữ
+社区|shèqū|41|cộng đồng; khu dân cư
+蓝色|lánsè|24|màu xanh lam
+昨晚|zuówǎn|23|tối qua; đêm qua
+看懂|kàndǒng|43|hiểu những gì đang đọc hoặc xem
+门前|ménqián|22|trước cửa
+新生|xīnshēng|11|học sinh mới
+小牛|xiǎoniú|32|con bê
+张嘴|zhāngzuǐ|13|mở miệng (để nói, đặc biệt là để đưa ra yêu cầu); há hốc
+黄牛|huángniú|22|bò vàng
+小鸡|xiǎojī|31|gà con
+水里|Shuǐlǐ|33|trong nước
+带回|dàihuí|42|mang về
+哭声|kūshēng|11|tiếng khóc
+查对|cháduì|24|kiểm tra; đối chiếu
+来回|láihuí|22|đi về, qua lại
+长裙|chángqún|22|váy dài
+务|wù|4|công việc; kinh doanh; vấn đề
+展|zhǎn|3|mở ra; mở rộng; trưng bày
+水上|shuǐshàng|34|trên nước; thủy sinh
+周四|Zhōusì|14|thứ Năm
+周一|Zhōuyī|11|thứ Hai
+网球场|wǎngqiúchǎng|323|sân tennis
+一口|yīkǒu|13|một miếng, một ngụm
+东南西北|dōngnánxīběi|1213|đông, nam, tây và bắc; tất cả các hướng
+终|zhōng|1|kết thúc; chấm dứt
+害|hài|4|gây hại cho; gây rắc rối cho; tổn hại
+料|liào|4|vật liệu; đồ đạc; ngũ cốc
+然|rán|2|như thế; (trong 然后, 虽然) nhiên
+推|tuī|1|đẩy
+登录|dēnglù|14|đăng ký; đăng nhập
+国际|guójì|24|quốc tế
+智慧|zhìhuì|44|trí tuệ; thông minh
+平台|píngtái|22|nền tảng; sân thượng; tòa nhà mái bằng
+下载|xiàzǎi|43|tải xuống
+配套|pèitào|44|hình thành một bộ hoàn chỉnh; tương thích; phù hợp
+坏人|huàirén|42|người xấu; kẻ xấu
+业务|yèwù|44|kinh doanh; công việc chuyên môn; dịch vụ
+开灯|kāidēng|11|bật đèn
+关上|guānshàng|14|đóng (cửa); tắt (đèn, thiết bị điện, v.v.)
+办好|bànhǎo|43|xử lý xong (một việc); hoàn thành (một nhiệm vụ); giải quyết (một dự án) một cách nhanh chóng
+断|duàn|4|đứt, gãy
+己|jǐ|3|bản thân
+度假|dùjià|44|đi nghỉ mát; dành kỳ nghỉ
+绿草|lǜcǎo|43|cỏ xanh
+联系|liánxì|24|kết nối; liên hệ; quan hệ
+手写|shǒuxiě|33|viết tay
+海里|hǎilǐ|33|dưới biển, trong biển
+红灯|hóngdēng|21|đèn đỏ
+果|guǒ|3|quả; kết quả
+检|jiǎn|3|kiểm tra; khám xét; kiểm duyệt
+购买|gòumǎi|43|mua; tậu
+一元|yīyuán|12|một đồng (tệ)
+三元|sānyuán|12|ba đồng (tệ)
+试穿|shìchuān|41|mặc thử; thử đồ
+看错|kàncuò|44|nhìn nhầm
+最新|zuìxīn|41|mới nhất
+盼|pàn|4|hy vọng; mong mỏi; mong chờ
+就医|jiùyī|41|đi khám bệnh
+早睡早起|zǎoshuìzǎoqǐ|3433|ngủ sớm dậy sớm; giữ thói quen ngủ sớm dậy sớm
+那种|nàzhǒng|43|loại đó
+担|dān|1|đảm nhận; mang; vác
+设|shè|4|thiết lập; đặt vào vị trí; cho
+贝|bèi|4|vỏ sò; (trong 宝贝) báu vật
+恋|liàn|4|cảm thấy gắn bó; khát khao; yêu
+览|lǎn|3|nhìn; xem; đọc
+听得懂|tīngdedǒng|103|hiểu (qua nghe); nghe hiểu (điều ai đó nói)
+山路|shānlù|14|đường núi
+界|jiè|4|ranh giới; biên giới; lĩnh vực
+课程|kèchéng|42|khóa học; chương trình học
+学科|xuékē|21|môn học; ngành học; khóa học
+铅|qiān|1|chì (hoá học)
+讲课|jiǎngkè|34|dạy; giảng bài
+课程表|kèchéngbiǎo|423|thời khóa biểu
+温|wēn|1|ấm; âm ấm; hâm nóng
+款|kuǎn|3|mục; đoạn; quỹ
+日常|rìcháng|42|hằng ngày; thường nhật; mỗi ngày
+办公|bàngōng|41|xử lý công việc chính thức; làm việc (đặc biệt là trong văn phòng)
+病假|bìngjià|44|nghỉ ốm
+事假|shìjià|44|nghỉ phép vì việc cá nhân
+接上|jiēshàng|14|kết nối (dây cáp, v.v.); kết nối (một thiết bị); tiếp tục (một cuộc trò chuyện)
+丢失|diūshī|11|mất; để thất lạc
+饮食|yǐnshí|32|ăn uống; đồ ăn và thức uống; chế độ ăn
+指代|zhǐdài|34|chỉ đến; được dùng thay cho
+就餐|jiùcān|41|ăn uống
+餐具|cānjù|14|dụng cụ ăn uống; bộ đồ ăn
+将|jiāng|1|sẽ; (văn viết) đem, lấy
+甜品|tiánpǐn|23|món tráng miệng
+主食|zhǔshí|32|món chính (cơm, mì)
+所属|suǒshǔ|33|sự trực thuộc (tức là tổ chức mà một người trực thuộc)
+试一试|shìyīshì|414|thử xem
+轮流|lúnliú|22|luân phiên; thay phiên
+场所|chǎngsuǒ|33|địa điểm; nơi chốn
+气候|qìhòu|44|(khí tượng) khí hậu
+多用|duōyòng|14|đa dụng; có nhiều công dụng
+日本|Rìběn|43|Nhật Bản
+进入|jìnrù|44|đi vào; gia nhập; đi vào trong
+躲雨|duǒyǔ|33|trú mưa
+介于|jièyú|42|ở giữa; trung gian; nằm giữa
+适中|shìzhōng|41|vừa phải; hợp lý; ở vị trí thuận lợi
+费时|fèishí|42|tốn thời gian; mất thời gian
+费力|fèilì|44|tốn nhiều công sức
+克服|kèfú|42|(cố gắng) khắc phục (khó khăn, v.v.); chinh phục; chịu đựng
+困难|kùnnan|40|khó khăn; thử thách; tình cảnh eo hẹp
+全都|quándōu|21|tất cả; không có ngoại lệ
+地区|dìqū|41|địa phương; khu vực; quận (không nhất thiết là đơn vị hành chính chính thức)
+感谢|gǎnxiè|34|(bày tỏ) cảm ơn; lòng biết ơn; biết ơn
+夸赞|kuāzàn|14|khen ngợi; nói tốt về; ca ngợi
+过客|guòkè|44|lữ khách thoảng qua; khách qua đường; người tạm trú
+得出|déchū|21|đạt được (kết quả); đi đến (kết luận)
+置|zhì|4|đặt, để
+看不清|kànbuqīng|401|không thể nhìn rõ
+楚|chǔ|3|rõ ràng; minh bạch; ngăn nắp
+板|bǎn|3|tấm; ván; mặt phẳng
+正是|zhèngshì|44|chính xác là
+要点|yàodiǎn|43|điểm chính; cốt yếu
+原来|yuánlái|22|thì ra; ban đầu
+经验|jīngyàn|14|kinh nghiệm; trải nghiệm
+从事|cóngshì|24|làm; gia nhập; thực hiện
+身份|shēnfèn|14|nhân dạng
+领域|lǐngyù|34|miền; lĩnh vực; lãnh thổ
+专长|zhuāncháng|12|chuyên môn; kiến thức hoặc kỹ năng đặc biệt
+成就|chéngjiù|24|thành tựu
+人家|rénjiā|21|người ta (rénjia); nhà người khác
+准|zhǔn|3|chuẩn, đúng; cho phép
+家乡|jiāxiāng|11|quê hương; nơi sinh
+他人|tārén|12|người khác; ai đó khác
+鼓励|gǔlì|34|khuyến khích
+借过|jièguò|44|cho qua một chút; đã từng mượn
+突出|tūchū|11|nổi bật; xuất sắc; làm nổi bật
+无奈|wúnài|24|không có lựa chọn nào khác; nản lòng; bực bội
+俩|liǎ|3|hai (cách nói thông tục của 两个); cả hai; một vài
+照相机|zhàoxiàngjī|441|máy ảnh
+先后顺序|xiānhòushùnxù|1444|trình tự theo thứ tự
+担忧|dānyōu|11|lo lắng; quan ngại
+安慰|ānwèi|14|an ủi; động viên
+等一下|děngyīxià|314|đợi một chút
+喜|xǐ|3|thích; mến; thưởng thức
+慢用|mànyòng|44|mời dùng bữa thong thả
+何|hé|2|gì; như thế nào; tại sao
+自然|zìrán|42|tự nhiên; một cách tự nhiên
+依据|yījù|14|dựa vào; cơ sở; nền tảng
+两千年|liǎngqiānnián|312|hai nghìn năm
+老街|Lǎojiē|31|phố cổ
+形象|xíngxiàng|24|hình ảnh; hình tượng; hình dung
+作用|zuòyòng|44|tác động đến; ảnh hưởng; hành động
+基|jī|1|cơ sở; nền tảng; gốc (hóa học)
+历史上|lìshǐshàng|434|mang tính lịch sử; trong lịch sử
+在我看来|zàiwǒkànlái|4342|theo ý tôi
+大树|Dàshù|44|cây to
+将来|jiānglái|12|trong tương lai; tương lai
+小河|xiǎohé|32|sông nhỏ
+座|zuò|4|chỗ ngồi; (lượng từ) tòa, ngọn
+查阅|cháyuè|24|tra cứu; tham khảo; tìm kiếm thứ gì đó trong nguồn tài liệu tham khảo
+资料|zīliào|14|tài liệu; tài nguyên; dữ liệu
+长江|ChángJiāng|21|sông Trường Giang, hay sông Dương Tử
+演|yǎn|3|biểu diễn (vở kịch, v.v.); dàn dựng (một buổi diễn)
+习性|xíxìng|24|tập tính, thói quen
+看法|kànfǎ|43|cách nhìn; quan điểm; ý kiến
+标注|biāozhù|14|đánh dấu; gắn thẻ; đặt ký hiệu lên cái gì để giải thích hoặc thu hút sự chú ý
+宠物|chǒngwù|34|thú cưng
+领养|lǐngyǎng|33|nhận nuôi (một đứa trẻ, thú cưng, v.v.)
+一会|yīhuì|14|một lát
+短时间|duǎnshíjiān|321|ngắn hạn; thời gian ngắn
+想法|xiǎngfǎ|33|cách nghĩ; ý kiến; quan niệm
+躺|tǎng|3|ngả lưng; nằm xuống
+猫熊|māoxióng|12|gấu trúc (cách gọi khác của 熊猫)
+全世界|quánshìjiè|244|toàn thế giới; toàn bộ thế giới
+源于|yuányú|22|có nguồn gốc từ
+少儿|shào'ér|42|trẻ em
+科普|kēpǔ|13|phổ biến khoa học
+充满|chōngmǎn|13|đầy; rạng rỡ; rất đầy
+好奇心|hàoqíxīn|421|hứng thú với điều gì; tò mò; tính tò mò
+开玩笑|kāiwánxiào|124|đùa giỡn; chế nhạo; nói đùa
+口吻|kǒuwěn|33|tông giọng; ngữ điệu; hàm ý trong giọng nói
+涉及|shèjí|42|liên quan; dính líu đến; quan tâm
+爬上|páshàng|24|leo lên
+大多数|dàduōshù|414|đại đa số
+般|bān|1|loại; kiểu; hạng
+免|miǎn|3|miễn cho ai; miễn giảm; cách chức
+不得了|bùdéliǎo|423|cực kỳ nghiêm trọng; thảm khốc; cực kỳ
+明星|míngxīng|21|ngôi sao; người nổi tiếng
+内心|nèixīn|41|trái tim; tận sâu trong lòng; tâm nội tiếp
+困惑|kùnhuò|44|bối rối; hoang mang; nhầm lẫn
+教学楼|jiàoxuélóu|422|tòa nhà trường học; tòa nhà học thuật
+出错|chūcuò|14|mắc lỗi; lỗi
+阅览室|yuèlǎnshì|434|phòng đọc
+碰到|pèngdào|44|tình cờ gặp; phải đối mặt; gặp
+醒|xǐng|3|tỉnh dậy; tỉnh táo; nhận ra
+不容|bùróng|42|không cho phép
+易|yì|4|dễ; dễ gần; thay đổi
+参|cān|1|tham gia; tham dự; gia nhập
+表情|biǎoqíng|32|biểu cảm (khuôn mặt); thể hiện cảm xúc
+成长|chéngzhǎng|23|trưởng thành; phát triển; tăng trưởng
+年夜饭|niányèfàn|244|bữa tối gia đình đêm giao thừa
+相邻|xiānglín|12|láng giềng; liền kề
+连用|liányòng|24|sử dụng (hai từ,...) cùng nhau; sử dụng (gì đó) liên tục
+拜年|bàinián|42|chúc Tết
+说起|shuōqǐ|13|đề cập; nói đến (một chủ đề); về
+甚至|shènzhì|44|thậm chí; đến mức mà
+不久前|bùjiǔqián|432|không lâu trước đây
+饺子馆|jiǎoziguǎn|303|nhà hàng sủi cảo
+祝|zhù|4|cầu nguyện; chúc (ai đó thượng lộ bình an, sinh nhật vui vẻ, v.v.)
+汇报|huìbào|44|báo cáo; trình bày; thu thập thông tin và báo cáo lại
+居住|jūzhù|14|cư trú; sinh sống; sống ở một nơi
+快慢|kuàimàn|44|tốc độ
+编目|biānmù|14|lập danh mục; danh mục; danh sách
+郭|guō|1|(họ) Quách
+岚|lán|2|sương núi; (tên) Lam
+蕾|lěi|3|nụ
+副|fù|4|thứ cấp; phụ; phó
+枫|fēng|1|cây phong (chi Acer)
+淼|miǎo|3|nước mênh mông (tên người)
+编|biān|1|dệt; bện; tổ chức
+版本|bǎnběn|33|phiên bản
+核|hé|2|hạt, nhân; kiểm tra lại
+来源|láiyuán|22|nguồn (thông tin, v.v.); gốc gác
+视觉|shìjué|42|thị giác; tầm nhìn; thị lực
+芳|fāng|1|thơm
+责任编辑|zérènbiānjí|2412|biên tập viên phụ trách
+晓|xiǎo|3|bình minh; rạng đông; biết
+云安|Yún'ān|21|Vân An (tên người, tên đất)
+琪|qí|2|ngọc đẹp
+责任|zérèn|24|trách nhiệm; lỗi; phận sự
+校对|jiàoduì|44|hiệu đính
+益|yì|4|lợi ích; lợi nhuận; ưu điểm
+封面|fēngmiàn|14|bìa (của ấn phẩm)
+版式|bǎnshì|34|định dạng
+梧桐|wútóng|22|cây ngô đồng (Firmiana platanifolia); cây tiêu huyền Trung Quốc
+影|yǐng|3|hình ảnh; hình; phim
+发行|fāxíng|12|xuất bản; phát hành; phát ra
+天津市|Tiānjīnshì|114|thành phố Thiên Tân
+银|yín|2|bạc
+博|bó|2|rộng, uyên bác
+集团|jítuán|22|nhóm; khối; tập đoàn
+有限公司|yǒuxiàngōngsī|3411|công ty trách nhiệm hữu hạn
+定|dìng|4|định, đặt trước
+价|jià|4|giá
+采购|cǎigòu|34|mua sắm (cho doanh nghiệp, v.v.); mua hàng
+需求|xūqiú|12|yêu cầu; cần; (kinh tế) nhu cầu
+装订|zhuāngdìng|14|đóng sách; bọc (sách, v.v.)
+侵权|qīnquán|12|xâm phạm quyền; làm trái; phạm
+盗版|dàobǎn|43|lậu; phi pháp
+书籍|shūjí|12|sách; tác phẩm
+线索|xiànsuǒ|43|manh mối; dầu mối; sợi dây (câu chuyện)
+客服|kèfú|42|dịch vụ khách hàng
+微|wēi|1|nhỏ, vi
+搜索|sōusuǒ|13|tìm kiếm (một địa điểm); tìm kiếm (cơ sở dữ liệu); tìm kiếm (thứ gì đó)
+公众|gōngzhòng|14|công chúng
+购|gòu|4|mua; mua sắm
+网址|wǎngzhǐ|33|trang web; địa chỉ web; URL
+物料|wùliào|44|vật liệu
+较|jiào|4|so sánh; tranh luận; so với
+收拾|shōushi|10|sắp xếp; dọn dẹp; thu dọn
+夸张|kuāzhāng|11|khoa trương; quá mức; phóng đại
+不了|bùliǎo|43|không ... nổi (sau động từ)
+境|jìng|4|hoàn cảnh; ranh giới
+参考|cānkǎo|13|tham khảo; tài liệu tham khảo; tham chiếu
+难忘|nánwàng|24|khó quên
+租房|zūfáng|12|thuê căn hộ
+外观|wàiguān|41|diện mạo bên ngoài
+领取|lǐngqǔ|33|nhận; lĩnh; lấy
+通|tōng|1|thông, thông suốt
+一方面|yīfāngmiàn|114|một mặt
+预约|yùyuē|41|đặt chỗ; đặt trước; hẹn trước
+导游|dǎoyóu|32|hướng dẫn viên du lịch; sách hướng dẫn; dẫn tour
+住宿|zhùsù|44|ở lại; chỗ ở; nhà ở
+排|pái|2|hàng; xếp hàng
+每日|měirì|34|hàng ngày; (canh, v.v.) trong ngày
+划|huà|4|phân định; chuyển giao; giao
+推选|tuīxuǎn|13|bầu chọn; chọn lựa
+统计|tǒngjì|34|thống kê; đếm; tổng kết
+票数|piàoshù|44|số phiếu; số lượng bầu chọn
+比一比|bǐyibǐ|303|so sánh thử
+大笑|dàxiào|44|cười lớn; một trận cười sảng khoái
+成员|chéngyuán|22|thành viên
+个个|gègè|44|mỗi cái riêng lẻ; từng cái một
+发短信|fāduǎnxìn|134|nhắn tin; gửi tin nhắn SMS
+复|fù|4|lại, lặp lại; phức
+紧接着|jǐnjiēzhe|310|ngay sau đó; ngay sau đó không lâu
+规律性|guīlǜxìng|144|tính quy luật
+因|yīn|1|nguyên nhân; lý do; bởi vì
+趣|qù|4|thú vị; làm cho quan tâm
+银幕|yínmù|24|màn hình chiếu phim
+趋势|qūshì|14|xu hướng; khuynh hướng
+大厅|dàtīng|41|sảnh; hành lang
+接机|jiējī|11|đón người (hoặc đón) đến bằng máy bay; (nhân viên sân bay) xử lý máy bay đến
+再也|zàiyě|43|(không) bao giờ ... nữa
+安检|ānjiǎn|13|kiểm tra an ninh (viết tắt của 安全检查); tiến hành kiểm tra an ninh
+推移|tuīyí|12|(thời gian) trôi qua hoặc đi qua; (tình hình) phát triển hoặc tiến triển
+听错|tīngcuò|14|nghe nhầm
+乘坐|chéngzuò|24|đi (phương tiện giao thông)
+排列|páiliè|24|sắp xếp theo thứ tự; hoán vị
+灵活|línghuó|22|linh hoạt; nhanh nhẹn; lanh lợi
+买一送一|mǎiyīsòngyī|3141|mua một tặng một
+说法|shuōfǎ|13|cách nói
+语境|yǔjìng|34|ngữ cảnh
+动力|dònglì|44|động lực
+广告|guǎnggào|34|quảng cáo; mục quảng cáo
+完整|wánzhěng|23|hoàn chỉnh; nguyên vẹn
+房|fáng|2|nhà, phòng
+十六|shíliù|24|mười sáu; 16
+外貌|wàimào|44|hình dáng; ngoại hình
+猜测|cāicè|14|đoán; phỏng đoán; suy đoán
+应|yīng|1|nên, phải; đáp lại
+提及|tíjí|22|nhắc đến; nêu (một chủ đề); đưa đến sự chú ý của ai đó
+独|dú|2|một mình; độc lập; đơn lẻ
+以免|yǐmiǎn|33|để tránh; để không
+过早|guòzǎo|43|quá sớm; không đúng lúc
+最终|zuìzhōng|41|cuối cùng; sau cùng
+胜利者|shènglìzhě|443|người chiến thắng; người thắng cuộc
+转变|zhuǎnbiàn|34|thay đổi; chuyển hóa; chuyển đổi
+延续|yánxù|24|tiếp tục; tiếp diễn; kéo dài
+时长|shícháng|22|thời lượng
+羽毛|yǔmáo|32|lông vũ; bộ lông; lông chim
+谦虚|qiānxū|11|khiêm tốn; tự hạ mình; nói một cách khiêm tốn
+继|jì|4|tiếp tục; theo sau; tiếp diễn
+问候|wènhòu|44|gửi lời hỏi thăm; gửi lời chào
+病房|bìngfáng|42|phòng bệnh (của bệnh viện); phòng bệnh
+探望|tànwàng|44|thăm; hỏi thăm; nhìn quanh
+持续时间|chíxùshíjiān|2421|thời gian kéo dài
+长短|chángduǎn|23|dài ngắn
+持|chí|2|cầm; nắm; hỗ trợ
+这时|zhèshí|42|lúc này; khoảnh khắc này
+之前|zhīqián|12|trước; trước khi; cách đây
+间或|jiànhuò|44|thỉnh thoảng
+之后|zhīhòu|14|sau; đằng sau; (ở đầu câu) sau đó
+展开|zhǎnkāi|31|mở ra; trải ra; mở rộng
+每周|měizhōu|31|mỗi tuần
+可能性|kěnéngxìng|324|khả năng; xác suất
+采取|cǎiqǔ|33|áp dụng hoặc tiến hành (biện pháp, chính sách, hành động); thực hiện
+行动|xíngdòng|24|hoạt động; hành động; di chuyển
+本义|běnyì|34|nghĩa gốc; nghĩa đen
+托|tuō|1|nhờ; nâng đỡ
+承受|chéngshòu|24|chịu đựng; chống đỡ; thừa kế
+不住|bùzhù|44|không ở; không ... được
+否|fǒu|3|phủ định; từ chối; không
+容许|róngxǔ|23|cho phép; chấp thuận
+演讲|yǎnjiǎng|33|diễn thuyết; phát biểu
+稿|gǎo|3|bản thảo; bản nháp; thân cây lương thực
+制度|zhìdù|44|hệ thống (ví dụ: chính trị, hành chính, v.v.); thiết chế
+范|fàn|4|mẫu, phạm vi
+围|wéi|2|bao quanh; bao vây; xung quanh
+坐下|zuòxia|40|ngồi xuống
+转移|zhuǎnyí|32|chuyển; di dời; chuyển giao
+带给|dàigěi|43|đưa cho; cung cấp cho; mang đến
+所在|suǒzài|34|nơi, chỗ ở
+做到|zuòdào|44|hoàn thành; đạt được
+义务教育|yìwùjiàoyù|4444|giáo dục bắt buộc
+正要|zhèngyào|44|sắp sửa; đang trên đà
+从中|cóngzhōng|21|từ bên trong; từ đó
+观察|guānchá|12|quan sát; theo dõi; khảo sát
+思考|sīkǎo|13|suy ngẫm; cân nhắc

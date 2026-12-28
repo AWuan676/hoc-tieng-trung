@@ -199,7 +199,7 @@ async fn answer(env: &Env, l: &Learner, text_in: &str, extra: Vec<Value>) -> Res
     if ask {
         // Model nhỏ hay quên dòng giao bài, hoặc chọn chữ không có trong sách; đã xin thì vẫn phải có đủ bài.
         if words.len() < 4 && (!words.is_empty() || pending(env, &l.uid).await?.is_none()) {
-            let n = if text_in.contains("ngắn") { 5 } else { 8 };
+            let n = if text_in.contains("ngắn") { 5 } else { r.set.words(1.0) };
             // Người mới chưa học từ nào thì lấy từ của bài đang tới lượt.
             for w in teacher::pick(&p, &r, now(), n).into_iter().chain(book().of(r.lesson.unwrap_or(1))) { if words.len() < n && !words.iter().any(|x| x.zh == w.zh) { words.push(w); } }
         }
@@ -223,7 +223,7 @@ async fn facts(env: &Env, l: &Learner, r: &Report) -> Result<String> {
 /// Bài đang chờ: sắp hết hạn thì giục, quá hạn thì mắng, càng để lâu càng gắt.
 async fn chase(env: &Env, l: &Learner, r: &Report, hour: u32) -> Result<bool> {
     let Some(t) = pending(env, &l.uid).await? else { return Ok(false) };
-    let Some((stage, level)) = teacher::nag(t.nag as u32, t.made, t.due, now(), hour) else { return Ok(false) };
+    let Some((stage, level)) = teacher::nag(t.nag as u32, t.made, t.due, now(), hour, r.set.talk) else { return Ok(false) };
     run(env, "UPDATE task SET nag = ? WHERE id = ?", &[n(stage as f64), n(t.id)]).await?;
     let ask = match level {
         Nag::Warn => "(Hệ thống: bài giao sắp hết hạn. Nhắn giục ngắn, nhấp nhổm, dọa nhẹ là trễ sẽ bị mắng. Tối đa 35 từ. Đừng ghi đường dẫn.)",
@@ -242,11 +242,14 @@ async fn ambush(env: &Env, l: &Learner, p: &Progress, r: &Report, hour: u32) -> 
     let idle = r.idle.unwrap_or(0);
     let plan = async |at: f64| run(env, "UPDATE learner SET surprise = ? WHERE uid = ?", &[n(at), s(&l.uid)]).await;
     // Người mới: lần đầu tới sớm, trong vài giờ.
+    let Some((_, longest)) = r.set.gap() else { return Ok(false) };
     if l.surprise <= 0.0 { plan(t + (0.5 + 4.0 * roll()) * 3_600_000.0).await?; return Ok(false); }
+    // Vừa chọn giao nhiều hơn thì lịch hẹn cũ có thể quá xa, hẹn lại theo mức mới.
+    if idle <= 5 && l.surprise - t > longest * 3_600_000.0 { if let Some(at) = teacher::next_surprise(t, idle, roll(), r.set) { plan(at).await?; } return Ok(false); }
     if t < l.surprise || !(9..=20).contains(&hour) || pending(env, &l.uid).await?.is_some() { return Ok(false); }
-    plan(teacher::next_surprise(t, idle, roll())).await?;
-    let pool = teacher::pool(p, r, t, 16, roll);
-    let count = 4 + (roll() * 5.0) as usize;
+    if let Some(at) = teacher::next_surprise(t, idle, roll(), r.set) { plan(at).await?; }
+    let pool = teacher::pool(p, r, t, 20, roll);
+    let count = r.set.words(roll());
     let hours = [2.0, 3.0, 4.0, 6.0, 8.0, 12.0, 24.0][(roll() * 7.0) as usize % 7];
     let (kind, what) = teacher::STYLES[(roll() * 4.0) as usize % 4];
     let basket = pool.iter().map(|w| format!("{} ({})", w.zh, w.vi)).collect::<Vec<_>>().join("; ");
@@ -277,14 +280,18 @@ async fn rounds(env: &Env) -> Result<()> {
         let Some(m) = teacher::moment(&r, hour) else { continue };
         run(env, "UPDATE learner SET slot = ? WHERE uid = ?", &[s(&slot), s(&l.uid)]).await?;
         let task = pending(env, &l.uid).await?.map(|t| title(&words_of(&t.words)));
+        // Hỏi han thì lúc có lúc không, cho giống người thật.
+        if m == Moment::Hello && roll() > 0.6 { continue; }
         let ask = match m {
+            Moment::Hello => "(Hệ thống: tự dưng nhớ tới người học nên nhắn hỏi han một câu, hoặc kể một chuyện vui, một câu tục ngữ Trung Quốc kèm pinyin và nghĩa. KHÔNG nhắc học, không nhắc bài, không giao bài. Tối đa 35 từ.)",
+            Moment::Streak => "(Hệ thống: chuỗi ngày học của người ta sắp đứt vì hôm nay chưa học. Nhắn ngắn, sốt ruột, nói đúng số ngày trong hồ sơ, bảo ôn vài từ là giữ được lửa. Tối đa 35 từ.)",
             Moment::Morning => "(Hệ thống: buổi sáng. Hãy chủ động nhắn học viên: hôm nay học tới bước nào, nhắc bài đã giao nếu hồ sơ có. Không đố, không tự nghĩ ra bài tập. Tối đa 60 từ.)",
             Moment::Noon => "(Hệ thống: buổi trưa, học viên đang trễ hạn và hôm nay chưa học. Hãy chủ động nhắn thúc giục, đề nghị làm một bước trong 15 phút. Không đố, không tự nghĩ ra bài tập. Tối đa 50 từ.)",
             Moment::Evening => "(Hệ thống: tới giờ học buổi tối. Nếu hôm nay đã học thì khen cụ thể và nói việc tiếp theo; nếu chưa thì nhắc học ngay. Không đố, không tự nghĩ ra bài tập. Tối đa 60 từ.)",
         };
         let said = think(env, CALL, &facts(env, &l, &r).await?, &history(env, &l.uid, 6).await?, vec![json!({"text": ask})]).await;
         let text = said.map(|x| teacher::orders(&teacher::hours(&x).0).0).filter(|x| !x.is_empty()).unwrap_or_else(|| teacher::message(&r, m, task.as_deref()));
-        let link = notice(env, &l.uid).await?;
+        let link = if matches!(m, Moment::Hello | Moment::Streak) { String::new() } else { notice(env, &l.uid).await? };
         if let Err(e) = speak(env, &l, &(text + &link)).await { console_error!("nhắn {e}"); }
     }
     // Tin cũ hơn ba tháng thì bỏ.

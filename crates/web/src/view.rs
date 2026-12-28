@@ -1,6 +1,6 @@
 //! HTML của các trang.
 use crate::{cloud::Sync, dom::*, learn, pack, pad, plan, route::{self, Route}, state};
-use hoc_core::{course::{self, Step, next_step, steps}, progress::TOP, words::{Word, book, fold}};
+use hoc_core::{course::{self, Step, next_step, steps}, progress::TOP, words::{Word, book}};
 
 pub fn icon(name: &str) -> String {
     let d = match name {
@@ -16,6 +16,8 @@ pub fn icon(name: &str) -> String {
         "check" => "M5 12.500l4.500 4.500L19 7.500",
         "again" => "M5 12a7 7 0 1 0 2.300-5.200M5 4.500V8.500h4",
         "out" => "M10 5.500H5.500v13h13V14M13.500 5h5.500v5.500M19 5l-8 8",
+        "gear" => "M12 8.800a3.200 3.200 0 1 0 0 6.400 3.200 3.200 0 0 0 0-6.400zM19 12c0-.5 0-1-.1-1.400l2-1.500-2-3.400-2.300 1a7 7 0 0 0-2.400-1.400L13.900 3h-3.800l-.4 2.300a7 7 0 0 0-2.400 1.400l-2.300-1-2 3.400 2 1.500a7 7 0 0 0 0 2.800l-2 1.500 2 3.400 2.300-1a7 7 0 0 0 2.400 1.400l.4 2.300h3.800l.4-2.300a7 7 0 0 0 2.400-1.400l2.300 1 2-3.400-2-1.500c.1-.4.1-.9.1-1.400z",
+        "send" => "M4 11.800 20 4.500l-5 15.500-3.600-6.200zM11.400 13.800 20 4.500",
         "note" => "M9 18V6l10-2v11.500M9 18a2.500 2.500 0 1 1-5 0 2.500 2.500 0 0 1 5 0zM19 15.500a2.500 2.500 0 1 1-5 0 2.500 2.500 0 0 1 5 0z",
         "prev" => "M18 6v12l-9-6zM6.500 6v12",
         "skip" => "M6 6v12l9-6zM17.500 6v12",
@@ -34,7 +36,6 @@ pub fn toned(w: &Word) -> String {
     let inner: String = w.zh.chars().zip(w.tone.chars()).map(|(c, t)| format!(r#"<span class="t{t}">{c}</span>"#)).collect();
     zh(&inner)
 }
-const TONES: &str = r#"<p class="tones" aria-label="Màu theo thanh điệu"><span class="t1">Thanh 1</span><span class="t2">Thanh 2</span><span class="t3">Thanh 3</span><span class="t4">Thanh 4</span><span class="t0">Thanh nhẹ</span></p>"#;
 /// Sắc khoáng của bài `n`: năm màu thay nhau, bài nào giữ màu bài đó ở mọi nơi.
 pub fn pigment(n: usize) -> usize { (book().lesson(n).no - 1) % 5 }
 /// Đầu trang: một khúc tranh thật nhuộm sắc của trang.
@@ -67,8 +68,9 @@ pub fn wide() -> bool {
 }
 
 pub fn header() {
+    crate::teacher::show_streak();
     let r = route::current();
-    let here = match r { Route::Home => "home", Route::Roadmap => "roadmap", Route::Lessons | Route::Lesson(_) | Route::Step(..) | Route::Mock(_) => "lessons", Route::Plan => "plan", Route::Books => "books", Route::Admin => "admin", Route::Review => "review", Route::Search => "search", _ => "" };
+    let here = match r { Route::Home => "home", Route::Roadmap => "roadmap", Route::Lessons | Route::Lesson(_) | Route::Step(..) | Route::Mock(_) => "lessons", Route::Plan => "plan", Route::Books => "books", Route::Admin => "admin", Route::Review => "review", Route::Search(_) => "search", _ => "" };
     each("[data-nav]", |_, el| {
         let _ = if el.get_attribute("data-nav").as_deref() == Some(here) { el.set_attribute("aria-current", "page") } else { el.remove_attribute("aria-current") };
     });
@@ -218,11 +220,6 @@ fn cell(w: &Word) -> String {
 pub fn cells<'a>(words: impl Iterator<Item = &'a Word>) -> String {
     words.map(cell).collect()
 }
-/// Kết quả tra: mỗi từ một dòng, có đoạn giải thích ngay bên dưới.
-fn entry(w: &Word) -> String {
-    format!(r#"<button class="cell entry" data-act="pick" data-arg="{0}" data-level="{1}" aria-pressed="false">{2}<span class="gloss"><b>{3}</b> <span class="py">{4}</span></span><span class="note">{5}</span></button>"#,
-        w.zh, state::progress(|p| p.level(w.zh)), toned(w), w.vi, w.py, mixed(w.note))
-}
 const SHEET: &str = r#"<aside class="sheet" id="sheet" aria-live="polite"></aside>"#;
 
 /// Mở phần chi tiết của một từ.
@@ -263,26 +260,4 @@ pub fn review() -> String {
     };
     format!(r#"{}<div class="wrap page"><section class="ladder"><div><h2>Trí nhớ của bạn</h2><p>Số từ theo khoảng cách tới lần ôn kế tiếp.</p></div><ol>{ladder}</ol></section>
       {}</div>"#, banner(9, &head), if due.is_empty() { String::new() } else { format!(r#"<div class="browse"><div class="cells">{}</div>{SHEET}</div>"#, cells(due.into_iter())) })
-}
-
-pub fn search() -> String {
-    format!(r#"<header class="banner"><img src="assets/scroll-07.webp" alt=""><div class="wrap"><h1>Tra từ</h1><label class="lead" for="q">Gõ chữ Hán, pinyin, âm Hán Việt hoặc nghĩa, không cần dấu.</label>
-      <input id="q" type="search" autocomplete="off" placeholder="hoc sinh, xuesheng, 学生">
-      <div class="row"><button class="btn gold" id="hz-tra" data-act="hanzii-q">Tra trên Hanzii</button><button class="btn line" data-act="hanzii" data-arg="">Dịch câu</button></div></div></header><div class="wrap page"><div class="found"><p id="found" role="status"></p>{TONES}</div><div class="browse"><div class="cells" id="hits"></div>{SHEET}</div></div>"#)
-}
-pub fn filter() {
-    use wasm_bindgen::JsCast;
-    thread_local!(static INDEX: Vec<String> = book().words.iter().map(|w| ["", w.zh, w.py, w.hv, w.vi].map(|s| fold(&nfd(s))).join("|")).collect());
-    let Some(value) = qh("#q").and_then(|e| e.dyn_into::<web_sys::HtmlInputElement>().ok()).map(|e| fold(&nfd(&e.value()))) else { return };
-    // Khớp đầu từ được xếp trước.
-    let (mut head, mut rest) = (vec![], vec![]);
-    INDEX.with(|ix| for (w, hay) in book().words.iter().zip(ix) {
-        if hay.contains(&format!("|{value}")) { head.push(w) } else if hay.contains(&value) { rest.push(w) }
-    });
-    head.append(&mut rest);
-    text("#found", &if head.is_empty() { "Không có từ này trong HSK 1 tới 3. Bấm Tra trên Hanzii để tìm trong từ điển lớn.".into() } else { format!("{} từ", head.len()) });
-    // Chưa gõ gì thì bày các từ như kệ sách; gõ rồi thì hiện kèm giải thích.
-    class("#hits", "list", !value.is_empty());
-    let shown = head.into_iter().take(if value.is_empty() { 120 } else { 40 });
-    html("#hits", &if value.is_empty() { cells(shown) } else { shown.map(entry).collect() });
 }

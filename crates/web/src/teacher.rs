@@ -1,6 +1,6 @@
 //! Lão Gà Khô: khung chat nhỏ ở góc màn hình, trang bài lão giao, và nối Zalo. Phần suy nghĩ nằm ở máy chủ `crates/teacher`.
 use crate::{cloud, dom::*, learn, pack, route::{self, Route}, sage, state, view::{self, icon, mixed}};
-use hoc_core::words::{Word, book};
+use hoc_core::{habit::{Fire, Settings}, words::{Word, book}};
 use std::cell::{Cell, RefCell};
 use wasm_bindgen::JsCast;
 use wasm_bindgen_futures::spawn_local;
@@ -14,6 +14,8 @@ struct Room { msgs: Vec<Msg>, task: Option<Todo>, zalo: bool, code: String, bot:
 thread_local! {
     static ROOM: RefCell<Option<Room>> = const { RefCell::new(None) };
     static OPEN: Cell<bool> = const { Cell::new(false) };
+    /// Khung đang ở trang cài đặt thay cho trò chuyện.
+    static TUNING: Cell<bool> = const { Cell::new(false) };
     /// Bài được bấm làm từ trang khác, mở ngay khi tới trang bài.
     static START: Cell<Option<u32>> = const { Cell::new(None) };
     static TICKING: Cell<bool> = const { Cell::new(false) };
@@ -115,10 +117,13 @@ pub fn toggle() {
     let on = !OPEN.get();
     OPEN.set(on);
     if on {
-        html("#khung", &format!(r##"<header><span class="mat">{}</span><div><b>Lão Gà Khô</b><small id="khung-tinh"></small></div><button class="btn icon" data-act="lao" aria-label="Thu khung chat">{}</button></header><div id="khung-bai"></div>
-            <ol class="thread" id="thread" tabindex="0" aria-live="polite"></ol>
-            <div class="compose"><textarea id="ask-sifu" rows="1" maxlength="1500" placeholder="Nhắn cho lão" aria-label="Nhắn cho Lão Gà Khô"></textarea><button class="btn icon mic" data-act="dictate" data-arg="vi" aria-pressed="false" aria-label="Nói tiếng Việt">{}<i>Việt</i></button><button class="btn icon mic" data-act="dictate" data-arg="zh" aria-pressed="false" aria-label="Nói tiếng Trung">{}<i lang="zh-CN">中</i></button><button class="btn main icon" data-act="tell" aria-label="Gửi">{}</button></div>"##,
-            sage::portrait(), icon("minus"), icon("mic"), icon("mic"), icon("next")));
+        TUNING.set(false);
+        html("#khung", &format!(r##"<header><span class="mat">{}</span><div><b>Lão Gà Khô</b><small id="khung-tinh"></small></div><button class="btn khung-lua" id="khung-lua" data-act="lao-tune"></button><button class="btn icon" id="khung-cai" data-act="lao-tune" aria-pressed="false" aria-label="Cài đặt của lão">{}</button><button class="btn icon" data-act="lao" aria-label="Thu khung chat">{}</button></header>
+            <div id="khung-bai"></div><ol class="thread" id="thread" tabindex="0" aria-live="polite"></ol>
+            <div class="compose"><textarea id="ask-sifu" rows="1" maxlength="1500" placeholder="Nhắn cho lão" aria-label="Nhắn cho Lão Gà Khô"></textarea><button class="btn icon mic" data-act="dictate" data-arg="vi" aria-pressed="false" aria-label="Nói tiếng Việt">{}<i>Việt</i></button><button class="btn icon mic" data-act="dictate" data-arg="zh" aria-pressed="false" aria-label="Nói tiếng Trung">{}<i lang="zh-CN">中</i></button><button class="btn main icon" data-act="tell" aria-label="Gửi">{}</button></div>
+            <div id="khung-dat"></div>"##,
+            sage::portrait(), icon("gear"), icon("minus"), icon("mic"), icon("mic"), icon("send")));
+        class("#khung", "dat", false);
         sage::hush();
         seen();
         paint();
@@ -131,12 +136,84 @@ pub fn toggle() {
 }
 fn paint() {
     let Some(r) = ROOM.with_borrow(|r| r.clone()) else { return };
-    text("#khung-tinh", if thinking() { "đang bấm đốt ngón tay" } else if overdue() { "đang giận" } else if r.ai { "đang trông bạn học" } else { "chỉ nhắc bài, chưa trò chuyện được" });
+    show_streak();
+    text("#khung-tinh", if TUNING.get() { "cài đặt" } else if thinking() { "đang bấm đốt ngón tay" } else if overdue() { "đang giận" } else if r.ai { "đang trông bạn" } else { "chỉ nhắc bài, chưa trò chuyện được" });
     let task = r.task.as_ref().map(|t| format!(r#"<div class="nhac"><div><b>{} từ, {}</b>{}</div><button class="btn main" data-act="do-task" data-arg="{}">Làm bài</button></div>"#, words(&t.words).len(), hoc_core::teacher::style_name(&t.kind), when(t), t.id)).unwrap_or_default();
     let zalo = if r.zalo { String::new() } else { format!(r#"<p class="noi">{}</p>"#, link_zalo(&r)) };
     html("#khung-bai", &(task + &zalo));
     html("#thread", &thread(&r));
     if let Some(t) = q("#thread") { t.set_scroll_top(t.scroll_height()); }
+}
+
+// ---------- Cài đặt và streak ----------
+const FLAME: &str = r#"<svg class="lua" viewBox="0 0 24 28" aria-hidden="true"><path class="lua-ngoai" d="M12.500 1c.8 4-1.700 6.200-3.700 8.600C6.300 7.900 6.600 5.800 6.600 5.800 3.700 8.300 1.500 12 1.500 16.300 1.500 22.600 6.200 27 12 27s10.500-4.400 10.500-10.400C22.500 9.700 16.500 7.500 12.500 1z"/><path class="lua-trong" d="M12.300 12.500c.3 2.400-1.300 3.300-2.500 4.800-.9 1.100-1.500 2.200-1.500 3.700 0 2.300 1.700 4 3.900 4s4-1.700 4-4.100c0-3.700-3-4.900-3.900-8.400z"/></svg>"#;
+/// Ngọn lửa kèm số ngày: cháy khi hôm nay đã học, xám khi chưa.
+fn flame() -> String {
+    let (_, fire, _) = state::streak();
+    let (n, kind, say) = match fire { Fire::Lit(n) => (n, "chay", "hôm nay đã học"), Fire::Fading(n) => (n, "tan", "hôm nay chưa học"), Fire::Out => (0, "tat", "chưa có chuỗi") };
+    format!(r#"<span class="chuoi {kind}">{FLAME}<b>{n}</b></span><span class="an">Chuỗi {n} ngày học, {say}</span>"#)
+}
+/// Vẽ lại ngọn lửa ở đầu trang và trong khung chat.
+pub fn show_streak() {
+    let on = state::settings().streak;
+    let inner = if on { flame() } else { String::new() };
+    each("#lua-dau,#khung-lua", |_, el| { el.set_inner_html(&inner); let _ = el.class_list().toggle_with_force("hidden", !on); });
+}
+/// Việc đầu tiên trong ngày vừa xong: lửa cháy lên.
+pub fn kindled(n: u32) {
+    show_streak();
+    each("#lua-dau,#khung-lua", |_, el| { let _ = el.class_list().add_1("bung"); });
+    after(1400, || each("#lua-dau,#khung-lua", |_, el| { let _ = el.class_list().remove_1("bung"); }));
+    if n < 2 { return; }
+    let word = match n { 7 => "Một tuần liền! Lão phải nhìn bạn bằng con mắt khác.".into(), 30 => "30 ngày! Trúc cơ thành công rồi đấy.".into(), 100 => "100 ngày! Lão xin gọi bạn một tiếng đạo hữu.".into(), _ => format!("Lửa {n} ngày rồi, giữ cho chắc.") };
+    if here() { sage::play("glad", 2000); }
+    if here() && !OPEN.get() { sage::say(&word, 9000); } else { toast(&word); }
+}
+fn week() -> String {
+    let (s, _, today) = state::streak();
+    // Bảy ngày của tuần này, thứ Hai đứng đầu; ngày 0 của lịch máy tính là thứ Năm.
+    let monday = today - (today + 3).rem_euclid(7);
+    ["T2", "T3", "T4", "T5", "T6", "T7", "CN"].iter().enumerate().map(|(i, d)| { let ago = today - (monday + i as i64); let on = ago >= 0 && s.on(today, ago); format!(r#"<li class="{}{}"><span>{}</span>{d}</li>"#, if on { "co" } else if ago < 0 { "sau" } else { "" }, if ago == 0 { " nay" } else { "" }, if on { FLAME } else { "" }) }).collect()
+}
+/// Một hàng chọn mức: tên, các mức, và lời giải thích của mức đang chọn.
+fn level(name: &str, key: &str, now: u8, items: &[(&str, &str)]) -> String {
+    let opts: String = items.iter().enumerate().map(|(i, x)| format!(r#"<button data-act="lao-set" data-arg="{key}{i}" aria-pressed="{}">{}</button>"#, i as u8 == now, x.0)).collect();
+    format!(r#"<div class="muc"><h3>{name}</h3><div class="muc-chon" role="group" aria-label="{name}">{opts}</div><p>{}</p></div>"#, items[now as usize].1)
+}
+fn tuning() -> String {
+    let s = state::settings();
+    let (k, fire, _) = state::streak();
+    let head = if !s.streak { String::new() } else {
+        let (big, say) = match fire { Fire::Lit(n) => (n, "Hôm nay đã giữ lửa."), Fire::Fading(n) => (n, "Hôm nay chưa học. Học một việc trước nửa đêm là giữ được."), Fire::Out => (0, "Học một việc hôm nay để thắp lửa.") };
+        format!(r#"<div class="the-lua {}"><div class="the-so">{FLAME}<b>{big}</b><span>ngày liền</span></div><p>{say}</p><ol class="tuan">{}</ol><p class="hint">Dài nhất: {} ngày. Ôn từ, học bước mới hay nộp bài đều được tính.</p></div>"#, match fire { Fire::Lit(_) => "chay", Fire::Fading(_) => "tan", Fire::Out => "tat" }, week(), k.best)
+    };
+    format!(r#"{head}<button class="gat" data-act="lao-set" data-arg="s" role="switch" aria-checked="{}"><span>Streak: đếm ngày học liền nhau</span><i></i></button>{}{}{}"#, s.streak,
+        level("Lão giao bài", "t", s.task, &[("Không", "Lão không tự giao bài. Bạn xin thì vẫn có."), ("Ít", "Khoảng 2 tới 3 ngày một bài."), ("Vừa", "Khoảng mỗi ngày một bài, giờ giấc ngẫu nhiên."), ("Nhiều", "Có ngày 2 tới 3 bài, nộp xong là có thể có bài mới.")]),
+        level("Độ dài mỗi bài", "z", s.size, &[("Ngắn", "4 tới 5 từ, vài phút là xong."), ("Vừa", "5 tới 8 từ."), ("Dài", "9 tới 12 từ.")]),
+        level("Lão nhắn tin", "k", s.talk, &[("Im lặng", "Chỉ trả lời khi bạn nhắn. Không nhắc, không mắng khi trễ bài."), ("Ít", "Nhắc lúc tới giờ học, và mắng một lần khi trễ bài."), ("Vừa", "Nhắc buổi sáng và giờ học, thêm buổi trưa nếu trễ hạn. Trễ bài thì mắng dần dần."), ("Nhiều", "Như mức vừa, thêm vài lần ghé hỏi han trong ngày.")]))
+}
+/// Mở hoặc đóng trang cài đặt trong khung chat.
+pub fn tune() {
+    if !here() { let (_, fire, _) = state::streak(); return toast(&match fire { Fire::Lit(n) => format!("Chuỗi {n} ngày, hôm nay đã giữ lửa."), Fire::Fading(n) => format!("Chuỗi {n} ngày, hôm nay chưa học."), Fire::Out => "Học một việc hôm nay để thắp lửa.".into() }); }
+    if !OPEN.get() { toggle(); if !OPEN.get() { return; } TUNING.set(false); }
+    let on = !TUNING.get();
+    TUNING.set(on);
+    html("#khung-dat", &if on { tuning() } else { String::new() });
+    class("#khung", "dat", on);
+    if let Some(b) = q("#khung-cai") { let _ = b.set_attribute("aria-pressed", if on { "true" } else { "false" }); }
+    if !on { paint(); }
+}
+/// Đổi một cài đặt; `arg` là chữ cái của mục rồi tới mức.
+pub fn set(arg: &str) {
+    let mut s: Settings = state::settings();
+    let v = arg.get(1..).and_then(|v| v.parse::<u8>().ok()).unwrap_or(0);
+    match arg.chars().next() { Some('t') => s.task = v.min(3), Some('z') => s.size = v.min(2), Some('k') => s.talk = v.min(3), Some('s') => s.streak = !s.streak, _ => return }
+    state::set_settings(s);
+    show_streak();
+    let top = q("#khung-dat").map_or(0, |e| e.scroll_top());
+    html("#khung-dat", &tuning());
+    if let Some(e) = q("#khung-dat") { e.set_scroll_top(top); }
+    focus(&format!(r#"#khung-dat [data-arg="{arg}"]"#));
 }
 
 // ---------- Trang bài lão giao ----------
@@ -152,6 +229,7 @@ pub fn page() -> String {
     format!(r#"<div class="wrap page" id="bai-lao"><h1>Bài lão giao</h1><div class="lao-cols">{task}{zalo}</div><div class="row"><button class="btn" data-act="lao">Nhắn cho lão</button></div></div>"#)
 }
 pub fn mounted() {
+    show_streak();
     if let Some(id) = START.take() { return do_task(&id.to_string()); }
     if !here() { push(); }
 }

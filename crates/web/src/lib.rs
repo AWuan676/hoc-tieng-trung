@@ -56,7 +56,6 @@ fn start() {
         act(&el.get_attribute("data-act").unwrap_or_default(), &el.get_attribute("data-arg").unwrap_or_default());
     });
     on(&d, "input", false, |e: Event| {
-        if inside(&e, "#q") { return view::filter(); }
         let Some(t) = target(&e) else { return };
         if inside(&e, "#am-luong") { if let Some(v) = get_str(&t, "value").and_then(|v| v.parse().ok()) { sound::volume(v); } return; }
         if inside(&e, ".seek") { if let Some(v) = get_str(&t, "value").and_then(|v| v.parse().ok()) { learn::seek(v); } }
@@ -79,7 +78,6 @@ fn start() {
     on(&d, "keydown", false, |e: KeyboardEvent| {
         if e.key() == "Enter" && inside(&e, "#invite") { return admin::invite(); }
         if e.key() == "Enter" && !e.shift_key() && !e.is_composing() && inside(&e, "#ask-sifu") { e.prevent_default(); return teacher::tell(); }
-        if e.key() == "Enter" && !e.is_composing() && inside(&e, "#q") { return hanzii::open(&get_str(&e, "target/value").unwrap_or_default()); }
         if e.key() == "Escape" && hanzii::is_open() { hanzii::close(); return e.prevent_default(); }
         if e.key() == "Enter" && inside(&e, "#yt-link") { return sound::paste(); }
         if e.key() == "Escape" && q("#am-thanh.open").is_some() { return sound::close(); }
@@ -149,7 +147,6 @@ fn act(name: &str, arg: &str) {
         "toggle-play" => learn::toggle_play(),
         "loop" => learn::repeat(),
         "word" => ink::word(arg),
-        "reveal" => ink::reveal(arg),
         "know" => ink::know(arg),
         "mark-on" => ink::toggle(),
         "aloud" => ink::aloud(),
@@ -176,7 +173,6 @@ fn act(name: &str, arg: &str) {
         "upload" => pack::upload(),
         "tell" => teacher::tell(),
         "hanzii" => hanzii::open(arg),
-        "hanzii-q" => hanzii::open(&q("#q").and_then(|e| get_str(&e, "value")).unwrap_or_default()),
         "hanzii-close" => hanzii::close(),
         "spot-ask" => wipe::spot_ask(),
         "spot-go" => wipe::spot_go(),
@@ -186,6 +182,8 @@ fn act(name: &str, arg: &str) {
         "wipe-no" => wipe::no(),
         "wipe-undo" => wipe::undo(),
         "lao" => teacher::toggle(),
+        "lao-tune" => teacher::tune(),
+        "lao-set" => teacher::set(arg),
         "music" => sound::toggle(),
         "fx" => sound::flip(),
         "tune" => sound::tune(arg),

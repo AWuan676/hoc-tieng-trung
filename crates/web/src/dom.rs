@@ -93,9 +93,6 @@ pub fn calm() -> bool {
 pub fn escape(s: &str) -> String {
     s.replace('&', "&amp;").replace('<', "&lt;").replace('>', "&gt;").replace('"', "&quot;")
 }
-pub fn nfd(s: &str) -> String {
-    js_sys::JsString::from(s).normalize("NFD").into()
-}
 pub fn encode(s: &str) -> String {
     js_sys::encode_uri_component(s).into()
 }
