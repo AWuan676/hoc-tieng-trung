@@ -4,9 +4,9 @@ use crate::{dom::*, view::icon};
 /// Nút tra một từ hay cả câu; Hanzii dịch câu rồi tách từng từ.
 pub fn button(text: &str, label: &str) -> String { format!(r#"<button class="btn" data-act="hanzii" data-arg="{}">{label}</button>"#, escape(text)) }
 const FRAME: &str = r#"sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox allow-modals" allow="microphone; autoplay; clipboard-write" referrerpolicy="strict-origin-when-cross-origin""#;
-/// Mục Tra từ: nguyên trang Hanzii, chiếm hết phần dưới thanh đầu trang.
+/// Mục Tra từ: nguyên trang dịch của Hanzii, chiếm hết phần dưới thanh đầu trang.
 pub fn page(word: &str) -> String {
-    let url = if word.is_empty() { "https://hanzii.net/?hl=vi".to_string() } else { format!("https://hanzii.net/search/word/{}?hl=vi", encode(&word.replace(['/', '?', '#'], " "))) };
+    let url = if word.is_empty() { "https://hanzii.net/translate?hl=vi".to_string() } else { format!("https://hanzii.net/search/word/{}?hl=vi", encode(&word.replace(['/', '?', '#'], " "))) };
     format!(r#"<section class="hz-trang"><h1 class="an">Tra từ trên Hanzii</h1><p class="hz-cho" role="status">Đang mở Hanzii</p><iframe src="{url}" title="Từ điển Hanzii" {FRAME}></iframe></section>"#)
 }
 pub fn is_open() -> bool { q("#hanzii.open").is_some() }
