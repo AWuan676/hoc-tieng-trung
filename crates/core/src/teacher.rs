@@ -1,5 +1,5 @@
 //! Lão Gà Khô: đọc tiến trình, tìm chỗ yếu, chọn bài giao, soạn lời nhắn. Không cần AI, nên luôn đúng và dùng được cả khi hết lượt hỏi.
-use crate::{course::{DAY, Kind, Line, Plan, Task, next_step, order_of, single, steps}, progress::Progress, words::{Word, book, shuffle}};
+use crate::{course::{DAY, Kind, Line, Plan, Task, next_step, order_of, single, steps}, place, progress::Progress, words::{Word, book, shuffle}};
 
 /// Lỗi gần đây, lưu ở ghi chú `@loi`: `từ:số lần:lúc sai`, cách nhau bằng dấu cách, mới nhất đứng đầu.
 pub const MISTAKES: &str = "@loi";
@@ -45,7 +45,7 @@ pub fn report(p: &Progress, now: f64, zone: f64) -> Report {
     let plan = |v: usize| p.note(&format!("@plan{v}")).and_then(Plan::decode).filter(|x| b.volume(v).contains(&x.first));
     // Quyển đang học: quyển có việc mới nhất, không tính ghi chú chung.
     let volume = (1..=3).max_by(|a, c| {
-        let last = |v: usize| p.1.iter().filter(|(k, _)| **k == format!("@plan{v}") || k.strip_prefix("@s").and_then(|n| n.parse().ok()).is_some_and(|n: usize| b.volume(v).contains(&n))).map(|(_, n)| n.t).fold(if v == 1 { 1.0 } else { 0.0 }, f64::max);
+        let last = |v: usize| p.1.iter().filter(|(k, x)| **k == format!("@plan{v}") || (**k == place::HERE && x.text == v.to_string()) || k.strip_prefix("@s").and_then(|n| n.parse().ok()).is_some_and(|n: usize| b.volume(v).contains(&n))).map(|(_, n)| n.t).fold(if v == 1 { 1.0 } else { 0.0 }, f64::max);
         last(*a).total_cmp(&last(*c))
     }).unwrap_or(1);
     let lesson = b.volume(volume).find(|n| next_step(*n, done(*n)).is_some());

@@ -6,7 +6,7 @@ use wasm_bindgen::{JsCast, JsValue, prelude::*};
 use web_sys::{Notification, NotificationPermission};
 
 fn date(t: f64) -> Date { Date::new(&JsValue::from_f64(t)) }
-fn midnight(t: f64) -> f64 { let d = date(t); d.set_hours(0); d.set_minutes(0); d.set_seconds(0); d.set_milliseconds(0); d.get_time() }
+pub fn midnight(t: f64) -> f64 { let d = date(t); d.set_hours(0); d.set_minutes(0); d.set_seconds(0); d.set_milliseconds(0); d.get_time() }
 pub fn day_name(t: f64) -> String {
     let d = date(t);
     let w = ["Chủ nhật", "Thứ hai", "Thứ ba", "Thứ tư", "Thứ năm", "Thứ sáu", "Thứ bảy"][d.get_day() as usize % 7];

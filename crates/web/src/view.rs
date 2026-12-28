@@ -86,7 +86,7 @@ pub fn header() {
                 Sync::Expired => ("Phiên đăng nhập đã hết hạn.", r#"<button class="btn main" data-act="login">Đăng nhập lại</button>"#),
                 _ => ("Tiến trình đã lưu vào tài khoản", ""),
             };
-            format!(r##"<details {}><summary class="btn line">{}</summary><div class="menu"><p class="mail">{}</p><p>{status}</p>{extra}<a class="btn" href="#/xoa">Xóa tiến trình</a><button class="btn" data-act="logout">Đăng xuất</button></div></details>"##,
+            format!(r##"<details {}><summary class="btn line">{}</summary><div class="menu"><p class="mail">{}</p><p>{status}</p>{extra}<a class="btn" href="#/tien-trinh">Chọn hoặc xóa tiến trình</a><button class="btn" data-act="logout">Đăng xuất</button></div></details>"##,
                 if open { "open" } else { "" }, escape(name), escape(&u.email))
         }
     });
@@ -132,9 +132,9 @@ pub fn home() -> String {
     let map: String = vol.map(|n| { let l = b.lesson(n); format!(r#"<button data-act="jump" data-arg="{}" style="--i:{};--n:{count}" aria-label="Đến bài {}: {}"><span>{} {}</span></button>"#, l.no, l.no - 1, l.no, l.name, l.no, l.name) }).collect();
     format!(r##"<section class="home">
       <div class="strip" id="strip" tabindex="0" aria-label="Tranh cuộn {count} bài học HSK {v}">
-        <div class="intro"><div class="volumes" role="group" aria-label="Chọn quyển">{}</div>{intro}<p class="tally"><b>{done}</b> / {count} bài đã xong, <b>{}</b> từ đã nhớ. <a href="#/lo-trinh">Xem lộ trình chi tiết</a></p></div>{tiles}
+        <div class="intro"><div class="volumes" role="group" aria-label="Chọn quyển">{}</div>{intro}<p class="tally"><b>{done}</b> / {count} bài đã xong, <b>{}</b> từ đã nhớ. <a href="#/lo-trinh">Xem lộ trình chi tiết</a>{}</p></div>{tiles}
       </div>
-      <nav class="map" aria-label="Bản đồ các bài">{map}<span id="lens"></span></nav></section>"##, volumes(v), state::total())
+      <nav class="map" aria-label="Bản đồ các bài">{map}<span id="lens"></span></nav></section>"##, volumes(v), state::total(), if done == 0 { r##"<br>Đã học trước rồi? <a href="#/tien-trinh">Chọn chỗ đang học</a>"## } else { "" })
 }
 
 /// Thời lượng nói gọn: `35 phút`, `2 giờ`, `3,5 giờ`.

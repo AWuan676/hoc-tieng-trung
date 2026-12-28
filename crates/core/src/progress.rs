@@ -94,7 +94,7 @@ impl Progress {
         self.0.get(zh).map_or(0, |r| r.level)
     }
     /// Lúc khóa này được ghi hoặc xóa lần cuối.
-    fn time(&self, key: &str) -> Option<f64> {
+    pub(crate) fn time(&self, key: &str) -> Option<f64> {
         self.0.get(key).map(|r| r.t).or_else(|| self.1.get(key).map(|n| n.t)).or_else(|| self.2.get(key).copied())
     }
     /// Xóa một khóa. Lúc xóa luôn muộn hơn lần ghi cuối, kể cả khi đồng hồ hai máy lệch nhau.
@@ -102,12 +102,14 @@ impl Progress {
         let Some(t) = self.0.remove(key).map(|r| r.t).or_else(|| self.1.remove(key).map(|n| n.t)) else { return };
         self.2.insert(key.to_string(), now.max(t + 1.0));
     }
-    /// Lấy lại những khóa vừa xóa từ bản cũ.
+    /// Trả những khóa vừa đổi hoặc xóa về như bản cũ.
     pub fn restore(&mut self, keys: &[String], old: &Progress, now: f64) {
         for k in keys {
             let t = self.time(k).map_or(now, |t| now.max(t + 1.0));
             if let Some(r) = old.0.get(k) { self.2.remove(k); self.0.insert(k.clone(), Rec { t, ..*r }); }
             if let Some(n) = old.1.get(k) { self.2.remove(k); self.1.insert(k.clone(), Note { text: n.text.clone(), t }); }
+            // Khóa mới sinh ra sau bản cũ thì bỏ đi.
+            if !old.0.contains_key(k) && !old.1.contains_key(k) { self.remove(k, now); }
         }
     }
     /// Những bản ghi ở đây mới hơn (hoặc chưa có) so với `other`.

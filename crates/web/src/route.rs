@@ -43,7 +43,7 @@ fn read() -> Route {
         ("lo-trinh", _, _) => Route::Roadmap,
         ("lich", _, _) => Route::Plan,
         ("sach", _, _) => Route::Books,
-        ("xoa", _, _) => Route::Wipe,
+        ("tien-trinh" | "xoa", _, _) => Route::Wipe,
         ("quan-ly", _, _) => Route::Admin,
         ("lao-ga-kho" | "lao-su", _, _) => Route::Teacher,
         ("bai", Some(n), _) => Route::Lesson(n),
@@ -109,7 +109,7 @@ fn show(from_study: bool) {
         Route::Plan => "Lịch học".into(),
         Route::Books => "Sách của tôi".into(),
         Route::Admin => "Quản lý".into(),
-        Route::Wipe => "Xóa tiến trình".into(),
+        Route::Wipe => "Tiến trình".into(),
         Route::Teacher => "Lão Gà Khô".into(),
         Route::Mock(v) => format!("Thi thử HSK {v}"),
         Route::Lesson(n) | Route::Cards(Some(n)) | Route::Write(n, _) | Route::Quiz(n) | Route::Step(n, _) => { let l = b.lesson(*n); format!("HSK {} bài {}: {}", l.book, l.no, l.name) }

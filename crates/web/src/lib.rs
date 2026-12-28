@@ -63,6 +63,7 @@ fn start() {
     on(&d, "change", false, |e: Event| {
         let Some(t) = target(&e) else { return };
         if inside(&e, ".write") { return learn::typed(&t); }
+        if inside(&e, ".cho-hoc") { return wipe::spot_pick(&t.id(), &get_str(&t, "value").unwrap_or_default(), get(&t, "checked").and_then(|v| v.as_bool()).unwrap_or(false)); }
         if inside(&e, "#xoa-bai") { return wipe::at(&get_str(&t, "value").unwrap_or_default()); }
         if inside(&e, ".xoa-chon") { return wipe::pick(get_str(&t, "value").and_then(|v| v.parse().ok()).unwrap_or(9), get(&t, "checked").and_then(|v| v.as_bool()).unwrap_or(false)); }
         if inside(&e, "#am-file") { if let Some(f) = get(&t, "files/0").and_then(|f| f.dyn_into().ok()) { sound::own(f); } return; }
@@ -171,6 +172,8 @@ fn act(name: &str, arg: &str) {
         "leave" => learn::leave(),
         "upload" => pack::upload(),
         "tell" => teacher::tell(),
+        "spot-ask" => wipe::spot_ask(),
+        "spot-go" => wipe::spot_go(),
         "wipe-at" => wipe::at(arg),
         "wipe-ask" => wipe::ask(),
         "wipe-go" => wipe::go(),
