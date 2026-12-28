@@ -88,18 +88,80 @@ pub fn pick(p: &Progress, r: &Report, now: f64, count: usize) -> Vec<&'static Wo
     out
 }
 
+/// Rổ từ để ra bài đột xuất: từ yếu, từ tới hạn, từ đã học, xáo lên mỗi lần một khác. Không vượt quá bài đang học.
+pub fn pool(p: &Progress, r: &Report, now: f64, count: usize, mut rand: impl FnMut() -> f64) -> Vec<&'static Word> {
+    let b = book();
+    let mut out = pick(p, r, now, count / 2);
+    let mut rest: Vec<&Word> = b.words.iter().filter(|w| p.0.contains_key(w.zh) && !out.iter().any(|x| x.zh == w.zh)).collect();
+    shuffle(&mut rest, &mut rand);
+    out.extend(rest);
+    if out.len() < 4 { for w in b.of(r.lesson.unwrap_or(1)) { if !out.iter().any(|x| x.zh == w.zh) { out.push(w); } } }
+    out.truncate(count);
+    shuffle(&mut out, &mut rand);
+    out
+}
+/// Dạng bài giao; chuỗi rỗng là trộn đủ dạng.
+pub const STYLES: [(&str, &str); 4] = [("", "đủ dạng"), ("nghe", "toàn câu nghe"), ("nghia", "toàn câu hỏi nghĩa"), ("cau", "điền từ và xếp câu")];
+pub fn style_name(kind: &str) -> &'static str { STYLES.iter().find(|s| s.0 == kind).map_or("đủ dạng", |s| s.1) }
+
+const HOUR: f64 = 3_600_000.0;
+/// Hạn nộp sau `hours` giờ. Không để hạn rơi vào lúc ngủ: kéo về 22 giờ, hoặc nếu quá gấp thì dời sang 9 giờ sáng.
+pub fn deadline(now: f64, hours: f64, zone: f64) -> f64 {
+    let t = ((now + hours.clamp(2.0, 30.0) * HOUR) / 300_000.0).floor() * 300_000.0;
+    let day = midnight(t, zone);
+    let h = (t - day) / HOUR;
+    let night = if h > 22.0 { day + 22.0 * HOUR } else if h < 8.0 { day - 2.0 * HOUR } else { return t };
+    if night - now >= 1.5 * HOUR { night } else { night + 11.0 * HOUR }
+}
+/// Giờ phút, kèm ngày nếu không phải hôm nay: `21:30 hôm nay`, `9:00 ngày mai`, `9:00 ngày 3/1`.
+pub fn clock(t: f64, now: f64, zone: f64) -> String {
+    let day = midnight(t, zone);
+    let m = ((t - day) / 60_000.0) as u32;
+    let gap = ((day - midnight(now, zone)) / DAY).round() as i64;
+    let when = match gap { 0 => "hôm nay".to_string(), 1 => "ngày mai".into(), -1 => "hôm qua".into(), g if g < 0 => format!("{} ngày trước", -g), g => format!("{g} ngày nữa") };
+    format!("{}:{:02} {when}", m / 60, m % 60)
+}
+#[derive(Clone, Copy, PartialEq, Debug)]
+pub enum Nag { Warn, Scold(u32) }
+/// Có cần giục hay mắng về bài đang chờ không. `stage` là số lần đã giục; trả về mốc mới. Mắng tăng dần rồi thôi, không nhắn đêm.
+pub fn nag(stage: u32, made: f64, due: f64, now: f64, hour: u32) -> Option<(u32, Nag)> {
+    if due <= 0.0 || !(7..=22).contains(&hour) { return None; }
+    if now < due { return (stage == 0 && due - now <= 1.3 * HOUR && now - made >= 0.9 * HOUR).then_some((1, Nag::Warn)); }
+    let over = (now - due) / HOUR;
+    match stage {
+        0 | 1 => Some((2, Nag::Scold(1))),
+        2 if over >= 3.0 => Some((3, Nag::Scold(2))),
+        3..=6 if over >= 14.0 + (stage - 3) as f64 * 24.0 => Some((stage + 1, Nag::Scold(3))),
+        _ => None,
+    }
+}
+/// Lúc sẽ giao bài đột xuất kế tiếp; bỏ học lâu thì thưa đi.
+pub fn next_surprise(now: f64, idle: i64, roll: f64) -> f64 { let gap = if idle > 5 { 60.0 + 36.0 * roll } else { 10.0 + 28.0 * roll }; now + gap * HOUR }
+/// Lời mắng soạn sẵn, dùng khi hết lượt AI.
+pub fn scolding(level: Nag, task: &str, due: &str, roll: f64) -> String {
+    let pick = |list: [&str; 3]| list[((roll * 3.0) as usize).min(2)].to_string();
+    match level {
+        Nag::Warn => format!("Sắp hết hạn rồi đấy. Bài {task}, hạn {due}. Lão đang nhìn đồng hồ."),
+        Nag::Scold(1) => format!("{}\nBài {task}, hạn {due}. Làm ngay cho lão.", pick(["Hết giờ! Bài đâu? Lão giao có mấy từ mà để trôi mất hạn.", "Trễ hạn rồi! Lão gáy khản cả cổ mà chẳng thấy ai nộp bài.", "Ơ hay, hẹn với lão mà để lão ngồi ngóng à? Lười có hạng!"])),
+        Nag::Scold(2) => format!("{}\nBài {task}, trễ từ {due}.", pick(["Vẫn chưa làm? Điện thoại thì lướt được mà mấy từ thì kêu bận! Đứng dậy, mở bài ra.", "Mấy tiếng rồi! Lười thế này thì con gà khô như lão còn học nhanh hơn. Làm liền đi.", "Lão bực rồi đấy! Nói học mà tay không nhúc nhích. Hai phút thôi cũng không bỏ ra được à?"])),
+        Nag::Scold(_) => format!("{}\nBài {task}, trễ từ {due}.", pick(["Trễ tới mức lão mọc lại lông rồi đấy! Không bàn cãi, làm xong bài này rồi muốn đi đâu thì đi.", "Hứa cho lắm rồi để đó! Bài nằm mốc meo, chữ cũng khô như lão. Làm ngay hôm nay!", "Lão mắng khô cả mỏ mà bài vẫn trắng tinh! Lười kiểu này thì bao giờ đọc nổi cái thực đơn?"])),
+    }
+}
+
 /// Đề của bài giao: mỗi từ hai câu, khác dạng nhau; câu dạng nghe đi trước như đề thật.
-pub fn exercise(words: &[&'static Word], mut rand: impl FnMut() -> f64) -> Vec<Task> {
+pub fn exercise(words: &[&'static Word], style: &str, mut rand: impl FnMut() -> f64) -> Vec<Task> {
     let b = book();
     let mut pool: Vec<&'static Word> = words.to_vec();
     for w in words { for x in b.of(w.lesson) { if !pool.iter().any(|y| y.zh == x.zh) { pool.push(x); } } }
     let (mut hear, mut read) = (vec![], vec![]);
     for (i, w) in words.iter().enumerate() {
-        let first = if i % 2 == 0 { Kind::HearWord } else { Kind::Meaning };
+        let (mut turn, mut kinds) = (i % 2 == 0, [Kind::Blank, Kind::HearSentence]);
+        match style { "nghe" => { turn = true; kinds = [Kind::HearSentence, Kind::HearSentence]; } "nghia" => { turn = false; kinds = [Kind::HearWord, Kind::Blank]; } "cau" => { turn = false; } _ => {} }
+        let first = if turn { Kind::HearWord } else { Kind::Meaning };
         if let Some(t) = single(first, w, &pool, &mut rand) { if first == Kind::HearWord { hear.push(t) } else { read.push(t) } }
         let sentence = Line { who: 'A', zh: w.ex, py: w.ex_py, vi: w.ex_vi };
-        let second = if i % 3 == 1 { order_of(&sentence) } else { None };
-        if let Some(mut t) = second.or_else(|| single(Kind::Blank, w, &pool, &mut rand)).or_else(|| single(Kind::HearSentence, w, &pool, &mut rand)) { t.word = w.zh; read.push(t); }
+        let second = if style == "cau" || (style.is_empty() && i % 3 == 1) { order_of(&sentence) } else { None };
+        if let Some(mut t) = second.or_else(|| single(kinds[0], w, &pool, &mut rand)).or_else(|| single(kinds[1], w, &pool, &mut rand)) { t.word = w.zh; read.push(t); }
     }
     shuffle(&mut hear, &mut rand);
     shuffle(&mut read, &mut rand);
@@ -151,10 +213,18 @@ pub fn verdict(good: usize, size: usize, missed: &[&Word]) -> String {
 }
 /// Tách lệnh giao bài mà AI viết ở cuối tin: `[[GIAO: 词, 词]]`. Chỉ nhận từ có trong sách.
 pub fn orders(text: &str) -> (String, Vec<&'static Word>) {
-    let Some(a) = text.find("[[GIAO") else { return (text.trim().into(), vec![]) };
+    let (rest, order) = tag(text, "GIAO");
+    let mut words: Vec<&Word> = vec![];
+    for w in order.unwrap_or_default().split([',', '，', '、', ';', ' ']).filter_map(|x| book().find(x.trim())) { if words.len() < 12 && !words.iter().any(|x| x.zh == w.zh) { words.push(w); } }
+    (rest, words)
+}
+/// Tách hạn làm mà AI viết: `[[HAN: 6]]`, tính bằng giờ.
+pub fn hours(text: &str) -> (String, Option<f64>) { let (rest, h) = tag(text, "HAN"); (rest, h.and_then(|h| h.split_whitespace().next()?.parse().ok()).filter(|h: &f64| h.is_finite())) }
+fn tag(text: &str, name: &str) -> (String, Option<String>) {
+    let open = format!("[[{name}");
+    let Some(a) = text.find(&open) else { return (text.trim().into(), None) };
     let end = text[a..].find("]]").map_or(text.len(), |e| a + e);
-    let words = text[a..end].split([':', ',', '，', '、', ';', ' ', '[']).filter_map(|x| book().find(x.trim())).take(12).collect();
-    (format!("{}{}", &text[..a], text.get(end + 2..).unwrap_or("")).trim().into(), words)
+    (format!("{}{}", &text[..a], text.get(end + 2..).unwrap_or("")).trim().into(), Some(text[a + open.len()..end].trim_start_matches([':', ' ']).to_string()))
 }
 
 #[cfg(test)]
@@ -202,7 +272,7 @@ mod tests {
         let mut rand = || { x = (x * 997.0_f64 + 0.123).fract(); x };
         for n in 1..=48 {
             let words: Vec<_> = book().of(n).iter().take(8).collect();
-            let t = exercise(&words, &mut rand);
+            let t = exercise(&words, "", &mut rand);
             assert!(t.len() >= words.len(), "bài {n}: {}", t.len());
             for t in t { if t.kind != Kind::Order { assert!(t.options.len() >= 2 && t.answer < t.options.len()); let r = &t.options[t.answer]; assert_eq!(t.options.iter().filter(|o| *o == r).count(), 1); } }
         }
@@ -221,5 +291,31 @@ mod tests {
         let (t, w) = orders("Làm bài này nhé.\n[[GIAO: 你好, 谢谢, 龘]]");
         assert_eq!((t.as_str(), w.len()), ("Làm bài này nhé.", 2));
         assert_eq!(orders("Chào bạn").1.len(), 0);
+    }
+
+    #[test]
+    fn surprise_tasks() {
+        let day = midnight(1.8e12, ZONE);
+        let at = |h: f64| day + h * HOUR;
+        assert_eq!(deadline(at(10.0), 4.0, ZONE), at(14.0));
+        assert_eq!(deadline(at(18.0), 8.0, ZONE), at(22.0));
+        assert_eq!(deadline(at(21.0), 3.0, ZONE), at(33.0));
+        assert_eq!(clock(at(33.0), at(21.0), ZONE), "9:00 ngày mai");
+        assert_eq!(clock(at(14.5), at(10.0), ZONE), "14:30 hôm nay");
+        assert_eq!(nag(0, at(10.0), at(14.0), at(11.0), 11), None);
+        assert_eq!(nag(0, at(10.0), at(14.0), at(13.0), 13), Some((1, Nag::Warn)));
+        assert_eq!(nag(1, at(10.0), at(14.0), at(14.1), 14), Some((2, Nag::Scold(1))));
+        assert_eq!(nag(2, at(10.0), at(14.0), at(15.0), 15), None);
+        assert_eq!(nag(2, at(10.0), at(14.0), at(17.0), 17), Some((3, Nag::Scold(2))));
+        assert_eq!(nag(2, at(10.0), at(14.0), at(23.5), 23), None);
+        assert_eq!(nag(7, at(10.0), at(14.0), at(990.0), 9), None);
+        let (rest, words) = orders("Nào! [[GIAO: 你好, 你好, 谢谢]]\n[[HAN: 5 giờ]]");
+        assert_eq!((words.len(), hours(&rest)), (2, ("Nào!".to_string(), Some(5.0))));
+        let mut seed = 0.3;
+        let mut rand = move || { seed = (seed * 7.13 + 0.17) % 1.0; seed };
+        let r = report(&Progress::default(), at(9.0), ZONE);
+        let set = pool(&Progress::default(), &r, at(9.0), 14, &mut rand);
+        assert!(set.len() >= 4 && set.iter().all(|w| w.lesson == 1));
+        for (kind, _) in STYLES { let t = exercise(&set[..4], kind, &mut rand); assert!(t.len() >= 6, "{kind}: {}", t.len()); assert!(kind != "nghe" || t.iter().all(|t| matches!(t.kind, Kind::HearWord | Kind::HearSentence))); }
     }
 }

@@ -1,7 +1,7 @@
 //! Lớp chữ nằm trên ảnh trang sách: bấm một từ thì ra thẻ, tô một đoạn thì hỏi được.
 //! Dữ liệu là tài liệu `y{s|b}{trang}` trong kho sách. Dòng chữ: `y0 y1|x0 x1 x2 …|chữ` (phần vạn bề ngang, bề cao);
 //! `@bài x0 y0 x1 y1` là chỗ có biểu tượng loa; `>bài giây giây x0 y0 x1 y1` là một dòng và khoảng được đọc trong băng.
-use crate::{desk, dom::*, learn, pack, state, teacher, view::{self, icon, mixed, toned, zh}};
+use crate::{desk, dom::*, hear, learn, pack, state, teacher, view::{self, icon, mixed, toned, zh}};
 use hoc_core::words::{Word, book};
 use std::{cell::{Cell, RefCell}, collections::HashMap};
 use wasm_bindgen::JsCast;
@@ -135,7 +135,9 @@ fn show_line(i: Option<usize>) {
         Some(w) => format!(r#"<button data-act="word" data-arg="{}">{}<small>{}</small></button>"#, w.zh, toned(w), w.vi.split([',', ';']).next().unwrap_or(w.vi)),
         None => format!("<span>{}</span>", zh(&words[at].to_string())),
     }).collect();
-    html("#caption", &chips);
+    // Đọc theo đúng dòng vừa nghe.
+    let mic = if words.is_empty() { String::new() } else { hear::mic(&words.iter().collect::<String>()) };
+    html("#caption", &(chips + &mic));
 }
 
 // ---------- Bấm một từ: thẻ ghi nhớ ngay trên trang ----------
@@ -148,9 +150,9 @@ pub fn word(arg: &str) {
 pub fn reveal(arg: &str) {
     let Some(w) = book().find(arg) else { return };
     panel(&format!(r##"<div class="flash open"><div class="big n{}">{}</div><div><h2>{}</h2><p class="read"><span>{}</span> {}</p><p class="note">{}</p></div></div>
-        <div class="row"><button class="btn icon" data-act="say" data-arg="A{z}" aria-label="Nghe">{sound}</button><button class="btn nope" data-act="know" data-arg="0{z}">Chưa nhớ</button><button class="btn yes" data-act="know" data-arg="1{z}">Đã nhớ</button></div>
-        <div class="eg"><p>{ex}<button class="btn icon" data-act="say" data-arg="A{exs}" aria-label="Nghe câu ví dụ">{sound}</button></p><p>{expy}</p><p>{exvi}</p></div>"##,
-        w.zh.chars().count(), toned(w), w.vi, w.py, w.hv, mixed(w.note), z = w.zh, sound = icon("sound"), ex = zh(w.ex), exs = w.ex, expy = w.ex_py, exvi = w.ex_vi));
+        <div class="row"><button class="btn icon" data-act="say" data-arg="A{z}" aria-label="Nghe">{sound}</button>{mic}<button class="btn nope" data-act="know" data-arg="0{z}">Chưa nhớ</button><button class="btn yes" data-act="know" data-arg="1{z}">Đã nhớ</button></div>
+        <div class="eg"><p>{ex}<button class="btn icon" data-act="say" data-arg="A{exs}" aria-label="Nghe câu ví dụ">{sound}</button>{micx}</p><p>{expy}</p><p>{exvi}</p></div>"##,
+        w.zh.chars().count(), toned(w), w.vi, w.py, w.hv, mixed(w.note), z = w.zh, sound = icon("sound"), mic = hear::mic(w.zh), micx = hear::mic(w.ex), ex = zh(w.ex), exs = w.ex, expy = w.ex_py, exvi = w.ex_vi));
 }
 /// Ghi nhận nhớ hay chưa, để từ quay lại đúng lúc ở mục Ôn tập.
 pub fn know(arg: &str) {

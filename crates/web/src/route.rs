@@ -1,5 +1,5 @@
 //! Địa chỉ trang và việc chuyển cảnh.
-use crate::{admin, dom::*, home, learn, pack, pad, plan, study, teacher, view};
+use crate::{admin, dom::*, hear, home, learn, pack, pad, plan, sage, study, teacher, view};
 use hoc_core::words::book;
 use std::cell::RefCell;
 use wasm_bindgen::prelude::*;
@@ -61,8 +61,10 @@ pub fn go() {
     let desk = |r: &Route| match r { Route::Lesson(n) | Route::Step(n, _) if pack::has(book().lesson(*n).book) => Some(*n), _ => None };
     let stays = desk(&next).is_some() && desk(&next) == desk(&current());
     NOW.with_borrow_mut(|r| *r = Some(next));
+    hear::close();
     let draw = move || {
         show(from_study);
+        after(80, sage::settle);
         win().scroll_to_with_x_and_y(0.0, 0.0);
         if !first { focus("#app"); }
     };

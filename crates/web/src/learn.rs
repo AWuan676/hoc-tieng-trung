@@ -1,13 +1,14 @@
 //! Học một bài theo đúng trình tự trong sách, rồi làm sách bài tập và bài chấm điểm.
-use crate::{desk::{self, Aim}, dom::*, ink, pack, plan, route::{self, Route}, state, study, view::{self, cells, icon, tile_of, zh}};
+use crate::{desk::{self, Aim}, dom::*, hear, ink, pack, plan, route::{self, Route}, state, study, view::{self, cells, icon, tile_of, zh}};
 use hoc_core::{course::{self, Kind, Step, Task, characters, homework, next_step, place, practice, share, sheet, steps, units, voice}, words::{Word, book}};
 use js_sys::Math::random;
 use std::cell::{Cell, RefCell};
 use wasm_bindgen::JsCast;
 use web_sys::HtmlMediaElement;
 
+/// Nút nghe câu mẫu và nút đọc lại cho máy chấm.
 fn say_button(who: char, text: &str) -> String {
-    format!(r#"<button class="btn icon" data-act="say" data-arg="{who}{text}" aria-label="Nghe">{}</button>"#, icon("sound"))
+    format!(r#"<div class="say-pair"><button class="btn icon" data-act="say" data-arg="{who}{text}" aria-label="Nghe">{}</button>{}</div>"#, icon("sound"), hear::mic(text))
 }
 
 // ---------- Trang bài: các bước theo thứ tự ----------
@@ -364,7 +365,7 @@ fn text_step(n: usize, k: usize) -> String {
     if pack::has(l.book) {
         let (main, new) = (format!("t{}-{}", l.no, 2 * k - 1), format!("t{}-{}", l.no, 2 * k));
         out += &if on_page(l.book, 's', place(n).texts[k - 1].0) {
-            format!(r#"<div class="row">{}{}</div><ol class="todo-list"><li>Nghe trọn bài <b>hai lần</b>. Dòng đang đọc sẽ sáng lên trên trang.</li><li>Chạm vào từng câu trên trang để nghe lại đúng câu đó, rồi đọc to theo.</li><li>Che lời một nhân vật, tự nói phần của người đó.</li></ol>"#, listen_button(&main, "Nghe bài khóa", true), if pack::contains(l.book, &new) { listen_button(&new, "Nghe từ mới", false) } else { String::new() })
+            format!(r#"<div class="row">{}{}</div><ol class="todo-list"><li>Nghe trọn bài <b>hai lần</b>. Dòng đang đọc sẽ sáng lên trên trang.</li><li>Chạm vào từng câu trên trang để nghe lại đúng câu đó, rồi bấm micro dưới trang, đọc to theo và xem chữ nào chưa đúng.</li><li>Che lời một nhân vật, tự nói phần của người đó.</li></ol>"#, listen_button(&main, "Nghe bài khóa", true), if pack::contains(l.book, &new) { listen_button(&new, "Nghe từ mới", false) } else { String::new() })
         } else {
             format!(r#"<ol class="todo-list"><li>Đọc câu hỏi trong sách, rồi nghe trọn bài <b>hai lần</b> và chọn đáp án.</li><li>Nghe lại, đọc to theo từng câu.</li><li>Phân vai: che lời một nhân vật và tự nói phần đó.</li><li>Đọc phần giải thích của Tiểu Ngữ (小语讲堂) ngay sau bài.</li></ol>{}{}"#,
             player(l.book, &format!("t{}-{}", l.no, 2 * k - 1), "Bài khóa", true), player(l.book, &format!("t{}-{}", l.no, 2 * k), "Từ mới của bài này", false))
@@ -399,7 +400,7 @@ fn grammar(n: usize) -> String {
         let ex: String = p.examples.iter().map(|e| format!(r#"<li>{}<div><p>{}</p><p class="py">{}</p><p class="vi">{}</p></div></li>"#, say_button('A', e.zh), zh(e.zh), e.py, e.vi)).collect();
         format!(r#"<article><h2>{}</h2><p>{}</p><ol class="talk">{ex}</ol></article>"#, p.title, p.body)
     }).collect();
-    format!(r#"<h1>Ngữ pháp</h1><p class="lead">Đọc to từng câu ví dụ, rồi tự đặt một câu của mình với mỗi điểm.</p><div class="points">{body}</div>"#)
+    format!(r#"<h1>Ngữ pháp</h1><p class="lead">Bấm loa để nghe, bấm micro để đọc theo từng câu ví dụ, rồi tự đặt một câu của mình với mỗi điểm.</p><div class="points">{body}</div>"#)
 }
 
 pub fn written(n: usize) -> String { state::note(&format!("@v{n}")).unwrap_or_default() }
@@ -558,9 +559,9 @@ fn homework_intro(n: usize) -> String {
         if course::is_review(n) { " Bài này tổng kết cả ba bài vừa học." } else { "" }, (count as f64 * course::PASS).ceil(), icon("quiz"))
 }
 /// Bài Lão Gà Khô giao.
-pub fn start_task(id: &str, words: &[&'static Word]) {
+pub fn start_task(id: &str, words: &[&'static Word], style: &str) {
     stop();
-    R.with_borrow_mut(|r| *r = Run { task: Some(id.into()), tasks: hoc_core::teacher::exercise(words, random), ..Default::default() });
+    R.with_borrow_mut(|r| *r = Run { task: Some(id.into()), tasks: hoc_core::teacher::exercise(words, style, random), ..Default::default() });
     open_run(None);
 }
 pub fn start(arg: &str) {
@@ -704,6 +705,13 @@ pub fn key(k: &str) -> bool {
 thread_local!(static TURN: Cell<u32> = const { Cell::new(0) });
 /// Đọc một câu: dùng file âm thanh của trang, không có thì nhờ giọng của trình duyệt.
 pub fn say(who: char, text: &str) { chain(vec![(who, text.to_string())]); }
+/// Tắt mọi tiếng đang phát.
+pub fn silence() {
+    TURN.with(|t| t.set(t.get() + 1));
+    if let Some(a) = audio() { let _ = a.pause(); }
+    if let Some(a) = q("#clip").and_then(|e| e.dyn_into::<HtmlMediaElement>().ok()) { let _ = a.pause(); }
+    if let Ok(s) = win().speech_synthesis() { s.cancel(); }
+}
 fn chain(mut lines: Vec<(char, String)>) {
     let id = TURN.with(|t| { t.set(t.get() + 1); t.get() });
     if let Some(a) = audio() { let _ = a.pause(); }

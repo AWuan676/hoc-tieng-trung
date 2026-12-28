@@ -56,11 +56,11 @@ fn card() {
     html("#stage", &format!(r##"<div class="deck{}"><div class="card" id="card"><div class="face front">{}<p>Từ này nghĩa là gì?</p></div>
         <div class="face rear">{}<p class="read"><span>{}</span> {}</p><h2>{}</h2><div class="eg"><p>{}</p><p>{}</p><p>{}</p></div></div>
         <span class="stamp yes">Đã nhớ</span><span class="stamp no">Chưa nhớ</span></div></div>
-      <div class="row controls"><button class="btn icon line" data-act="say" data-arg="A{}" aria-label="Nghe">{}</button>
+      <div class="row controls"><button class="btn icon line" data-act="say" data-arg="A{}" aria-label="Nghe">{}</button>{}<button class="btn line ask mean" data-act="mean" data-arg="{}">{}<i>Việt</i><span>Nói nghĩa</span></button>
         <button class="btn gold ask" id="flip" data-act="flip">Xem nghĩa</button>
         <button class="btn line answer" data-act="no">{}Chưa nhớ</button><button class="btn gold answer" id="yes" data-act="yes">{}Đã nhớ</button></div>
       <p class="keys">Phím cách để lật, mũi tên trái hoặc phải để trả lời</p>"##,
-        if left > 1 { " more" } else { "" }, big(w), format!(r#"<div class="big n{}">{}</div>"#, w.zh.chars().count(), view::toned(w)), w.py, w.hv, w.vi, zh(w.ex), w.ex_py, w.ex_vi, w.zh, icon("sound"), icon("again"), icon("check")));
+        if left > 1 { " more" } else { "" }, big(w), format!(r#"<div class="big n{}">{}</div>"#, w.zh.chars().count(), view::toned(w)), w.py, w.hv, w.vi, zh(w.ex), w.ex_py, w.ex_vi, w.zh, icon("sound"), crate::hear::mic(w.zh).replace("btn icon", "btn icon line").replace("</button>", r#"<i lang="zh-CN">中</i></button>"#), w.zh, icon("mic"), icon("again"), icon("check")));
     focus("#flip");
 }
 fn big(w: &Word) -> String {

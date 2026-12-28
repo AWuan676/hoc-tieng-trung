@@ -1,6 +1,6 @@
 //! Lão Gà Khô: máy chủ nhỏ trên Cloudflare Workers. Giữ khóa AI và khóa Zalo, tự nhắn đúng giờ, giao bài và chấm bài.
 //! Chỉ lưu tiến trình học và tin nhắn; không lưu tên hay email, và không gửi hai thứ đó cho AI.
-use hoc_core::{progress::Progress, teacher::{self, Moment, Report}, words::{Word, book}};
+use hoc_core::{progress::Progress, teacher::{self, Moment, Nag, Report}, words::{Word, book}};
 use serde::Deserialize;
 use serde_json::{Value, json};
 use worker::{wasm_bindgen::JsValue, *};
@@ -11,11 +11,11 @@ const DAY: f64 = 86_400_000.0;
 const ASKS: u32 = 60;
 
 #[derive(Deserialize, Clone)]
-struct Learner { uid: String, chat: Option<String>, code: String, progress: String, slot: String }
+struct Learner { uid: String, chat: Option<String>, code: String, progress: String, slot: String, surprise: f64 }
 #[derive(Deserialize)]
 struct Msg { who: String, text: String, t: f64 }
 #[derive(Deserialize)]
-struct Homework { id: f64, made: f64, words: String }
+struct Homework { id: f64, made: f64, words: String, due: f64, nag: f64, kind: String }
 #[derive(Deserialize)]
 struct Count { n: f64 }
 
@@ -56,14 +56,14 @@ async fn who(req: &Request, env: &Env) -> Result<Option<String>> {
     Ok((code == 200 || code == 404).then(|| uid.to_string()))
 }
 async fn learner(env: &Env, uid: &str) -> Result<Learner> {
-    if let Some(l) = first::<Learner>(env, "SELECT uid, chat, code, progress, slot FROM learner WHERE uid = ?", &[s(uid)]).await? { return Ok(l); }
+    if let Some(l) = first::<Learner>(env, "SELECT uid, chat, code, progress, slot, surprise FROM learner WHERE uid = ?", &[s(uid)]).await? { return Ok(l); }
     let code = format!("{:06}", (js_sys::Math::random() * 1e6) as u32);
     run(env, "INSERT OR IGNORE INTO learner (uid, code) VALUES (?, ?)", &[s(uid), s(&code)]).await?;
     say(env, uid, "t", "你好！Lão Gà Khô đây. Từ giờ lão xem tiến độ mỗi ngày, nhắc bạn đúng giờ và giao bài theo đúng chỗ bạn hay sai. Có gì chưa hiểu cứ hỏi lão.").await?;
-    first::<Learner>(env, "SELECT uid, chat, code, progress, slot FROM learner WHERE uid = ?", &[s(uid)]).await?.ok_or_else(|| Error::RustError("không tạo được người học".into()))
+    first::<Learner>(env, "SELECT uid, chat, code, progress, slot, surprise FROM learner WHERE uid = ?", &[s(uid)]).await?.ok_or_else(|| Error::RustError("không tạo được người học".into()))
 }
 async fn say(env: &Env, uid: &str, who: &str, text: &str) -> Result<()> { run(env, "INSERT INTO msg (uid, who, text, t) VALUES (?, ?, ?, ?)", &[s(uid), s(who), s(text), n(now())]).await }
-async fn pending(env: &Env, uid: &str) -> Result<Option<Homework>> { first(env, "SELECT id, made, words FROM task WHERE uid = ? AND done IS NULL ORDER BY id DESC LIMIT 1", &[s(uid)]).await }
+async fn pending(env: &Env, uid: &str) -> Result<Option<Homework>> { first(env, "SELECT id, made, words, due, nag, kind FROM task WHERE uid = ? AND done IS NULL ORDER BY id DESC LIMIT 1", &[s(uid)]).await }
 fn words_of(list: &str) -> Vec<&'static Word> { list.split(' ').filter_map(|w| book().find(w)).collect() }
 fn title(w: &[&Word]) -> String { format!("{} từ: {}", w.len(), w.iter().map(|w| w.zh).collect::<Vec<_>>().join(" ")) }
 
@@ -93,8 +93,10 @@ LUẬT DẠY, luôn theo:\n\
 2. Giải thích ngắn, rõ, rồi cho một hai câu ví dụ gồm chữ Hán, pinyin và nghĩa. So sánh hai từ thì nói điểm khác nhau chính trước.\n\
 3. Chỉ dùng số liệu trong HỒ SƠ, không bịa tiến độ. Không chắc thì nói không chắc.\n\
 4. Viết tiếng Việt, như tin nhắn Zalo, tối đa 120 từ, không bảng, không tiêu đề. Chỉ nói chuyện học tiếng Trung; bị hỏi chuyện khác thì kéo về bài học.\n\
-5. Chỉ khi học viên xin bài tập, thêm một dòng cuối đúng dạng [[GIAO: 词, 词, 词]] với 4 tới 8 từ có trong hồ sơ. Hệ thống tự ra đề từ dòng đó, đừng tự viết câu hỏi. Không xin thì không thêm dòng này.\n\
-GIỌNG: khô khan, tỉnh bơ, hài kiểu ông già, thương học trò. Mỗi tin nhiều nhất một câu đùa, đùa về chuyện gà, chuyện lười, chuyện trễ hạn; ấm, không gắt. Cấm nói nặng: cút, khôn hồn, cạp đất, ngu, dốt, lười thây, đòi hỏi, bày đặt. Học viên than lười hay mệt thì thông cảm một câu rồi đề nghị việc nhỏ nhất.\n\
+5. Chỉ khi học viên xin bài tập, thêm một dòng cuối đúng dạng [[GIAO: 词, 词, 词]] với 4 tới 8 từ có trong hồ sơ. Hệ thống tự ra đề từ dòng đó, đừng tự viết câu hỏi. Muốn đặt hạn thì thêm [[HAN: số giờ]], từ 2 tới 24. Không xin thì không thêm hai dòng này.\n\
+GIỌNG THƯỜNG: khô khan, tỉnh bơ, hài kiểu ông già, thương học trò. Mỗi tin nhiều nhất một câu đùa, đùa về chuyện gà, chuyện lười, chuyện trễ hạn; ấm, không gắt. Học viên than lười hay mệt thì thông cảm một câu rồi đề nghị việc nhỏ nhất.\n\
+GIỌNG MẮNG, chỉ dùng khi hồ sơ ghi BÀI GIAO ĐÃ QUÁ HẠN hoặc hệ thống bảo mắng: ông thầy đồ nổi giận, gắt, dồn dập, nhiều dấu chấm than, mắng tội lười, tội hứa suông, tội để bài mốc; ví von chuyện gà, chuyện khô. Học viên này tự xin được mắng, nên cứ mắng cho ra mắng. Đang mắng mà học viên hỏi bài thì vẫn trả lời đủ, mắng một câu đầu là được. Luôn chốt bằng việc phải làm ngay.\n\
+CẤM ở mọi giọng: chửi tục, chê ngu dốt, chê ngoại hình, lôi gia đình ra nói, đuổi học viên đi.\n\
 VÍ DỤ. Học viên: 不 với 没 khác gì lão? Lão: Hỏi trúng chỗ ai cũng vấp. 不 phủ định chuyện hiện tại, tương lai, thói quen: 我不喝茶 (wǒ bù hē chá, tôi không uống trà). 没 phủ định chuyện đã qua: 我没喝茶 (wǒ méi hē chá, tôi chưa uống trà). Nhớ thế này: 不 là không muốn, 没 là chưa có. Lão không uống trà vì lão đã khô sẵn rồi.\n\
 Học viên: hôm nay em lười quá. Lão: Ừ, gà cũng có ngày không muốn gáy. Hôm nay làm đúng một việc thôi: ôn 5 từ, mất ba phút. Xong thì đi ngủ, lão không nói gì nữa.";
 
@@ -148,11 +150,18 @@ async fn history(env: &Env, uid: &str, count: u32) -> Result<Vec<Msg>> {
 }
 
 /// Giao bài: thay bài đang chờ nếu học viên chưa làm, để không dồn thành đống.
-async fn assign(env: &Env, uid: &str, words: &[&Word]) -> Result<()> {
+async fn assign(env: &Env, uid: &str, words: &[&Word], hours: f64, kind: &str) -> Result<()> {
     if words.is_empty() { return Ok(()); }
     run(env, "DELETE FROM task WHERE uid = ? AND done IS NULL", &[s(uid)]).await?;
     let list = words.iter().map(|w| w.zh).collect::<Vec<_>>().join(" ");
-    run(env, "INSERT INTO task (uid, made, words) VALUES (?, ?, ?)", &[s(uid), n(now()), s(&list)]).await
+    run(env, "INSERT INTO task (uid, made, words, due, kind) VALUES (?, ?, ?, ?, ?)", &[s(uid), n(now()), s(&list), n(teacher::deadline(now(), hours, ZONE)), s(kind)]).await
+}
+/// Giờ còn lại tới 22 giờ tối nay, cho bài giao hằng ngày.
+fn tonight() -> f64 { (teacher::midnight(now(), ZONE) + 22.0 * 3_600_000.0 - now()) / 3_600_000.0 }
+fn roll() -> f64 { js_sys::Math::random() }
+/// Dòng báo bài ở cuối tin: mấy từ, dạng gì, hạn lúc nào.
+async fn notice(env: &Env, uid: &str) -> Result<String> {
+    Ok(pending(env, uid).await?.map(|t| format!("\n\nBài lão giao: {}. Hạn {}. Làm ở {}", title(&words_of(&t.words)), teacher::clock(t.due, now(), ZONE), where_to(env))).unwrap_or_default())
 }
 fn where_to(env: &Env) -> String { format!("{}/hoc-tieng-trung/#/lao-ga-kho", var(env, "SITE")) }
 
@@ -169,9 +178,10 @@ async fn answer(env: &Env, l: &Learner, text_in: &str, extra: Vec<Value>) -> Res
     let reply = if may_ask(env, &l.uid).await? { let talk = history(env, &l.uid, 14).await?; think(env, &facts(env, l, &r).await?, &talk, extra).await } else { None };
     let Some(reply) = reply else {
         let words = teacher::pick(&p, &r, now(), 8);
-        let more = if !words.is_empty() && pending(env, &l.uid).await?.is_none() { assign(env, &l.uid, &words).await?; format!(" Trong lúc chờ, lão giao bài này: {}. Làm ở {}", title(&words), where_to(env)) } else { String::new() };
+        let more = if !words.is_empty() && pending(env, &l.uid).await?.is_none() { assign(env, &l.uid, &words, tonight(), "").await?; format!(" Trong lúc chờ thì làm bài này.{}", notice(env, &l.uid).await?) } else { String::new() };
         return speak(env, l, &format!("Hôm nay lão hết lượt trả lời rồi, mai bạn hỏi lại nhé. Từ nào chưa rõ thì tra ở mục Tra từ, có giải thích sẵn.{more}")).await;
     };
+    let (reply, hours) = teacher::hours(&reply);
     let (mut text, mut words) = teacher::orders(&reply);
     // Model nhỏ hay quên dòng giao bài; học viên đã xin thì vẫn phải có bài.
     if words.is_empty() && wants_task(text_in) && pending(env, &l.uid).await?.is_none() {
@@ -180,31 +190,79 @@ async fn answer(env: &Env, l: &Learner, text_in: &str, extra: Vec<Value>) -> Res
         // Người mới chưa học từ nào thì lấy từ của bài đang tới lượt.
         if words.is_empty() { words = book().of(r.lesson.unwrap_or(1)).iter().take(n).collect(); }
     }
-    if !words.is_empty() { assign(env, &l.uid, &words).await?; text += &format!("\n\nBài lão giao: {}. Làm ở {}", title(&words), where_to(env)); }
+    if !words.is_empty() { assign(env, &l.uid, &words, hours.unwrap_or_else(tonight), "").await?; text += &notice(env, &l.uid).await?; }
     speak(env, l, &text).await
 }
 async fn facts(env: &Env, l: &Learner, r: &Report) -> Result<String> {
     let mut b = teacher::brief(r);
     if let Some(n) = r.lesson { b += &format!("Từ của bài đang học: {}.\n", book().of(n).iter().map(|w| w.zh).collect::<Vec<_>>().join(" ")); }
-    if let Some(t) = pending(env, &l.uid).await? { b += &format!("Bài đã giao, chưa làm: {}.\n", title(&words_of(&t.words))); }
+    if let Some(t) = pending(env, &l.uid).await? {
+        let over = t.due > 0.0 && now() > t.due;
+        b += &format!("{}: {}, hạn {}{}.\n", if over { "BÀI GIAO ĐÃ QUÁ HẠN, CHƯA LÀM" } else { "Bài đã giao, chưa làm, còn hạn" }, title(&words_of(&t.words)), teacher::clock(t.due, now(), ZONE), if over { format!(", trễ {:.0} giờ", ((now() - t.due) / 3_600_000.0).ceil()) } else { String::new() });
+    }
     let hour = ((now() + ZONE) % DAY / 3_600_000.0) as u32;
     Ok(b + &format!("Bây giờ là {hour} giờ ở Việt Nam.\n"))
 }
 
 // ---------- Tự nhắn theo giờ ----------
+/// Bài đang chờ: sắp hết hạn thì giục, quá hạn thì mắng, càng để lâu càng gắt.
+async fn chase(env: &Env, l: &Learner, r: &Report, hour: u32) -> Result<bool> {
+    let Some(t) = pending(env, &l.uid).await? else { return Ok(false) };
+    let Some((stage, level)) = teacher::nag(t.nag as u32, t.made, t.due, now(), hour) else { return Ok(false) };
+    run(env, "UPDATE task SET nag = ? WHERE id = ?", &[n(stage as f64), n(t.id)]).await?;
+    let ask = match level {
+        Nag::Warn => "(Hệ thống: bài giao sắp hết hạn. Nhắn giục ngắn, nhấp nhổm, dọa nhẹ là trễ sẽ bị mắng. Tối đa 35 từ. Đừng ghi đường dẫn.)",
+        Nag::Scold(1) => "(Hệ thống: bài giao vừa quá hạn mà chưa làm. MẮNG ngay, gắt, bất ngờ, 40 tới 60 từ. Đừng ghi đường dẫn.)",
+        Nag::Scold(2) => "(Hệ thống: mắng rồi mà vẫn chưa làm. MẮNG to hơn lần trước, dồn dập, không lặp lại câu cũ, 50 tới 80 từ. Đừng ghi đường dẫn.)",
+        Nag::Scold(_) => "(Hệ thống: trễ sang ngày khác. MẮNG một trận ra trò, kể tội từng ngày, không lặp lại câu cũ, rồi ra lệnh làm ngay, 60 tới 100 từ. Đừng ghi đường dẫn.)",
+    };
+    let said = think(env, &facts(env, l, r).await?, &history(env, &l.uid, 6).await?, vec![json!({"text": ask})]).await.map(|x| teacher::orders(&teacher::hours(&x).0).0).filter(|x| !x.is_empty());
+    let text = match said { Some(x) => x + &notice(env, &l.uid).await?, None => format!("{}\n\nLàm bài: {}", teacher::scolding(level, &title(&words_of(&t.words)), &teacher::clock(t.due, now(), ZONE), roll()), where_to(env)) };
+    speak(env, l, &text).await?;
+    Ok(true)
+}
+/// Bài đột xuất vào giờ ngẫu nhiên: AI tự chọn từ trong rổ đã học và tự đặt hạn.
+async fn ambush(env: &Env, l: &Learner, p: &Progress, r: &Report, hour: u32) -> Result<bool> {
+    let t = now();
+    let idle = r.idle.unwrap_or(0);
+    let plan = async |at: f64| run(env, "UPDATE learner SET surprise = ? WHERE uid = ?", &[n(at), s(&l.uid)]).await;
+    // Người mới: lần đầu tới sớm, trong vài giờ.
+    if l.surprise <= 0.0 { plan(t + (0.5 + 4.0 * roll()) * 3_600_000.0).await?; return Ok(false); }
+    if t < l.surprise || !(9..=20).contains(&hour) || pending(env, &l.uid).await?.is_some() { return Ok(false); }
+    plan(teacher::next_surprise(t, idle, roll())).await?;
+    let pool = teacher::pool(p, r, t, 16, roll);
+    let count = 4 + (roll() * 5.0) as usize;
+    let hours = [2.0, 3.0, 4.0, 6.0, 8.0, 12.0, 24.0][(roll() * 7.0) as usize % 7];
+    let (kind, what) = teacher::STYLES[(roll() * 4.0) as usize % 4];
+    let basket = pool.iter().map(|w| format!("{} ({})", w.zh, w.vi)).collect::<Vec<_>>().join("; ");
+    let ask = format!("(Hệ thống: GIAO BÀI ĐỘT XUẤT. Nhắn bất ngờ như kiểm tra miệng, 25 tới 50 từ, nói vì sao chọn mấy từ này, dọa rằng trễ hạn là lão mắng. Dạng bài: {what}. Chọn {count} từ hợp nhau, CHỈ lấy trong rổ: {basket}. Hạn khoảng {hours} giờ, bạn được đổi cho hợp lý. Không tự viết giờ hết hạn hay đường dẫn. Cuối tin ghi đủ hai dòng: [[GIAO: 词, 词]] và [[HAN: số giờ]].)");
+    let said = think(env, &facts(env, l, r).await?, &history(env, &l.uid, 6).await?, vec![json!({"text": ask})]).await;
+    let (text, chosen, limit) = match said { Some(x) => { let (x, h) = teacher::hours(&x); let (x, w) = teacher::orders(&x); (x, w, h) } None => (String::new(), vec![], None) };
+    // AI chọn ngoài rổ thì bỏ; còn ít quá thì lấy theo thứ tự đã xáo.
+    let mut words: Vec<&'static Word> = chosen.into_iter().filter(|w| pool.iter().any(|x| x.zh == w.zh)).collect();
+    if words.len() < 3 { words = pool.iter().copied().take(count).collect(); }
+    if words.is_empty() { return Ok(false); }
+    assign(env, &l.uid, &words, limit.unwrap_or(hours).clamp(2.0, 24.0), kind).await?;
+    let text = if text.is_empty() { format!("Kiểm tra đột xuất! Cất điện thoại, à không, cầm điện thoại lên làm bài. Lần này {what}.") } else { text };
+    speak(env, l, &(text + &notice(env, &l.uid).await?)).await?;
+    Ok(true)
+}
 async fn rounds(env: &Env) -> Result<()> {
     let t = now();
     let hour = ((t + ZONE) % DAY / 3_600_000.0) as u32;
     let slot = format!("{:.0}-{hour}", (t + ZONE) / DAY - 0.5);
-    let list: Vec<Learner> = all(env, "SELECT uid, chat, code, progress, slot FROM learner", &[]).await?;
+    let list: Vec<Learner> = all(env, "SELECT uid, chat, code, progress, slot, surprise FROM learner", &[]).await?;
     for l in list {
-        if l.slot == slot { continue; }
         let p = Progress::decode(&l.progress);
         let r = teacher::report(&p, t, ZONE);
+        // Mỗi giờ một người chỉ nhận một tin: giục và mắng trước, rồi bài đột xuất, rồi lời nhắc hằng ngày.
+        match chase(env, &l, &r, hour).await { Ok(true) => continue, Ok(false) => {} Err(e) => console_error!("giục {e}") }
+        if l.slot == slot { continue; }
+        match ambush(env, &l, &p, &r, hour).await { Ok(true) => continue, Ok(false) => {} Err(e) => console_error!("bài đột xuất {e}") }
         let Some(m) = teacher::moment(&r, hour) else { continue };
         run(env, "UPDATE learner SET slot = ? WHERE uid = ?", &[s(&slot), s(&l.uid)]).await?;
         // Buổi sáng ra bài mới nếu bài cũ đã xong.
-        if m == Moment::Morning && pending(env, &l.uid).await?.is_none() { assign(env, &l.uid, &teacher::pick(&p, &r, t, 8)).await?; }
+        if m == Moment::Morning && pending(env, &l.uid).await?.is_none() { assign(env, &l.uid, &teacher::pick(&p, &r, t, 8), tonight(), "").await?; }
         let task = pending(env, &l.uid).await?.map(|t| title(&words_of(&t.words)));
         let ask = match m {
             Moment::Morning => "(Hệ thống: buổi sáng. Hãy chủ động nhắn học viên: hôm nay cần làm gì, nhắc bài đã giao nếu có, thêm một từ để nhớ. Tối đa 70 từ.)",
@@ -212,8 +270,8 @@ async fn rounds(env: &Env) -> Result<()> {
             Moment::Evening => "(Hệ thống: tới giờ học buổi tối. Nếu hôm nay đã học thì khen cụ thể và nói việc tiếp theo; nếu chưa thì nhắc học ngay. Tối đa 70 từ.)",
         };
         let said = think(env, &facts(env, &l, &r).await?, &history(env, &l.uid, 6).await?, vec![json!({"text": ask})]).await;
-        let text = said.map(|x| teacher::orders(&x).0).filter(|x| !x.is_empty()).unwrap_or_else(|| teacher::message(&r, m, task.as_deref()));
-        let link = if task.is_some() { format!("\n\nLàm bài: {}", where_to(env)) } else { String::new() };
+        let text = said.map(|x| teacher::orders(&teacher::hours(&x).0).0).filter(|x| !x.is_empty()).unwrap_or_else(|| teacher::message(&r, m, task.as_deref()));
+        let link = notice(env, &l.uid).await?;
         if let Err(e) = speak(env, &l, &(text + &link)).await { console_error!("nhắn {e}"); }
     }
     // Tin cũ hơn ba tháng thì bỏ.
@@ -229,7 +287,7 @@ struct Chat { text: String }
 async fn state(env: &Env, uid: &str) -> Result<Value> {
     let l = learner(env, uid).await?;
     let msgs: Vec<Value> = history(env, uid, 60).await?.into_iter().map(|m| json!({"who": m.who, "text": m.text, "t": m.t})).collect();
-    let task = pending(env, uid).await?.map(|t| json!({"id": t.id, "made": t.made, "words": t.words}));
+    let task = pending(env, uid).await?.map(|t| json!({"id": t.id, "made": t.made, "words": t.words, "due": t.due, "kind": t.kind}));
     Ok(json!({"msgs": msgs, "task": task, "zalo": l.chat.is_some(), "code": l.code, "bot": var(env, "BOT"), "ai": !secret(env, "GEMINI_KEY").is_empty()}))
 }
 /// Nhận tiến trình mới; bài giao vừa nộp thì chấm và nhận xét.
@@ -244,7 +302,8 @@ async fn sync(env: &Env, uid: &str, progress: &str) -> Result<()> {
     let (good, size) = f.next().and_then(|x| x.split_once('/')).map_or((0, 1), |(a, b)| (a.parse().unwrap_or(0), b.parse().unwrap_or(1)));
     let missed = words_of(f.next().unwrap_or(""));
     let l = learner(env, uid).await?;
-    speak(env, &l, &teacher::verdict(good, size, &missed)).await
+    let late = if t.due > 0.0 && now() > t.due { let h = ((now() - t.due) / 3_600_000.0).ceil(); format!("Nộp trễ {h:.0} giờ, lão ghi sổ rồi đấy. ") } else { String::new() };
+    speak(env, &l, &(late + &teacher::verdict(good, size, &missed))).await
 }
 
 fn cors(env: &Env, req: &Request, r: Result<Response>) -> Result<Response> {
@@ -307,11 +366,11 @@ async fn incoming(env: &Env, v: Value) -> Result<()> {
     let m = &v["message"];
     let Some(chat) = m["chat"]["id"].as_str().filter(|_| m["chat"]["chat_type"] == "PRIVATE" && m["from"]["is_bot"] != true) else { return Ok(()) };
     let text = m["text"].as_str().or(m["caption"].as_str()).unwrap_or("").trim().to_string();
-    let known: Option<Learner> = first(env, "SELECT uid, chat, code, progress, slot FROM learner WHERE chat = ?", &[s(chat)]).await?;
+    let known: Option<Learner> = first(env, "SELECT uid, chat, code, progress, slot, surprise FROM learner WHERE chat = ?", &[s(chat)]).await?;
     // Sáu chữ số là mã nối tài khoản, lấy ở trang Lão Gà Khô.
     let code: String = text.chars().filter(char::is_ascii_digit).collect();
     if code.len() == 6 {
-        if let Some(l) = first::<Learner>(env, "SELECT uid, chat, code, progress, slot FROM learner WHERE code = ?", &[s(&code)]).await? {
+        if let Some(l) = first::<Learner>(env, "SELECT uid, chat, code, progress, slot, surprise FROM learner WHERE code = ?", &[s(&code)]).await? {
             run(env, "UPDATE learner SET chat = NULL WHERE chat = ?", &[s(chat)]).await?;
             // Đổi mã ngay, để mã cũ lộ ra cũng không dùng lại được.
             let fresh = format!("{:06}", (js_sys::Math::random() * 1e6) as u32);

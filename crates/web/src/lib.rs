@@ -4,6 +4,7 @@ mod cloud;
 mod config;
 mod desk;
 mod dom;
+mod hear;
 mod home;
 mod ink;
 mod learn;
@@ -11,6 +12,7 @@ mod pack;
 mod pad;
 mod plan;
 mod route;
+mod sage;
 mod state;
 mod study;
 mod teacher;
@@ -42,7 +44,7 @@ fn start() {
     thread_local!(static DRAGGED: Cell<bool> = const { Cell::new(false) });
 
     on(&d, "click", true, |e: MouseEvent| {
-        if DRAGGED.replace(false) && inside(&e, "#strip,#desk") { e.prevent_default(); return e.stop_propagation(); }
+        if DRAGGED.replace(false) && inside(&e, "#strip,#desk,#lao") { e.prevent_default(); return e.stop_propagation(); }
         if !inside(&e, "#account") { if let Some(m) = q("#account details[open]") { let _ = m.remove_attribute("open"); } }
         let Some(el) = target(&e).and_then(|t| t.closest("[data-act]").ok().flatten()) else { return };
         act(&el.get_attribute("data-act").unwrap_or_default(), &el.get_attribute("data-arg").unwrap_or_default());
@@ -65,6 +67,7 @@ fn start() {
     on(&d, "keydown", false, |e: KeyboardEvent| {
         if e.key() == "Enter" && inside(&e, "#invite") { return admin::invite(); }
         if e.key() == "Enter" && !e.shift_key() && !e.is_composing() && inside(&e, "#ask-sifu") { e.prevent_default(); return teacher::tell(); }
+        if e.key() == "Escape" && (q("#nghe.open").is_some() || teacher::is_open()) { if q("#nghe.open").is_some() { hear::close() } else { teacher::toggle() } return e.prevent_default(); }
         if e.ctrl_key() || e.meta_key() || e.alt_key() || inside(&e, "input,select,textarea") { return; }
         let k = e.key();
         if desk::key(&k) { return e.prevent_default(); }
@@ -80,11 +83,11 @@ fn start() {
     });
     on(&d, "pointerdown", false, |e: PointerEvent| {
         DRAGGED.set(false);
-        if inside(&e, "#pad") { e.prevent_default(); pad::down(&e) } else if inside(&e, "#card") { study::down(&e) } else if inside(&e, "#strip") { home::down(&e) } else if ink::marking() && inside(&e, ".panel") { e.prevent_default(); ink::down(&e) } else if inside(&e, "#desk") && !inside(&e, "#ask,.dock,#caption") { desk::down(&e) }
+        if inside(&e, "#lao-nguoi") { sage::down(&e) } else if inside(&e, "#pad") { e.prevent_default(); pad::down(&e) } else if inside(&e, "#card") { study::down(&e) } else if inside(&e, "#strip") { home::down(&e) } else if ink::marking() && inside(&e, ".panel") { e.prevent_default(); ink::down(&e) } else if inside(&e, "#desk") && !inside(&e, "#ask,.dock,#caption") { desk::down(&e) }
     });
-    on(&d, "pointermove", false, |e: PointerEvent| { pad::draw(&e); study::swipe(&e); home::drag(&e); desk::moved(&e); ink::moved(&e); });
-    on(&d, "pointerup", false, |e: PointerEvent| { pad::up(); study::up(); ink::up(); if home::up() | desk::up(&e) { DRAGGED.set(true); } });
-    on(&d, "pointercancel", false, |_: PointerEvent| { pad::cancel(); study::cancel(); home::up(); desk::cancel_if(); });
+    on(&d, "pointermove", false, |e: PointerEvent| { pad::draw(&e); study::swipe(&e); home::drag(&e); desk::moved(&e); ink::moved(&e); sage::moved(&e); });
+    on(&d, "pointerup", false, |e: PointerEvent| { pad::up(); study::up(); ink::up(); if home::up() | desk::up(&e) | sage::up() { DRAGGED.set(true); } });
+    on(&d, "pointercancel", false, |_: PointerEvent| { pad::cancel(); study::cancel(); home::up(); desk::cancel_if(); sage::up(); });
     // Phải chặn được phóng to của trình duyệt nên không nghe kiểu thụ động.
     let wheel = Closure::<dyn FnMut(MouseEvent)>::new(|e: MouseEvent| {
         if !inside(&e, "#desk") || inside(&e, "#ask,#caption") { return; }
@@ -100,7 +103,7 @@ fn start() {
     wheel.forget();
     on(&d, "visibilitychange", false, |_: Event| if doc().visibility_state() == web_sys::VisibilityState::Visible { cloud::refresh() } else if state::sync_state() != cloud::Sync::Expired { cloud::sync() });
     on(&w, "hashchange", false, |_: Event| route::go());
-    on(&w, "resize", false, |_: Event| { home::scrolled(); desk::resized(); });
+    on(&w, "resize", false, |_: Event| { home::scrolled(); desk::resized(); sage::settle(); });
     on(&d, "load", true, |e: Event| if inside(&e, "#world") { desk::loaded(&e) });
     on(&w, "online", false, |_: Event| cloud::sync());
     on(&w, "storage", false, |_: Event| { state::reload(); route::refresh(); });
@@ -154,6 +157,12 @@ fn act(name: &str, arg: &str) {
         "leave" => learn::leave(),
         "upload" => pack::upload(),
         "tell" => teacher::tell(),
+        "lao" => teacher::toggle(),
+        "read" => hear::read(arg),
+        "mean" => hear::meaning(arg),
+        "dictate" => hear::dictate(arg),
+        "hear-done" => hear::finish(),
+        "hear-close" => hear::close(),
         "do-task" => teacher::do_task(arg),
         "invite" => admin::invite(),
         "kick" => admin::kick(arg),

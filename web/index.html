@@ -18,7 +18,6 @@
   <nav aria-label="Chính">
     <a href="#/" data-nav="home">Lộ trình</a>
     <a href="#/bai" data-nav="lessons">Bài học</a>
-    <a href="#/lao-ga-kho" data-nav="teacher" class="hidden">Lão Gà Khô<span id="words"></span></a>
     <a href="#/lich" data-nav="plan">Lịch<span id="late"></span></a>
     <a href="#/on-tap" data-nav="review">Ôn tập<span id="due"></span></a>
     <a href="#/tra-tu" data-nav="search">Tra từ</a>
@@ -30,6 +29,9 @@
 <main id="app" tabindex="-1"><p class="boot" role="status">Đang mở tranh</p></main>
 <footer><p>Tranh: Thiên Lý Giang Sơn đồ, Vương Hy Mạnh, năm 1113, Bảo tàng Cố Cung Bắc Kinh.</p></footer>
 <audio id="voice" preload="metadata"></audio><audio id="clip" preload="none"></audio>
+<section id="khung" aria-label="Trò chuyện với Lão Gà Khô"></section>
+<div id="lao" class="hidden"><button id="lao-loi" data-act="lao" aria-live="polite"></button><button id="lao-nguoi" data-act="lao" aria-label="Lão Gà Khô, mở khung chat"><span id="lao-hinh"></span><b id="lao-so"></b></button></div>
+<aside id="nghe" aria-label="Chấm phát âm"></aside>
 <p id="toast" role="status"></p>
 <noscript><p class="boot">Trang này cần bật JavaScript để chạy WebAssembly.</p></noscript>
 <script type="module">
