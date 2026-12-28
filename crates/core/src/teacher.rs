@@ -295,6 +295,14 @@ pub fn orders(text: &str) -> (String, Vec<&'static Word>) {
     for w in order.unwrap_or_default().split([',', '，', '、', ';', ' ']).filter_map(|x| book().find(x.trim())) { if words.len() < 12 && !words.iter().any(|x| x.zh == w.zh) { words.push(w); } }
     (rest, words)
 }
+/// Lời xin đề mà AI hiểu ra và viết lại cho rõ: `[[XIN: tạo 20 câu trắc nghiệm bài 6]]`. Chỉ tin khi câu gốc có dính tới việc luyện tập.
+pub fn restated(said: &str, reply: &str) -> (String, Option<crate::exam::Want>) {
+    let (rest, order) = tag(reply, "XIN");
+    let t = format!(" {} ", crate::exam::flat(said).split(|c: char| !c.is_alphanumeric()).filter(|w| !w.is_empty()).collect::<Vec<_>>().join(" "));
+    let near = [" luyen ", " on ", " on tap ", " test ", " quiz ", " cau hoi ", " bai ", " kiem tra ", " trac nghiem ", " dung sai ", " flashcard ", " cau ", " do ", " de "].iter().any(|k| t.contains(k)) && !asks_about_nothing(&t);
+    (rest, order.filter(|_| near).and_then(|o| crate::exam::wants(&o)))
+}
+fn asks_about_nothing(t: &str) -> bool { [" dung giao ", " dung tao ", " khong muon ", " khong can ", " khoi can ", " nghia la gi ", " la gi "].iter().any(|k| t.contains(k)) }
 /// Từ mà AI chọn theo chủ đề: `[[TU: 词, 词]]`.
 pub fn topic_words(text: &str) -> Vec<&'static Word> {
     let mut words: Vec<&Word> = vec![];
@@ -407,6 +415,14 @@ mod tests {
         for t in ["Cho em bài tập", "Lão ơi cho em bài ngắn thôi", "hôm nay em lười quá, cho em bài ngắn thôi", "giao bài đi lão", "cho tao thêm bài tập", "Em muốn xin thêm bài", "ra đề cho em làm", "cho mình vài bài tập nhé!", "cho em một bài đi"] { assert!(asks_for_task(t), "{t}"); }
         for t in ["吗 và 呢 khác gì", "bài này khó quá", "xin lỗi lão, bài hôm qua em quên", "đừng giao bài nữa", "bài 3 nói về gì", "cho em hỏi bài 3", "cho em bài 3 với", "cho em bài hát tiếng Trung", "sao lão cứ giao bài hoài", "em không muốn giao bài", "alo", "tối nay ăn gì", "em làm xong bài rồi", "giải thích bài khóa 2", "em khỏi cần giao bài", "lão đã giao bài gì"] { assert!(!asks_for_task(t), "{t}"); }
         assert!(asks_about_study("em học tới đâu rồi") && asks_about_study("lão đã giao bài tập gì") && !asks_about_study("hôm nay mệt quá"));
+    }
+
+    #[test]
+    fn vague_requests_are_restated() {
+        let (rest, w) = restated("cho xin cái gì đó để luyện phần bài 6", "Đợi lão chút.\n[[XIN: tạo 20 câu trắc nghiệm bài 6]]");
+        assert_eq!((rest.as_str(), w.unwrap().lessons), ("Đợi lão chút.", vec![6]));
+        for t in ["hôm nay mệt quá", "đừng giao bài nữa", "trắc nghiệm là gì"] { assert!(restated(t, "Ừ. [[XIN: tạo 20 câu trắc nghiệm bài 6]]").1.is_none(), "{t}"); }
+        assert_eq!(restated("alo", "Lão đây."), ("Lão đây.".into(), None));
     }
 
     #[test]

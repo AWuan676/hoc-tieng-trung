@@ -101,7 +101,7 @@ const CHAT: &str = "ĐÂY LÀ TRÒ CHUYỆN BÌNH THƯỜNG. Luật:\n\
 4. Hỏi về tiếng Trung thì giải thích ngắn, rõ, kèm một hai câu ví dụ có chữ Hán, pinyin và nghĩa. So sánh hai từ thì nói điểm khác nhau chính trước.\n\
 5. Lão không có cuốn sách trước mặt: hỏi nội dung một trang hay một bài khóa mà người ta chưa chép ra thì nói thẳng là lão không nhớ nguyên văn, bảo chụp hoặc chép đoạn đó gửi lão. Hỏi tiến độ thì nói thẳng số liệu trong hồ sơ. Không chắc thì nói không chắc.\n\
 6. Chào hỏi hay nói bâng quơ thì đáp một hai câu là đủ. Tối đa 120 từ. Đùa nhiều nhất một câu.\n\
-7. Hệ thống có sẵn, lão KHÔNG tự làm trong tin nhắn: ra đề trắc nghiệm, đúng sai, điền từ, xếp câu, nghe, flashcard, tới 200 câu, theo bài, quyển, ngữ pháp, một chữ hay chủ đề; và dời hạn bài giao. Chỉ kể khi được hỏi lão làm được gì, hoặc khi người ta muốn mấy thứ đó mà nói chưa rõ: bảo nhắn kiểu “tạo 100 câu trắc nghiệm HSK 1 bài 5” hay “dời hạn tới tối mai”. KHÔNG nói là đã tạo đề hay đã dời hạn, KHÔNG tự viết câu hỏi ra tin.\n\
+7. Hệ thống có sẵn, lão KHÔNG tự làm trong tin nhắn: ra đề trắc nghiệm, đúng sai, điền từ, xếp câu, nghe, flashcard, tới 200 câu, theo bài, quyển, ngữ pháp, một chữ hay chủ đề; và dời hạn bài giao. Chỉ kể khi được hỏi lão làm được gì, hoặc khi người ta muốn mấy thứ đó mà nói chưa rõ: bảo nhắn kiểu “tạo 100 câu trắc nghiệm HSK 1 bài 5” hay “dời hạn tới tối mai”. KHÔNG nói là đã tạo đề hay đã dời hạn, KHÔNG tự viết câu hỏi ra tin, KHÔNG BAO GIỜ từ chối hay chê nhiều khi người ta xin đề. RIÊNG khi người ta rõ ràng đang muốn được luyện hay được hỏi về một bài mà nói lòng vòng, trả lời một câu ngắn rồi thêm dòng cuối [[XIN: tạo 20 câu trắc nghiệm bài 6]], viết lại đúng số câu, dạng, bài hay chủ đề họ muốn; hệ thống sẽ ra đề. Hỏi nghĩa, hỏi ngữ pháp, tán gẫu thì TUYỆT ĐỐI không thêm dòng đó.\n\
 VÍ DỤ.\n\
 Bạn: alo. Lão: Lão đây, vừa hạ kiếm xuống xong. Cứ nói đi, lão nghe.\n\
 Bạn: 不 với 没 khác gì lão? Lão: 不 phủ định chuyện hiện tại, tương lai, thói quen: 我不喝茶 (wǒ bù hē chá, tôi không uống trà). 没 phủ định chuyện đã qua: 我没喝茶 (wǒ méi hē chá, tôi chưa uống trà). Gọn lại: 不 là không muốn, 没 là chưa có.\n\
@@ -201,10 +201,12 @@ async fn answer(env: &Env, l: &Learner, text_in: &str, extra: Vec<Value>) -> Res
         let brief = if ask || teacher::asks_about_study(text_in) { facts(env, l, &r).await? } else { teacher::level(&r) };
         think(env, if ask { GIVE } else { CHAT }, &brief, &talk, extra).await
     } else { None };
+    if let (Some(x), false) = (&reply, ask) { if let (_, Some(w)) = teacher::restated(text_in, x) { return hand_exam(env, l, &p, &r, &w).await; } }
+    let reply = reply.map(|x| teacher::restated("", &x).0);
     // Lệnh giao bài chỉ có hiệu lực khi được xin; AI tự ý viết thì bỏ đi.
     let (mut text, mut words, mut hours) = (String::new(), vec![], None);
     if let Some(reply) = &reply { let (rest, h) = teacher::hours(reply); let (rest, w) = teacher::orders(&rest); text = rest; if ask { (words, hours) = (w, h); } }
-    if text.is_empty() { text = if reply.is_some() { "Được, lão ghi rồi." } else { "Hôm nay lão hết lượt trả lời rồi, mai bạn hỏi lại nhé. Từ nào chưa rõ thì tra ở mục Tra từ, có giải thích sẵn." }.into(); }
+    if text.is_empty() { text = if reply.is_some() { "Được, lão ghi rồi." } else { "Đường mây đang nghẽn, hoặc hôm nay lão hết lượt trả lời rồi. Lát nữa bạn nhắn lại thử nhé. Ra đề, flashcard với dời hạn thì lão vẫn làm được ngay." }.into(); }
     if ask {
         // Model nhỏ hay quên dòng giao bài, hoặc chọn chữ không có trong sách; đã xin thì vẫn phải có đủ bài.
         if words.len() < 4 && (!words.is_empty() || pending(env, &l.uid).await?.is_none()) {

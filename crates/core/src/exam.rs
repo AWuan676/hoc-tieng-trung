@@ -432,9 +432,9 @@ pub fn wants(text: &str) -> Option<Want> {
     if !placed { w.topic = ["chủ đề", "liên quan tới", "liên quan đến", "liên quan", "về", "chu de", "ve"].iter().find_map(|k| real.split_once(&format!(" {k} ")).map(|x| x.1)).map(|x| x.split([',']).next().unwrap_or("").split(' ').filter(|x| !["đi", "nha", "nhé", "lão", "ạ", "với", "chủ", "đề", "phần", "các", "những"].contains(x)).filter(|x| !x.is_empty()).take(6).collect::<Vec<_>>().join(" ")).filter(|x| x.chars().count() > 1); }
 
     let make = said(&["tạo", "soạn", "ra đề", "ra bài"]) || (bare && has(&["tao", "soan", "ra de", "ra bai"]));
-    let verb = make || has(&["cho", "giao", "xin", "lam", "luyen", "on", "muon", "test", "kiem tra", "thi", "them", "dua", "lay", "choi", "ra", "can", "on tap"]);
-    let talk = has(&["la gi", "nghia la", "nghia gi", "giai thich", "tai sao", "vi sao", "khac gi", "khac nhau", "cau nay", "cau tren", "cau do", "hoi nay", "lam xong", "da lam", "the nao", "vay"]);
-    let study = said(&["đề", "bài tập"]) || has(&["ra de", "tao de", "bai tap", "kiem tra", "cau hoi", "on tap", "de thi", "test"]);
+    let verb = make || said(&["đố"]) || has(&["cho", "giao", "xin", "lam", "luyen", "on", "muon", "test", "kiem tra", "thi", "them", "dua", "lay", "choi", "ra", "can", "on tap"]);
+    let talk = has(&["la gi", "nghia la", "nghia gi", "giai thich", "tai sao", "vi sao", "khac gi", "khac nhau", "cau nay", "cau tren", "cau do", "hoi nay", "lam xong", "da lam", "the nao", "vay", "lam sao", "cach luyen", "cach on", "sao cho", "bang cach"]);
+    let study = said(&["đề", "bài tập", "đố"]) || has(&["ra de", "tao de", "bai tap", "kiem tra", "cau hoi", "on tap", "de thi", "test", "luyen", "luyen tap"]);
     let form = !w.forms.is_empty();
     let yes = if form { (make || !talk) && (verb || w.count.is_some() || c.len() <= 8) }
         else if w.count.is_some() { verb && w.count >= Some(3) && !talk && !has(&["vi du", "dat cau", "dat", "dich", "lam sai", "bi sai", "sai mat", "duoc", "con", "moi hoc", "viet", "chep"]) && has(&["cau", "the"]) }
@@ -565,7 +565,8 @@ mod tests {
         assert!(w("cho em 20 câu mấy từ hay sai").weak);
         assert_eq!(w("kiểm tra em bài 3 đi").lessons, [3]);
         assert_eq!(w("đổi sang đúng sai").forms, [Form::TrueFalse]);
-        for t in ["câu này đúng hay sai vậy lão", "cho em 3 câu ví dụ với 了", "đặt 5 câu với 把", "dịch 4 câu này giúp em", "cho em hỏi bài 3", "bài 3 nói về gì", "trắc nghiệm là gì", "tao làm sai 5 câu rồi", "em làm được 80 câu", "đừng tạo đề nữa", "alo", "cho em bài tập", "hôm nay ăn gì", "tao mệt quá", "吗 và 呢 khác gì", "xin dời hạn sang mai", "em không muốn làm trắc nghiệm", "cho em bài ngắn thôi", "giải thích ngữ pháp bài 5"] { assert!(wants(t).is_none(), "{t}: {:?}", wants(t)); }
+        for t in ["ra 40 câu đúng sai chủ đề du lịch", "lão ơi ra đề 30 câu nghe hsk 2 bài 4", "làm cho tao cái bài test 50 câu bài 1 tới bài 3", "cho đề trắc nghiệm hsk 1", "t muốn làm 100 câu đúng sai", "tạo quiz bài 7", "luyện nghe bài 2 đi lão", "cho thêm 20 câu nữa", "ôn tập hsk 2 bài 5", "cho tao 100 flashcard", "100 câu trắc nghiệm bài 5", "tạo đề thi thử 40 câu hsk 3", "cho em ít câu trắc nghiệm về ngữ pháp bài 8", "soạn giúp mình 25 câu xếp câu bài 10", "tạo cho tôi 100 câu hỏi về từ vựng bài 3", "cho xin cái gì đó để luyện phần bài 6", "đố tao vài câu bài 3 coi", "đố lão chứ đố tao từ vựng bài 2 đi"] { assert!(wants(t).is_some(), "không hiểu: {t}"); }
+        for t in ["câu này đúng hay sai vậy lão", "cho em 3 câu ví dụ với 了", "đặt 5 câu với 把", "dịch 4 câu này giúp em", "cho em hỏi bài 3", "bài 3 nói về gì", "trắc nghiệm là gì", "tao làm sai 5 câu rồi", "em làm được 80 câu", "đừng tạo đề nữa", "alo", "cho em bài tập", "hôm nay ăn gì", "tao mệt quá", "吗 và 呢 khác gì", "xin dời hạn sang mai", "em không muốn làm trắc nghiệm", "cho em bài ngắn thôi", "giải thích ngữ pháp bài 5", "làm sao luyện thanh điệu", "cách luyện phát âm bài 1", "đố lão biết"] { assert!(wants(t).is_none(), "{t}: {:?}", wants(t)); }
     }
     #[test]
     fn requests_become_exams() {
